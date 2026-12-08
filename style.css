@@ -143,3 +143,10 @@ footer { margin-top: 40px; padding: 22px 0 40px; border-top: 2px solid var(--lin
 .zoom .chip.sound.on { color: var(--green); border-color: var(--green); }
 
 .chat-list[hidden] { display: none; }
+
+.ok { color: var(--green); font-size: 14px; margin: 0; }
+.ok:empty { display: none; }
+.mobile-box .btn { display: block; text-align: center; text-decoration: none; }
+
+/* hidden must always win over display rules like .stack { display: flex } */
+[hidden] { display: none !important; }

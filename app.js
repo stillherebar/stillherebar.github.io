@@ -166,6 +166,18 @@ Object.assign(T.ru, {
   ch_invited: 'Ты позвал {nick}…', ch_empty_guest: 'Займи место, чтобы общаться с живыми людьми. Бармен доступен всем.',
   you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена'
 });
+Object.assign(T.en, {
+  mob_note: 'On a phone you take your seat inside the wallet app: the site opens in the Phantom (or Solflare) browser, you connect there and take your seat. Later open the site through that same browser: your seat is there. In Safari you can watch the bar, but without signing in.',
+  open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
+  e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
+  e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.'
+});
+Object.assign(T.ru, {
+  mob_note: 'На телефоне место занимается внутри приложения кошелька: сайт откроется в браузере Phantom (или Solflare), там подключишь кошелёк и займёшь место. Потом заходи на сайт через этот же браузер — твоё место будет там. В Safari бар тоже виден, но без входа.',
+  open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
+  e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
+  e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.'
+});
 let lang = localStorage.getItem('sh_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en');
 const t = (k, vars) => {
   let s = (T[lang] && T[lang][k]) || T.en[k] || k;
@@ -320,6 +332,8 @@ function renderMe() {
   $('myRefs').textContent = fmt(me.refs || 0);
   $('myBal').textContent = me.balance == null ? t('soon_short') : fmt(me.balance);
   $('refLink').value = location.origin + location.pathname + '?ref=' + me.seat;
+  const addr = myAddress();
+  $('myWallet').textContent = '\u2713 ' + t('wallet_ok') + (addr ? ' ' + shortAddr(addr) : '');
 }
 async function loadMe() {
   if (!sb || !user) { me = null; renderMe(); return; }
@@ -339,11 +353,37 @@ $('logout').addEventListener('click', () => sb && sb.auth.signOut());
 
 // ---------- registration ----------
 function setErr(s) { $('regErr').textContent = s || ''; }
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function walletProvider(kind) {
+  if (kind === 'solflare') return window.solflare || null;
+  return (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
+}
+function walletLink(kind) {
+  const here = encodeURIComponent(location.href.split('#')[0]), origin = encodeURIComponent(location.origin);
+  return kind === 'solflare' ? 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + origin : 'https://phantom.app/ul/browse/' + here + '?ref=' + origin;
+}
+const shortAddr = (a) => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
+function myAddress() {
+  const u = user || {};
+  const m = (u.user_metadata && u.user_metadata.custom_claims && u.user_metadata.custom_claims.address) || '';
+  let id = '';
+  for (const i of (u.identities || [])) { const d = i.identity_data || {}; id = id || d.address || (d.custom_claims && d.custom_claims.address) || ''; if (!id && String(d.sub || '').startsWith('web3:solana:')) id = String(d.sub).split(':')[2]; }
+  return m || id || localStorage.getItem('sh_wallet') || '';
+}
+function showMobileBox(on) {
+  $('mobileBox').hidden = !on;
+  $('openPhantom').href = walletLink('phantom'); $('openSolflare').href = walletLink('solflare');
+}
 function openReg() {
   setErr('');
   const signedIn = !!user;
   $('stepConnect').hidden = signedIn;
   $('stepNick').hidden = !signedIn;
+  const noProvider = !walletProvider('phantom') && !walletProvider('solflare');
+  $('connectPhantom').hidden = isMobile && noProvider; $('connectSolflare').hidden = isMobile && noProvider;
+  showMobileBox(isMobile && noProvider);
+  const addr = myAddress();
+  $('walletOk').textContent = signedIn && addr ? '\u2713 ' + t('wallet_ok') + ' ' + shortAddr(addr) : (signedIn ? '\u2713 ' + t('wallet_ok') : '');
   const ref = parseInt(localStorage.getItem('sh_ref') || '', 10);
   $('invitedBy').hidden = !(ref > 0);
   if (ref > 0) $('invitedBy').textContent = t('invited', { n: ref });
@@ -364,19 +404,17 @@ function busy(on) { ['connectPhantom', 'connectSolflare', 'takeSeat'].forEach((i
 async function connect(kind) {
   setErr('');
   if (!sb) return;
-  const provider = kind === 'solflare' ? window.solflare : ((window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null));
+  const provider = walletProvider(kind);
   const name = kind === 'solflare' ? 'Solflare' : 'Phantom';
   if (!provider) {
-    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      const here = encodeURIComponent(location.href), origin = encodeURIComponent(location.origin);
-      location.href = kind === 'solflare' ? 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + origin : 'https://phantom.app/ul/browse/' + here + '?ref=' + origin;
-      return;
-    }
+    if (isMobile) { location.href = walletLink(kind); return; }
     return setErr(t('no_ext', { w: name }));
   }
   busy(true);
   try {
-    await provider.connect();
+    const res = await provider.connect();
+    const pk = (res && res.publicKey) || provider.publicKey;
+    if (pk) localStorage.setItem('sh_wallet', pk.toString());
     const { error } = await sb.auth.signInWithWeb3({
       chain: 'solana', wallet: provider,
       statement: 'Take a seat at the Still Here bar. This signature only proves you own this wallet. It is free and moves no funds.'
@@ -384,7 +422,10 @@ async function connect(kind) {
     if (error) throw error;
     walletKind = kind;
   } catch (e) {
-    setErr(t('e_generic', { m: (e && e.message) || 'wallet' }));
+    const msg = (e && e.message) || 'wallet';
+    if (/reject|cancel|denied|declin/i.test(msg)) setErr(t('e_rejected'));
+    else if (isMobile) { setErr(t('e_mobile') + ' (' + msg + ')'); showMobileBox(true); }
+    else setErr(t('e_generic', { m: msg }));
   } finally { busy(false); }
 }
 $('connectPhantom').addEventListener('click', () => connect('phantom'));

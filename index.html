@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -68,6 +68,7 @@
       <div class="stat"><b id="myRefs">0</b><span data-i="my_refs">friends you brought</span></div>
       <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
     </div>
+    <p class="ok" id="myWallet"></p>
     <p class="hint" data-i="ref_hint">Bring a friend to the bar with your link. They need a real wallet too.</p>
     <div class="ref">
       <input id="refLink" readonly>
@@ -110,8 +111,14 @@
       <p class="note" data-i="reg_sign">Signing is free and only proves the wallet is yours. No funds move.</p>
       <button class="btn" id="connectPhantom" type="button" data-i="connect_phantom">Connect Phantom</button>
       <button class="btn ghost" id="connectSolflare" type="button" data-i="connect_solflare">Connect Solflare</button>
+      <div id="mobileBox" class="stack mobile-box" hidden>
+        <p class="note" data-i="mob_note">On a phone you take your seat inside the wallet app.</p>
+        <a class="btn" id="openPhantom" href="#" data-i="open_phantom">Open in Phantom</a>
+        <a class="btn ghost" id="openSolflare" href="#" data-i="open_solflare">Open in Solflare</a>
+      </div>
     </div>
     <form id="stepNick" class="stack" hidden>
+      <p class="ok" id="walletOk"></p>
       <div class="field">
         <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
         <input id="nickInput" maxlength="16" autocomplete="off" required>
@@ -148,7 +155,7 @@
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=7"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="chat.js?v=2"></script>
 </body>
 </html>
