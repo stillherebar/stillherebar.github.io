@@ -81,7 +81,11 @@
   function makeLook(nick, look) {
     if (look === 'm' || look === 'f') { const ids = Object.keys(PRESETS).filter((k) => k[0] === look); look = ids[hash(nick + '#look') % ids.length]; }
     const preset = PRESETS[look];
-    if (preset) { const L = makeLookRandom(nick, look[0]); return Object.assign(L, { beard: false, glasses: false, hat: L.hat === 'cap' || L.hat === 'beanie' ? 'none' : L.hat }, preset); }
+    if (preset) {
+      const L = makeLookRandom(nick, look[0]);
+      if (look[0] === 'm') for (const k of ['shirt', 'accent', 'jacket']) if (L[k] === '#ff6fb5') L[k] = '#3498db'; // no pink clothes for men
+      return Object.assign(L, { beard: false, glasses: false, hat: L.hat === 'cap' || L.hat === 'beanie' ? 'none' : L.hat }, preset);
+    }
     return makeLookRandom(nick, look);
   }
   function makeLookRandom(nick, look) {
