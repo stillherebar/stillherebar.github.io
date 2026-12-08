@@ -172,3 +172,14 @@ body.bar-full .modal { z-index: 90; }
 .look-label { font-size: 13px; color: var(--muted); }
 .look-btn.on, .my-look-btn.on { border-color: var(--yellow); color: var(--yellow); }
 .my-look { margin: 4px 0 14px; }
+
+button, a, .chip, .btn, #bar { touch-action: manipulation; }
+.bar-stage.full #bar { touch-action: none; }
+.zoom { z-index: 7; }
+.bar-stage.full .zoom { position: fixed; }
+.preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.preset-grid canvas { width: 100%; height: auto; background: #2b2140; border: 2px solid var(--line); image-rendering: pixelated; cursor: pointer; }
+.preset-grid canvas.on { border-color: var(--yellow); background: #3a2d52; }
+.gender-row { display: flex; gap: 8px; }
+.gender-row .chip { flex: 1; }
+.gender-row .chip.on { border-color: var(--yellow); color: var(--yellow); }

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Still Here ($STILLHERE)</title>
 <meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -70,10 +70,9 @@
       <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
     </div>
     <p class="ok" id="myWallet"></p>
-    <div class="look-pick my-look">
-      <canvas id="myLookPreview" width="68" height="122"></canvas>
-      <div class="stack">
-        <span class="look-label" data-i="look_label">Your character</span>
+    <div class="stack look-choice my-look" id="myLookBox" hidden>
+      <span class="look-label" data-i="look_once">Choose once: who are you?</span>
+      <div class="gender-row">
         <button type="button" class="chip my-look-btn" data-look="m" data-i="look_m">Man</button>
         <button type="button" class="chip my-look-btn" data-look="f" data-i="look_f">Woman</button>
       </div>
@@ -137,10 +136,9 @@
         <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
         <input id="nickInput" maxlength="16" autocomplete="off" required>
       </div>
-      <div class="look-pick">
-        <canvas id="lookPreview" width="68" height="122"></canvas>
-        <div class="stack">
-          <span class="look-label" data-i="look_label">Your character</span>
+      <div class="stack look-choice">
+        <span class="look-label" data-i="look_label">Who are you?</span>
+        <div class="gender-row">
           <button type="button" class="chip look-btn" data-look="m" data-i="look_m">Man</button>
           <button type="button" class="chip look-btn" data-look="f" data-i="look_f">Woman</button>
         </div>
@@ -178,8 +176,8 @@
 <script src="wallet-link.js?v=2"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=9"></script>
-<script src="app.js?v=12"></script>
+<script src="bar.js?v=10"></script>
+<script src="app.js?v=13"></script>
 <script src="barkeep-brain.js?v=1"></script>
 <script src="chat.js?v=3"></script>
 </body>

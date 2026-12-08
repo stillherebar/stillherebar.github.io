@@ -171,7 +171,7 @@ Object.assign(T.en, {
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
-  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', look_label: 'Your character (the look inside is random):', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', look_label: 'Who are you? (your look is picked at random, once)', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
 });
@@ -180,7 +180,7 @@ Object.assign(T.ru, {
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
-  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', look_label: 'Твой персонаж (внешность выпадет случайно):', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', look_label: 'Кто ты? (внешность выпадет случайно, выбор один раз)', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
 });
@@ -345,8 +345,7 @@ function renderMe() {
   $('refLink').value = location.origin + location.pathname + '?ref=' + me.seat;
   const addr = myAddress();
   $('myWallet').textContent = '\u2713 ' + t('wallet_ok') + (addr ? ' ' + shortAddr(addr) : '');
-  document.querySelectorAll('.my-look-btn').forEach((b) => b.classList.toggle('on', b.dataset.look === me.look));
-  Bar.preview($('myLookPreview'), me.nick, me.look || null);
+  $('myLookBox').hidden = !!me.look;
 }
 async function loadMe() {
   if (!sb || !user) { me = null; renderMe(); return; }
@@ -481,13 +480,10 @@ $('connectSolflare').addEventListener('click', () => connect('solflare'));
 let regLook = null;
 function renderRegLook() {
   document.querySelectorAll('.look-btn').forEach((b) => b.classList.toggle('on', b.dataset.look === regLook));
-  Bar.preview($('lookPreview'), $('nickInput').value.trim() || 'guest', regLook || 'm');
-  $('lookPreview').style.opacity = regLook ? 1 : 0.35;
 }
 document.querySelectorAll('.look-btn').forEach((b) => b.addEventListener('click', () => { regLook = b.dataset.look; renderRegLook(); }));
-$('nickInput').addEventListener('input', renderRegLook);
 document.querySelectorAll('.my-look-btn').forEach((b) => b.addEventListener('click', async () => {
-  if (!me || !sb || b.dataset.look === me.look) return;
+  if (!me || !sb || me.look) return;
   const { data } = await sb.rpc('set_look', { p_look: b.dataset.look });
   if (data && data.ok) { me = data; renderMe(); loadFloor(false); }
 }));

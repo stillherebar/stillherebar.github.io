@@ -58,8 +58,33 @@
   const PW = 34, PH = 61, FOOT = 59;
   const UW = PW / K, UH = PH / K; // size in units
 
-  // look = 'f' (woman) or 'm' (man), chosen by the guest; everything else is random from the nick
+  // Ready-made characters the guest picks once (face, skin, hair). Clothes colors still come from the nick.
+  const PRESETS = {
+    m1: { skin: '#f6d2b4', hair: '#4a2c17', hairStyle: 0 },
+    m2: { skin: '#7c4e30', hair: '#1d1a1a', hairStyle: 2 },
+    m3: { skin: '#cf9566', hair: '#1d1a1a', hairStyle: 1 },
+    m4: { skin: '#eab68c', hair: '#b8432f', hairStyle: 0, beard: true },
+    m5: { skin: '#a8714a', hair: '#1d1a1a', hairStyle: 4, glasses: true },
+    m6: { skin: '#f6d2b4', hair: '#d9b45a', hairStyle: 7 },
+    m7: { skin: '#f2c58a', hair: '#ff7eb6', hairStyle: 3 },
+    m8: { skin: '#eab68c', hair: '#e6e6ea', hairStyle: 0, beard: true, glasses: true },
+    f1: { skin: '#f6d2b4', hair: '#d9b45a', hairStyle: 1 },
+    f2: { skin: '#7c4e30', hair: '#1d1a1a', hairStyle: 4 },
+    f3: { skin: '#cf9566', hair: '#1d1a1a', hairStyle: 6 },
+    f4: { skin: '#f6d2b4', hair: '#b8432f', hairStyle: 8 },
+    f5: { skin: '#a8714a', hair: '#4a2c17', hairStyle: 5 },
+    f6: { skin: '#eab68c', hair: '#ff7eb6', hairStyle: 1 },
+    f7: { skin: '#f2c58a', hair: '#2f3a8f', hairStyle: 8, glasses: true },
+    f8: { skin: '#f6d2b4', hair: '#e6e6ea', hairStyle: 1 }
+  };
+  // look = preset id (m1..m8, f1..f8), or old 'm' / 'f' / null (random from the nick)
   function makeLook(nick, look) {
+    if (look === 'm' || look === 'f') { const ids = Object.keys(PRESETS).filter((k) => k[0] === look); look = ids[hash(nick + '#look') % ids.length]; }
+    const preset = PRESETS[look];
+    if (preset) { const L = makeLookRandom(nick, look[0]); return Object.assign(L, { beard: false, glasses: false, hat: L.hat === 'cap' || L.hat === 'beanie' ? 'none' : L.hat }, preset); }
+    return makeLookRandom(nick, look);
+  }
+  function makeLookRandom(nick, look) {
     const r = rng(hash(nick) || 7);
     const pick = (a) => a[Math.floor(r() * a.length)];
     const hr = r();
@@ -895,7 +920,27 @@
     if (!best && Math.abs(wx - keep.x) < 9 && wy >= 77 && wy <= 112) return 'barkeep';
     return best;
   }
+  const touches = new Map();
+  let pinch = null, gestureUsed = false;
+  const scaleNow = () => { const r = view.getBoundingClientRect(); return Math.max(r.width / W, r.height / H) * cam.z; };
+  function startPinch() {
+    const [a, b] = [...touches.values()];
+    const r = view.getBoundingClientRect(), s0 = scaleNow();
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: cam.z, wx: cam.x + (mx - r.left) / s0, wy: cam.y + (my - r.top) / s0 };
+    drag = null; gestureUsed = true; focusUntil = 0;
+  }
   function onMove(e) {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && touches.size >= 2) {
+      const [a, b] = [...touches.values()];
+      const r = view.getBoundingClientRect();
+      cam.z = Math.max(1, Math.min(4, pinch.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0));
+      const s1 = scaleNow(), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      cam.x = pinch.wx - (mx - r.left) / s1; cam.y = pinch.wy - (my - r.top) / s1;
+      view.style.touchAction = cam.z > 1 || full ? 'none' : 'pan-y';
+      return;
+    }
     if (drag) {
       const r = view.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H) * cam.z;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
@@ -910,10 +955,16 @@
     renderTip();
   }
   function onDown(e) {
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 1) gestureUsed = false;
+    if (touches.size >= 2) { startPinch(); return; }
     drag = { sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, moved: false };
     if (view.setPointerCapture) try { view.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   }
   function onUp(e) {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+    if (gestureUsed) { drag = null; if (!touches.size) gestureUsed = false; return; } // end of a pinch: not a tap
     const d = drag; drag = null;
     if (d && d.moved) return;
     const [wx, wy] = toWorld(e);
@@ -977,7 +1028,7 @@
     view.addEventListener('pointermove', onMove);
     view.addEventListener('pointerdown', onDown);
     view.addEventListener('pointerup', onUp);
-    view.addEventListener('pointercancel', () => { drag = null; });
+    view.addEventListener('pointercancel', (e) => { drag = null; touches.delete(e.pointerId); if (touches.size < 2) pinch = null; });
     view.addEventListener('pointerleave', () => { if (!drag) { hover = null; renderTip(); } });
     view.addEventListener('dblclick', (e) => { const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy); });
     setZoom(view.clientWidth < 700 ? 2 : 1, W * 0.45, H * 0.45);
@@ -999,6 +1050,7 @@
   };
   Bar.setMe = function (seat) { mySeat = seat; };
   // small standing preview of a character (registration window, my card)
+  Bar.PRESETS = { m: Object.keys(PRESETS).filter((k) => k[0] === 'm'), f: Object.keys(PRESETS).filter((k) => k[0] === 'f') };
   Bar.preview = function (canvas, nick, look) {
     const spr = buildPerson(makeLook(nick || 'guest', look), 'stand');
     const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -1021,10 +1073,19 @@
       if (full && stage.requestFullscreen && !document.fullscreenElement) stage.requestFullscreen().catch(() => {});
       if (!full && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     } catch (e) { /* not supported (iPhone): the CSS full screen is enough */ }
-    setTimeout(() => setZoom(full ? 1 : (view.clientWidth < 700 ? 2 : 1)), 60);
+    setTimeout(() => { setZoom(full ? 1 : (view.clientWidth < 700 ? 2 : 1)); placeControls(); }, 60);
     return full;
   };
   Bar.isFull = () => full;
+  function placeControls() {
+    const box = view.parentElement.querySelector('.zoom'), vv = window.visualViewport;
+    if (!box) return;
+    if (!full || !vv || vv.scale <= 1.01) { box.style.transform = ''; return; }
+    const dx = vv.offsetLeft + vv.width - window.innerWidth, dy = vv.offsetTop;
+    box.style.transformOrigin = 'top right';
+    box.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (1 / vv.scale) + ')';
+  }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', placeControls); visualViewport.addEventListener('scroll', placeControls); }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && full) Bar.setFull(false); if (opts.onFull) opts.onFull(full); });
   Bar.PER_FLOOR = 100;
   Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); } };
