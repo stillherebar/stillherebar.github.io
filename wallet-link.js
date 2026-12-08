@@ -56,7 +56,7 @@
     save({ kind, pk: b58enc(kp.publicKey), sk: b58enc(kp.secretKey), step: 'connect', ts: Date.now() });
     location.href = WALLETS[kind].host + 'connect?' + qs({
       app_url: location.origin, dapp_encryption_public_key: b58enc(kp.publicKey),
-      redirect_link: base() + '?wl=connect', cluster: 'mainnet-beta'
+      redirect_link: base(), cluster: 'mainnet-beta'
     });
   }
 
@@ -72,23 +72,31 @@
     const nonce = nacl.randomBytes(24);
     const payload = nacl.box.after(enc(JSON.stringify({ message: b58enc(enc(message)), session: s.session, display: 'utf8' })), nonce, b58dec(s.shared));
     location.href = WALLETS[s.kind].host + 'signMessage?' + qs({
-      dapp_encryption_public_key: s.pk, nonce: b58enc(nonce), redirect_link: base() + '?wl=sign', payload: b58enc(payload)
+      dapp_encryption_public_key: s.pk, nonce: b58enc(nonce), redirect_link: base(), payload: b58enc(payload)
     });
   }
 
   // Called on every page load: reads the wallet's answer from the URL, if any.
+  // The wallet appends its answer to redirect_link. Read it tolerantly: some wallets add "?" even when
+  // the link already has a query, so every "?" after the first is treated as "&".
+  function answerParams() {
+    const raw = location.href.split('#')[0], i = raw.indexOf('?');
+    return new URLSearchParams(i >= 0 ? raw.slice(i + 1).split('?').join('&') : '');
+  }
   function resume() {
-    const p = new URLSearchParams(location.search);
-    const step = p.get('wl');
+    const p = answerParams();
     const s = load();
-    if (!step) return s && s.step === 'sign' ? { state: 'connected', address: s.address, kind: s.kind } : { state: 'none' };
-    history.replaceState(null, '', base());
+    const answered = p.has('data') || p.has('errorCode') || p.has('errorMessage');
+    if (!answered) return s && s.step === 'sign' ? { state: 'connected', address: s.address, kind: s.kind } : { state: 'none' };
+    const step = s ? (s.step === 'sign' && s.message ? 'sign' : s.step) : null;
+    const keep = new URLSearchParams(); if (p.get('ref')) keep.set('ref', p.get('ref'));
+    history.replaceState(null, '', base() + (keep.toString() ? '?' + keep : ''));
     if (p.get('errorCode') || p.get('errorMessage')) {
       const msg = p.get('errorMessage') || p.get('errorCode');
       if (step === 'connect') clear();
       return { state: 'error', error: msg, rejected: p.get('errorCode') === '4001' || /reject|cancel|declin/i.test(msg), kind: s && s.kind };
     }
-    if (!s) return { state: 'error', error: 'lost' };
+    if (!s || !step) return { state: 'error', error: 'lost' };
     try {
       if (step === 'connect') {
         const shared = nacl.box.before(b58dec(p.get(WALLETS[s.kind].keyParam)), b58dec(s.sk));

@@ -150,3 +150,5 @@ footer { margin-top: 40px; padding: 22px 0 40px; border-top: 2px solid var(--lin
 
 /* hidden must always win over display rules like .stack { display: flex } */
 [hidden] { display: none !important; }
+
+.small-link { display: block; text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }

@@ -171,7 +171,7 @@ Object.assign(T.en, {
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
-  mob_alt: 'Or open the site right inside the wallet browser:', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  mob_alt: 'Or open the site inside the Phantom browser', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
 });
@@ -180,7 +180,7 @@ Object.assign(T.ru, {
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
-  mob_alt: 'Или открой сайт прямо в браузере кошелька:', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  mob_alt: 'Или открой сайт в браузере Phantom', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
 });
@@ -410,8 +410,10 @@ function openReg() {
   $('connectPhantom').hidden = (isMobile && noProvider && !viaApp) || linked;
   $('connectSolflare').hidden = (isMobile && noProvider && !viaApp) || linked;
   $('linkStep').hidden = !linked;
+  $('connectPhantom').textContent = viaApp ? t('login_phantom') : t('connect_phantom');
+  $('connectSolflare').textContent = viaApp ? t('login_solflare') : t('connect_solflare');
   if (linked) {
-    $('linkOk').textContent = '✓ ' + t('wallet_ok') + ' ' + shortAddr(linkState.address);
+    $('linkOk').textContent = '✓ ' + t('wallet_ok') + ' ' + shortAddr(linkState.address) + ' — ' + t('step2');
     $('signBtn').textContent = t('sign_btn', { w: WalletLink.name(linkState.kind) });
   }
   showMobileBox(isMobile && noProvider && !linked);

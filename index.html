@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -116,10 +116,9 @@
         <button class="btn" id="signBtn" type="button">Confirm sign-in</button>
         <button class="btn ghost" id="linkReset" type="button" data-i="other_wallet">Another wallet</button>
       </div>
-      <div id="mobileBox" class="stack mobile-box" hidden>
-        <p class="note" data-i="mob_alt">Or open the site inside the wallet browser:</p>
-        <a class="btn" id="openPhantom" href="#" data-i="open_phantom">Open in Phantom</a>
-        <a class="btn ghost" id="openSolflare" href="#" data-i="open_solflare">Open in Solflare</a>
+      <div id="mobileBox" class="mobile-box" hidden>
+        <a class="small-link" id="openPhantom" href="#" data-i="mob_alt">Or open the site inside the Phantom browser</a>
+        <a id="openSolflare" href="#" hidden></a>
       </div>
     </div>
     <form id="stepNick" class="stack" hidden>
@@ -158,11 +157,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
-<script src="wallet-link.js?v=1"></script>
+<script src="wallet-link.js?v=2"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=7"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script src="chat.js?v=2"></script>
 </body>
 </html>
