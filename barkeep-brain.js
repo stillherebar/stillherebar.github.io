@@ -199,11 +199,7 @@ window.BarkeepBrain = (function () {
     const ru = /[а-яё]/i.test(s) ? true : /[a-z]/i.test(s) ? false : lang === 'ru';
     const key = ru ? 'ru' : 'en';
     for (const tp of TOPICS) if (tp.re.test(s)) { const list = tp[key]; return { text: list[Math.floor(Math.random() * list.length)], pour: !!tp.pour }; }
-    const Q = ru
-      ? [[/(^|\s)кто(\s|$|\?)/, 'Кто? Хороший вопрос. Здесь все свои — оглянись, может, ответ сидит рядом.'], [/(^|\s)(когда|во сколько)/, 'Когда? Всему своё время. Про запуск спроси прямо — расскажу, что знаю.'], [/(^|\s)(где|куда)/, 'Где? Всё важное — на этом сайте: место, чаты, а после запуска и адрес монеты.'], [/(^|\s)(как|каким образом)/, 'Как? Спроси конкретнее: как занять место, как купить, как позвать в чат…'], [/(^|\s)(почему|зачем)/, 'Почему? Потому что все ушли, а мы остались. Это ответ почти на всё здесь.'], [/(^|\s)(сколько)/, 'Сколько? Цифры здесь честные: счётчик гостей над баром — живые люди.']]
-      : [[/(^|\s)who(\s|$|\?)/, 'Who? Good question. Everyone here is family — look around, the answer may be sitting next to you.'], [/(^|\s)when/, 'When? All in good time. Ask me about the launch directly.'], [/(^|\s)where/, 'Where? Everything important is on this site: seats, chats, and after launch the token address.'], [/(^|\s)how/, 'How? Ask me something specific: how to take a seat, how to buy, how to start a chat…'], [/(^|\s)why/, 'Why? Because everyone left and we stayed. That answers almost everything here.']];
-    for (const [re, line] of Q) if (re.test(s)) return { text: line, pour: false };
-    return { text: MISC[key][Math.floor(Math.random() * MISC[key].length)], pour: false };
+    return { text: ru ? 'Не видишь, я енот. Ты слишком много от меня ждёшь.' : 'Can\'t you see I\'m a raccoon? You expect too much from me.', pour: false };
   }
   return { answer };
 })();
