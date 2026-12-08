@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still Here ($STILLHERE)</title>
+<meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">STILL HERE<small>$STILLHERE</small></div>
+    <nav>
+      <a class="chip hide-sm" id="xLink" href="#" target="_blank" rel="noopener" hidden>X</a>
+      <a class="chip hide-sm" id="tgLink" href="#" target="_blank" rel="noopener" hidden>TG</a>
+      <button class="chip" id="langBtn" type="button">RU</button>
+      <button class="btn" id="seatBtn" type="button" data-i="seat_btn">Take a seat</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
+    <p data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
+    <div class="soon" data-i="soon">COMING SOON</div>
+  </section>
+
+  <section class="bar-box">
+    <div class="bar-controls">
+      <div class="floors">
+        <button class="chip" id="prevFloor" type="button" aria-label="Previous floor">&#9664;</button>
+        <div class="floor-label" id="floorLabel">Floor 1 / 1</div>
+        <button class="chip" id="nextFloor" type="button" aria-label="Next floor">&#9654;</button>
+      </div>
+      <div class="count" id="count"></div>
+      <label class="toggle"><input type="checkbox" id="namesToggle"> <span data-i="names">Show all names</span></label>
+      <form class="find" id="findForm">
+        <input id="findInput" maxlength="16" autocomplete="off" data-ph="find_ph" placeholder="Find a nick">
+        <button class="chip" type="submit" data-i="find">Find</button>
+      </form>
+    </div>
+    <div class="bar-scroll">
+      <div class="bar-stage">
+        <canvas id="bar"></canvas>
+        <div class="zoom">
+          <button class="chip" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+          <button class="chip" id="zoomOut" type="button" aria-label="Zoom out">&minus;</button>
+          <button class="chip sound" id="soundBtn" type="button" aria-label="Music">&#9834;</button>
+        </div>
+        <div id="tip" hidden></div>
+        <div id="personCard" class="person" hidden></div>
+      </div>
+    </div>
+    <div class="demo-note" id="demoNote" hidden></div>
+    <p class="hint" data-i="hint">Hover over anyone to see who they are. Click a person to invite them to a chat. Zoom with + / − and drag to look around.</p>
+  </section>
+
+  <section class="me" id="myCard" hidden>
+    <h2 data-i="my_t">Your seat</h2>
+    <div class="stats">
+      <div class="stat"><b id="mySeat">#0</b><span data-i="my_seat">seat</span></div>
+      <div class="stat"><b id="myFloor">1</b><span data-i="my_floor">floor</span></div>
+      <div class="stat"><b id="myRefs">0</b><span data-i="my_refs">friends you brought</span></div>
+      <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
+    </div>
+    <p class="hint" data-i="ref_hint">Bring a friend to the bar with your link. They need a real wallet too.</p>
+    <div class="ref">
+      <input id="refLink" readonly>
+      <button class="btn" id="copyRef" type="button" data-i="copy">Copy</button>
+      <button class="btn ghost" id="findMe" type="button" data-i="find_me">Find me</button>
+      <button class="btn ghost" id="logout" type="button" data-i="logout">Log out</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-i="how_t">How to get a seat</h2>
+    <div class="cards">
+      <div class="card"><b data-i="how1_t">1. Connect a wallet</b><p data-i="how1">Phantom or Solflare. You sign a free message. No funds move, nothing is approved.</p></div>
+      <div class="card"><b data-i="how2_t">2. Pass the door check</b><p data-i="how2">Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.</p></div>
+      <div class="card"><b data-i="how3_t">3. Pick a nick</b><p data-i="how3">Your pixel character walks into the bar with your nick. Bring friends with your link.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2 data-i="why_t">Why the door check?</h2>
+    <div class="cards">
+      <div class="card"><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></div>
+      <div class="card"><b data-i="why2_t">Your wallet stays private</b><p data-i="why2">Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.</p></div>
+      <div class="card"><b data-i="why3_t">The barkeep</b><p data-i="why3">The raccoon behind the bar is ours. He's not a guest and never counts as one. He just stays.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
+</footer>
+
+<div class="modal" id="regModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <button class="close" id="closeReg" type="button" aria-label="Close">&times;</button>
+    <h3 id="regTitle" data-i="reg_t">Take a seat</h3>
+    <div id="stepConnect" class="stack">
+      <p data-i="reg_intro">The door checks that your wallet is real:</p>
+      <ul id="rulesList"></ul>
+      <p class="note" data-i="reg_sign">Signing is free and only proves the wallet is yours. No funds move.</p>
+      <button class="btn" id="connectPhantom" type="button" data-i="connect_phantom">Connect Phantom</button>
+      <button class="btn ghost" id="connectSolflare" type="button" data-i="connect_solflare">Connect Solflare</button>
+    </div>
+    <form id="stepNick" class="stack" hidden>
+      <div class="field">
+        <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
+        <input id="nickInput" maxlength="16" autocomplete="off" required>
+      </div>
+      <p class="note" id="invitedBy" hidden></p>
+      <p class="note" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
+      <button class="btn" id="takeSeat" type="submit" data-i="take">Take my seat</button>
+    </form>
+    <p class="err" id="regErr"></p>
+  </div>
+</div>
+
+<button class="chat-btn" id="chatBtn" type="button" hidden><span data-i="chats">Chats</span> <b id="chatBadge"></b></button>
+<aside class="chat-panel" id="chatPanel" hidden>
+  <header class="chat-head">
+    <button class="chip" id="chatBack" type="button" hidden>&#9664;</button>
+    <div class="chat-title" id="chatTitle">Chats</div>
+    <button class="close" id="chatClose" type="button" aria-label="Close">&times;</button>
+  </header>
+  <div class="chat-safety" data-i="ch_safety">Never share your seed phrase. Links and wallet addresses are blocked in chats.</div>
+  <div id="chatList" class="chat-list"></div>
+  <div id="chatRoom" class="chat-room" hidden>
+    <div class="chat-members" id="chatMembers"></div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" maxlength="500" autocomplete="off" data-ph="ch_ph" placeholder="Message">
+      <button class="btn" type="submit" data-i="send">Send</button>
+    </form>
+    <div class="err" id="chatErr"></div>
+  </div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="raccoons.js?v=2"></script>
+<script src="music.js?v=1"></script>
+<script src="bar.js?v=7"></script>
+<script src="app.js?v=3"></script>
+<script src="chat.js?v=2"></script>
+</body>
+</html>
