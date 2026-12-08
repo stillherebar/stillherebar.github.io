@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <link rel="stylesheet" href="legal.css?v=1">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -49,14 +49,31 @@
       </form>
     </div>
     <div class="bar-scroll">
-      <div class="bar-stage">
-        <canvas id="bar"></canvas>
+      <div class="bar-stage" id="barStage">
+        <canvas id="bar" role="img" aria-label="Still Here bar"></canvas>
+        <div class="room-hud">
+          <button class="rbtn" id="roomExit" type="button" aria-label="Leave the bar">&#x2715;</button>
+          <div class="room-floor">
+            <button class="rbtn sm" id="rPrev" type="button" aria-label="Previous floor">&#9664;</button>
+            <span id="rFloor"></span>
+            <button class="rbtn sm" id="rNext" type="button" aria-label="Next floor">&#9654;</button>
+          </div>
+          <span class="room-count" id="rCount"></span>
+        </div>
         <div class="zoom">
           <button class="chip" id="zoomIn" type="button" aria-label="Zoom in">+</button>
           <button class="chip" id="zoomOut" type="button" aria-label="Zoom out">&minus;</button>
-          <button class="chip sound" id="soundBtn" type="button" aria-label="Music">&#9834;</button>
-          <button class="chip" id="fullBtn" type="button" aria-label="Full screen">&#x26F6;</button>
+          <button class="chip room-only" id="rMe" type="button" aria-label="Find me" hidden>&#9678;</button>
+          <button class="chip sound inline-only" id="soundBtn" type="button" aria-label="Music">&#9834;</button>
+          <button class="chip inline-only" id="fullBtn" type="button" aria-label="Enter the bar">&#x2922;</button>
         </div>
+        <button class="enter-pill" id="enterPill" type="button" data-i="enter_bar">Enter the bar</button>
+        <nav class="room-bar">
+          <button class="rtab" id="tChats" type="button"><i>&#x1F4AC;</i><span data-i="chats">Chats</span><b id="rBadge"></b></button>
+          <button class="rtab" id="tMe" type="button"><i>&#x1FA91;</i><span id="tMeLabel"></span></button>
+          <button class="rtab" id="tKeep" type="button"><i>&#x1F99D;</i><span data-i="r_keep">Barkeep</span></button>
+          <button class="rtab" id="tSound" type="button"><i id="tSoundIcon">&#9834;</i><span data-i="r_sound">Music</span></button>
+        </nav>
         <div id="tip" hidden></div>
         <div id="personCard" class="person" hidden></div>
       </div>
@@ -151,7 +168,7 @@
       <p class="ok" id="walletOk"></p>
       <div class="field">
         <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
-        <input id="nickInput" maxlength="16" autocomplete="off" required>
+        <input id="nickInput" maxlength="16" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
       </div>
       <div class="stack look-choice">
         <span class="look-label" data-i="look_label">Who are you?</span>
@@ -165,7 +182,7 @@
       <p class="note agree" id="agreeNote"></p>
       <button class="btn" id="takeSeat" type="submit" data-i="take">Take my seat</button>
     </form>
-    <p class="err" id="regErr"></p>
+    <p class="err" id="regErr" role="alert" aria-live="assertive"></p>
   </div>
 </div>
 
@@ -192,14 +209,14 @@
   </div>
 </aside>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
-<script src="wallet-link.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js" integrity="sha384-05+sicyRJQ56XpL4U9HJ8YbtSzFDvAg7apPKOGV6A0JsAJKFM68jp5oLnUjG5mEp" crossorigin="anonymous"></script>
+<script src="wallet-link.js?v=3"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=15"></script>
-<script src="app.js?v=22"></script>
-<script src="barkeep-brain.js?v=4"></script>
-<script src="chat.js?v=9"></script>
+<script src="bar.js?v=18"></script>
+<script src="app.js?v=24"></script>
+<script src="barkeep-brain.js?v=5"></script>
+<script src="chat.js?v=12"></script>
 </body>
 </html>

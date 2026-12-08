@@ -5,13 +5,29 @@
 window.BarkeepBrain = (function () {
   'use strict';
   // matches a word that STARTS with one of the stems (works for Russian endings too)
-  const W = (...stems) => new RegExp('(^|[^a-zа-яё0-9$])(' + stems.join('|') + ')', 'i');
+  const W = (...stems) => new RegExp('(^|[^a-zа-яё0-9$])(' + stems.map((s) => (s.endsWith('!') ? s.slice(0, -1) + '(?![a-zа-яё0-9])' : s)).join('|') + ')', 'i');
 
   const TOPICS = [
-    // ---------- easter eggs first ----------
+    // ---------- safety first: scams, seed phrases, fake support, listings, money promises ----------
+    { re: W('seed', 'сид-фраз', 'сид фраз', 'сидфраз', 'приватн', 'private key', 'лс!', 'dm!', 'dms!', 'dmed', 'личк', 'взлом', 'hack', 'support', 'поддержк', 'саппорт', 'админ напис', 'админ пиш', 'admin dm', 'admin messag', 'admin wrote', 'verify wallet', 'verify my wallet', 'validate', 'sync wallet', 'подтверд кошел', 'восстанов', 'recover'),
+      ru: ['Никому и никогда не давай seed-фразу и приватный ключ — ни «поддержке», ни «админам», ни мне. Команда не пишет первой и ничего не «проверяет» в твоём кошельке. Ссылки в чатах запрещены.'],
+      en: ['Never share your seed phrase or private key — not with "support", not with "admins", not with me. The team never DMs first and never asks to "verify" your wallet. Links are blocked in chats.'] },
+    { re: W('listing', 'листинг', 'binance', 'бинанс', 'bybit', 'байбит', 'okx', 'coinbase', 'cex!', 'бирж', 'exchange list'),
+      ru: ['Листингов никто не планирует и не обещает. Кто обещает листинг — гадает или скамит.'],
+      en: ['No listings are planned or promised. Anyone promising a listing is guessing or scamming.'] },
+    { re: W('монет бара', 'монеты бара', 'монетки бара', 'барные монет', 'bar coin', 'bar points', 'очки бара'),
+      ru: ['Монеты бара — внутренние очки бара. Их нельзя купить, у них нет денежной стоимости, и за них ничего не обещано. Как их можно будет использовать, расскажем здесь заранее.'],
+      en: ['Bar coins are in-bar points. They can\'t be bought, have no money value, and nothing is promised for them. How they can be used will be announced here first.'] },
+    { re: W('потеря', 'потерять', 'потеряю', 'lose money', 'lose my', 'can i lose', 'разбогат', 'get rich', 'rich!', 'x100', '100x', '1000x', 'x1000', 'гарант', 'guarantee'),
+      ru: ['Мемкоины могут упасть до нуля за минуты. Используй только то, что не жалко потерять. Прибыль никто не обещает и не гарантирует.'],
+      en: ['Memecoins can go to zero in minutes. Only use money you can afford to lose. No gains are promised or guaranteed.'] },
+    { re: W('team sold', 'dev sold', 'dev dump', 'команда продал', 'разраб продал', 'дев продал', 'слил', 'слили'),
+      ru: ['За чужие кошельки я ручаться не могу. Всё видно в блокчейне — проверяй сам, никому на слово не верь.'],
+      en: ['I can\'t vouch for anyone\'s wallet. Everything is on-chain — check it yourself and don\'t take anyone\'s word for it.'] },
+    // ---------- easter eggs ----------
     { re: W('кошелек разраб', 'кошелек дев', 'кошелек создател', 'кошелек команд', 'dev wallet', 'dev buy', 'team wallet', 'сколько купил разраб', 'доля разраб', 'доля команд'),
-      ru: ['Кошелёк — тоже часть загадки. Скажу одно: никакого пресейла и скрытых раздач — разработчик заходит так же, как все.'],
-      en: ['The wallet is part of the riddle too. One thing I\'ll say: no presale, no hidden allocations — the dev comes in the same way as everyone.'] },
+      ru: ['Кошелёк — тоже часть загадки. Скажу одно: пресейла нет. Все детали запуска появятся здесь заранее, а кошельки потом видны в блокчейне — проверяй сам.'],
+      en: ['The wallet is part of the riddle too. One thing I\'ll say: there is no presale. Launch details will be posted here first, and wallets are visible on-chain — check for yourself.'] },
     { re: W('кто разраб', 'кто создал', 'кто сделал', 'кто автор', 'кто дев', 'кто за этим', 'кто владел', 'кто тут главн', 'кто здесь главн', 'кто главн', 'кто шеф', 'кто тут шеф', 'кто здесь шеф', 'кто босс', 'кто хозя', 'кто админ', 'кто управля', 'кто стоит за', 'кто придумал', 'кто запустил', 'кто основал', 'чей бар', 'чей это', 'чья монет', 'чей проект', 'кто в команд', 'кто команд', 'шеф', 'босс', 'хозяин', 'владел', 'основател', 'создатель', 'создател', 'разработчик', 'разраб', 'девелопер', 'админ', 'главный тут', 'команда проект',
         'who is the dev', 'who made', 'who built', 'who created', 'who owns', 'who runs', 'who is the boss', 'who\'s the boss', 'who is in charge', 'who\'s in charge', 'who is behind', 'who\'s behind', 'whose bar', 'the dev', 'developer', 'creator', 'founder', 'owner', 'boss', 'chief', 'admin', 'the team', 'who is the team'),
       ru: ['Это загадка. Но скажу так: он среди нас. Может, это я. А может, и не я. 🦝',
@@ -43,7 +59,7 @@ window.BarkeepBrain = (function () {
       ru: ['Ботов здесь ноль. Последнего я лично выпроводил шваброй. Кроме меня, конечно. Я — разрешённый бот. 🦝'],
       en: ['Zero bots here. I personally escorted the last one out with a mop. Except me, of course. I\'m the licensed bot. 🦝'] },
     { re: W('wen lambo', 'ламбо', 'lambo'), ru: ['Ламбо? Я енот. Мне хватит мусорного бака с подогревом.'], en: ['Lambo? I\'m a raccoon. A heated trash can is plenty.'] },
-    { re: W('кот ', 'котик', 'котэ', 'кошк', 'собак', 'пёс', 'пес ', 'cat', 'dog'), ru: ['Здесь только еноты. И люди, которые остались. Котов не завезли.'], en: ['Raccoons only. And the people who stayed. No cats on the menu.'] },
+    { re: W('кот ', 'котик', 'котэ', 'кошк', 'собак', 'пёс', 'пес ', 'cat!', 'dog!'), ru: ['Здесь только еноты. И люди, которые остались. Котов не завезли.'], en: ['Raccoons only. And the people who stayed. No cats on the menu.'] },
 
     // ---------- about the raccoon / the bot ----------
     { re: W('ты бот', 'ты робот', 'ты ии', 'ты нейросет', 'ты живой', 'ты настоящ', 'ты человек', 'are you a bot', 'are you real', 'are you human', 'are you ai', 'are you alive'),
@@ -82,25 +98,25 @@ window.BarkeepBrain = (function () {
     { re: W('солан', 'solana', 'sol ', 'блокчейн', 'сеть', 'сети', 'какой сет', 'какая сет', 'blockchain', 'chain'),
       ru: ['Монета будет на Solana. Для покупки понадобится немного SOL в кошельке Phantom или Solflare.'], en: ['The coin will be on Solana. To buy you\'ll need a little SOL in Phantom or Solflare.'] },
     { re: W('pump.fun', 'памп', 'pumpfun', 'где будет запуск', 'на какой площадк', 'which platform'),
-      ru: ['Запуск будет на pump.fun: без пресейла, все покупают одинаково. Адрес монеты — только на этом сайте.'], en: ['Launch is on pump.fun: no presale, everyone buys the same way. The address — only on this site.'] },
+      ru: ['Запуск будет на pump.fun: без пресейла. Детали объявим здесь заранее. Адрес монеты — только на этом сайте.'], en: ['Launch is on pump.fun: no presale. Details will be posted here first. The address — only on this site.'] },
     { re: W('график', 'чарт', 'dexscreener', 'декскрин', 'chart'),
       ru: ['График появится после запуска. Пока смотреть не на что — и это прекрасно, нервы целее.'], en: ['The chart appears after launch. Nothing to watch yet — great for your nerves.'] },
     { re: W('мемы', 'мем ', 'мемов', 'мемчик', 'генератор', 'meme'),
       ru: ['Генератор мемов с енотом — в планах. А пока мемы приветствуются: нарисуй меня протирающим стакан.'], en: ['A raccoon meme generator is planned. Meanwhile memes are welcome: draw me wiping the glass.'] },
     { re: W('nft', 'нфт'), ru: ['Никаких NFT. Только бар, люди и енот.'], en: ['No NFTs. Just a bar, people and a raccoon.'] },
     { re: W('кошелек разраб', 'кошелёк разраб', 'кошелек дев', 'кошелёк дев', 'dev wallet', 'dev buy', 'сколько купил разраб', 'доля разраб'),
-      ru: ['Это всё та же загадка. Скажу одно: никакого пресейла и скрытых раздач — разработчик заходит так же, как все.'],
-      en: ['That\'s part of the same riddle. One thing I\'ll say: no presale, no hidden allocations — the dev comes in the same way as everyone.'] },
+      ru: ['Это всё та же загадка. Скажу одно: пресейла нет. Все детали запуска появятся здесь заранее, а кошельки потом видны в блокчейне — проверяй сам.'],
+      en: ['That\'s part of the same riddle. One thing I\'ll say: there is no presale. Launch details will be posted here first, and wallets are visible on-chain — check for yourself.'] },
 
     // ---------- small talk ----------
-    { re: W('как дела', 'как ты', 'как жизнь', 'как сам', 'how are you', 'how r u', 'sup', 'what\'s up', 'whats up'),
+    { re: W('как дела', 'как ты', 'как жизнь', 'как сам', 'how are you', 'how r u', 'sup!', 'what\'s up', 'whats up'),
       ru: ['Нормально. График красный, пиво холодное, гости хорошие. Чего ещё желать?', 'Всё ещё здесь. Это уже хорошие новости.'],
       en: ['Fine. Chart is red, beer is cold, good company. What else is there?', 'Still here. That\'s good news already.'] },
     { re: W('спасиб', 'благодар', 'thank', 'thx', 'ty '), ru: ['Всегда пожалуйста. Заходи ещё — я никуда не денусь.', 'На здоровье. 🦝'], en: ['Anytime. Come back — I\'m not going anywhere.', 'You\'re welcome. 🦝'] },
-    { re: W('пока', 'до встреч', 'спокойной', 'bye', 'gn', 'good night', 'see you', 'cya'),
+    { re: W('пока!', 'до встреч', 'спокойной', 'bye', 'gn!', 'good night', 'see you', 'cya'),
       ru: ['Иди, но возвращайся. Стул за тобой.', 'Спокойной ночи. Свет я оставлю включённым.'],
       en: ['Go, but come back. Your stool is waiting.', 'Good night. I\'ll leave the lights on.'] },
-    { re: W('привет', 'здрав', 'хай', 'йо', 'добрый', 'доброе', 'hi', 'hello', 'hey', 'gm', 'yo'),
+    { re: W('привет', 'здрав', 'хай!', 'йо!', 'добрый', 'доброе', 'hi!', 'hello', 'hey!', 'gm!', 'yo!'),
       ru: ['gm! Всё ещё здесь? Отлично. Присаживайся.', 'Привет! Бар открыт, пиво холодное, я на месте.'],
       en: ['gm! Still here? Good. Pull up a stool.', 'Hey! The bar is open, the beer is cold, I\'m here.'] },
     { re: W('кто ты', 'ты кто', 'как тебя зовут', 'твоё имя', 'твое имя', 'енот', 'who are you', 'your name', 'raccoon'),
@@ -115,12 +131,12 @@ window.BarkeepBrain = (function () {
       ru: ['Понимаю, день тяжёлый. Налить воды? Здесь все свои, давай спокойно.'], en: ['Rough day, I get it. Glass of water? We\'re all friends here, easy.'] },
 
     // ---------- drinks ----------
-    { re: W('пив', 'налей', 'выпить', 'выпьем', 'коктейл', 'виски', 'водк', 'вино', 'шот', 'beer', 'drink', 'cocktail', 'whisk', 'vodka', 'wine', 'shot', 'pour'), pour: true,
+    { re: W('пив', 'налей', 'выпить', 'выпьем', 'коктейл', 'виски', 'водк', 'вино', 'шот!', 'beer', 'drink', 'cocktail', 'whisk', 'vodka', 'wine', 'shot!', 'pour'), pour: true,
       ru: ['Уже наливаю! 🍺 Холодное, как ты любишь.', 'Одну минуту… 🍺 За тех, кто остался!', 'Держи. 🍺 Первая — за счёт заведения. Вторая тоже. У нас всё бесплатно, денег всё равно нет.'],
       en: ['Coming right up! 🍺 Cold, just how you like it.', 'One sec… 🍺 To the ones who stayed!', 'Here you go. 🍺 First one\'s on the house. So is the second. Everything is, there\'s no money anyway.'] },
-    { re: W('сок', 'вода', 'воды', 'воду', 'водич', 'кофе', 'чай', 'лимонад', 'coffee', 'tea', 'water', 'juice', 'soda'), pour: true,
+    { re: W('сок!', 'вода', 'воды', 'воду', 'водич', 'кофе', 'чай', 'лимонад', 'coffee', 'tea!', 'water', 'juice', 'soda'), pour: true,
       ru: ['Без проблем. Безалкогольное тоже наливаю. ☕', 'Держи. Трезвый холдер — сильный холдер.'], en: ['No problem, I pour soft drinks too. ☕', 'Here. A sober holder is a strong holder.'] },
-    { re: W('еда', 'еду', 'еды', 'поесть', 'кушать', 'закус', 'орешк', 'голод', 'food', 'snack', 'hungry', 'eat'),
+    { re: W('еда!', 'еду!', 'еды', 'поесть', 'кушать', 'закус', 'орешк', 'голод', 'food', 'snack', 'hungry', 'eat!'),
       ru: ['Из еды — только орешки и надежда. Орешки закончились.'], en: ['Food: peanuts and hope. We\'re out of peanuts.'] },
 
     // ---------- the coin: careful, honest answers ----------
@@ -133,7 +149,7 @@ window.BarkeepBrain = (function () {
     { re: W('финансов', 'совет', 'вложит', 'инвест', 'financial advice', 'should i buy', 'invest'),
       ru: ['Финансовых советов не даю. Совет у меня один: не вкладывай последние деньги ни во что, особенно в мемкоины.'],
       en: ['No financial advice from me. Only one tip: never put your last money into anything, especially memecoins.'] },
-    { re: W('когда', 'запуск', 'старт', 'launch', 'when', 'wen', 'дата', 'date', 'listing', 'листинг'),
+    { re: W('когда', 'запуск', 'старт', 'launch', 'when', 'wen!', 'дата', 'date!'),
       ru: ['Скоро. Даты пока нет — её объявят здесь, на этом сайте, и в нашем X. Не торопимся: мы всё ещё здесь.', 'Скоро. Следи за сайтом — первыми узнают те, кто сидит в баре.'],
       en: ['Soon. No date yet — it will be announced right here on this site and on our X. No rush: we\'re still here.', 'Soon. Keep an eye on the site — the ones in the bar hear it first.'] },
     { re: W('адрес монет', 'адрес токен', 'контракт', 'ca[ ?!.,]', 'contract', 'token address', 'mint'),
@@ -143,8 +159,8 @@ window.BarkeepBrain = (function () {
       ru: ['Пока купить нельзя. После запуска: кошелёк Phantom или Solflare, немного SOL, потом pump.fun и адрес монеты с этого сайта. Всегда сверяй адрес.'],
       en: ['You can\'t buy yet. After launch: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site. Always double-check it.'] },
     { re: W('сколько монет', 'эмисс', 'supply', 'токеномик', 'tokenomic', 'пресейл', 'presale', 'вайтлист', 'whitelist'),
-      ru: ['Запуск будет на pump.fun по их стандартным правилам: без пресейла и без вайтлиста, все покупают одинаково. Детали объявим перед стартом.'],
-      en: ['Launch is on pump.fun with its standard rules: no presale, no whitelist, everyone buys the same way. Details before the start.'] },
+      ru: ['Запуск будет на pump.fun по их стандартным правилам: без пресейла и без вайтлиста. Детали объявим перед стартом.'],
+      en: ['Launch is on pump.fun with its standard rules: no presale, no whitelist. Details before the start.'] },
     { re: W('аирдроп', 'эйрдроп', 'airdrop', 'раздач', 'giveaway', 'халяв'),
       ru: ['Никаких аирдропов сейчас не обещаем. Если что-то будет — объявим только здесь, на сайте, и в нашем X. «Аирдропы» в личке — это всегда скам.'],
       en: ['No airdrops are promised right now. If there ever is one, it\'s announced only here on the site and on our X. "Airdrops" in DMs are always scams.'] },
@@ -167,19 +183,16 @@ window.BarkeepBrain = (function () {
     { re: W('фейсконтрол', 'проверк', 'door check', 'why the check'),
       ru: ['Фейсконтроль нужен против ботов: в бар пускаем только живые кошельки. Здесь каждый человечек — настоящий человек.'],
       en: ['The door check keeps bots out: only real wallets get in. Every character here is a real person.'] },
-    { re: W('seed', 'сид-фраз', 'сид фраз', 'сидфраз', 'приватн', 'private key', 'лс', 'dm', 'личк', 'взлом', 'hack'),
-      ru: ['Никому и никогда не давай seed-фразу и приватный ключ — ни «поддержке», ни «админам», ни мне. Команда не пишет первой. Ссылки в чатах запрещены.'],
-      en: ['Never share your seed phrase or private key — not with "support", not with "admins", not with me. The team never DMs first. Links are blocked in chats.'] },
     { re: W('музык', 'песн', 'трек', 'music', 'song', 'track'),
       ru: ['Нажми кнопку с нотой в углу бара. Музыку сочиняет и играет сам сайт — она ничья, кроме нашей.'],
       en: ['Press the note button in the corner of the bar. The site composes and plays the music itself — it belongs to no one else.'] },
-    { re: W('x.com', 'twitter', 'твит', 'соцсет', 'social', 'ссылк', 'link'),
+    { re: W('x.com', 'twitter', 'твит', 'соцсет', 'social', 'ссылк', 'link!'),
       ru: ['Ссылка на наш X скоро появится вверху сайта. Других официальных ссылок нет.'],
       en: ['Our X link will appear at the top of the site soon. There are no other official links.'] },
-    { re: W('телеграм', 'telegram', 'tg', 'тг ', 'дискорд', 'discord', 'чат проект', 'группа', 'group', 'community', 'сообществ'),
+    { re: W('телеграм', 'telegram', 'tg!', 'тг ', 'дискорд', 'discord', 'чат проект', 'группа', 'group!', 'community', 'сообществ'),
       ru: ['Телеграма нет и не будет. Наше сообщество — прямо здесь, в баре: нажимай на людей, зови в чаты, общайся. Любой «официальный Telegram Still Here» — подделка.', 'Зачем Telegram, если есть бар? Все свои — здесь. Нажми на человечка и позови в чат.'],
       en: ['There is no Telegram and there won\'t be. Our community is right here in the bar: click people, start chats, talk. Any "official Still Here Telegram" is fake.', 'Why Telegram when there\'s a bar? Everyone is here. Click someone and start a chat.'] },
-    { re: W('план', 'roadmap', 'дальше', 'что будет', 'what\'s next', 'next'),
+    { re: W('план', 'roadmap', 'дальше', 'что будет', 'what\'s next', 'next!'),
       ru: ['Сейчас: бар, места, чаты. Дальше — запуск монеты, балансы гостей, генератор мемов и новые штуки в баре. Обещаний по цене нет, по бару — есть.'],
       en: ['Now: the bar, seats, chats. Next: the coin launch, guest balances, a meme generator and more bar stuff. No price promises — bar promises, yes.'] },
 
@@ -187,7 +200,7 @@ window.BarkeepBrain = (function () {
     { re: W('почему остал', 'зачем ты здесь', 'смысл', 'still here', 'why still', 'why are you here', 'what is this', 'что это'),
       ru: ['Вечеринка кончилась, все ушли. А мы остались. Не потому что глупые — потому что верим, что лучшие разговоры начинаются, когда толпа уходит.'],
       en: ['The party ended, everyone left. We stayed. Not because we\'re dumb — because the best talks start when the crowd is gone.'] },
-    { re: W('рынок', 'медвед', 'крипта умер', 'bear', 'market', 'dead', 'crash', 'обвал', 'дамп', 'dump'),
+    { re: W('рынок', 'медвед', 'крипта умер', 'bear', 'market', 'dead!', 'crash', 'обвал', 'дамп', 'dump'),
       ru: ['Медвежий рынок — это когда в баре наконец можно поговорить. Мы и есть те, кто остался.'],
       en: ['A bear market is when you can finally hear each other in the bar. We are the ones who stayed.'] }
   ];

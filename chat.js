@@ -49,36 +49,61 @@ window.Chat = (function () {
     box.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { box.hidden = true; }, 9000);
   }
+  let inboxGen = 0;
   async function startInbox() {
     stopInbox();
+    const gen = ++inboxGen;
     if (!sb || !me) return;
     await realtimeAuth();
-    if (!me) return;
-    inboxCh = sb.channel('inbox-' + me.seat)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_requests', filter: 'to_seat=eq.' + me.seat }, async () => {
+    if (gen !== inboxGen || !me) return;
+    const ch = sb.channel('inbox-' + me.seat + '-' + gen);
+    inboxCh = ch;
+    ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_requests', filter: 'to_seat=eq.' + me.seat }, async (p) => {
+        if (!me || inboxCh !== ch) return;
         await refresh();
-        const r = inbox.requests[inbox.requests.length - 1];
+        const r = inbox.requests.find((x) => p.new && x.id === p.new.id) || inbox.requests[inbox.requests.length - 1];
         if (r) toast(t('toast_req', { nick: r.from_nick }), () => { openPanel(); });
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (p) => {
-        const m = p.new || {};
-        if (room && room.id === m.group_id) return;                 // the open chat handles its own messages
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chat_members', filter: 'seat=eq.' + me.seat }, async (p) => {
+        if (!me || inboxCh !== ch) return;
+        const n = p.new || {}, gid = n.group_id, lastId = Number(n.last_msg_id || 0);
+        if (!gid || !lastId || lastId <= (bumped.get(gid) || 0)) return;     // a read mark, or a message we already know
+        bumped.set(gid, lastId);
+        const m = { seat: n.last_from, nick: n.last_nick };
+        if (room && room.id === gid) {                              // the open chat handles its own messages
+          if (!(channel && live) && fromOther(m) && document.hidden) { ping(); document.title = '(•) ' + baseTitle; }
+          return;
+        }
         if (m.seat == null || m.seat === me.seat) { if (m.seat == null) refresh(); return; }
         await refresh();                                            // refresh() also plays the ding for new unread
-        const g = inbox.groups.find((x) => x.id === m.group_id);
+        const g = inbox.groups.find((x) => x.id === gid);
         if (g) toast(t('toast_msg', { nick: m.nick }), () => { openPanel(); openRoom(g); });
       })
       .subscribe();
   }
-  function stopInbox() { if (inboxCh) { sb.removeChannel(inboxCh); inboxCh = null; } }
+  function stopInbox() { inboxGen++; if (inboxCh) { sb.removeChannel(inboxCh); inboxCh = null; } }
   const unread = (g) => g.last_id && g.last_id > g.last_read && !(room && room.id === g.id);
   const allRooms = () => locals.concat(inbox.groups);
 
+  let refreshSeq = 0;
+  const bumped = new Map();   // group id -> newest message id we have seen
   async function refresh() {
     if (!sb || !me) { renderList(); badge(); return; }
-    const { data } = await sb.rpc('chat_inbox');
-    if (data) inbox = { requests: data.requests || [], groups: data.groups || [] };
-    if (room && !room.local) { const g = inbox.groups.find((x) => x.id === room.id); if (g) { room = g; renderMembers(); } else closeRoom(); }
+    const my = ++refreshSeq;
+    const { data, error } = await sb.rpc('chat_inbox');
+    if (my !== refreshSeq || error || !data || !me) return;
+    inbox = { requests: data.requests || [], groups: data.groups || [] };
+    for (const g of inbox.groups) if (g.last_id && g.last_id > (bumped.get(g.id) || 0)) bumped.set(g.id, g.last_id);
+    if (room && !room.local) {
+      const i = inbox.groups.findIndex((x) => x.id === room.id);
+      if (i >= 0) {
+        const keepRead = room.last_read || 0;
+        Object.assign(room, inbox.groups[i]);
+        room.last_read = Math.max(keepRead, room.last_read || 0);
+        inbox.groups[i] = room;
+        renderMembers();
+      } else if (Date.now() - roomOpenedAt > 4000) closeRoom();
+    }
     const keys = inbox.requests.map((r) => 'r' + r.id).concat(inbox.groups.filter(unread).map((g) => 'g' + g.id + ':' + g.last_id));
     if (lastAlertKeys && keys.some((k) => !lastAlertKeys.includes(k))) ping();
     lastAlertKeys = keys;
@@ -87,6 +112,7 @@ window.Chat = (function () {
   function badge() {
     const n = inbox.requests.length + allRooms().filter(unread).length;
     $('chatBadge').textContent = n ? String(n) : '';
+    const rb = document.getElementById('rBadge'); if (rb) rb.textContent = n ? String(n) : '';
     document.title = (n ? '(' + n + ') ' : '') + baseTitle;
     $('chatBtn').hidden = !$('chatPanel').hidden;
   }
@@ -104,7 +130,7 @@ window.Chat = (function () {
         [yes, no, blk].forEach((b) => { b.type = 'button'; });
         yes.addEventListener('click', () => answer(r.id, true));
         no.addEventListener('click', () => answer(r.id, false));
-        blk.addEventListener('click', async () => { await block(r.from_seat); refresh(); });
+        blk.addEventListener('click', async () => { blk.disabled = true; await blockSeat(r.from_seat); refresh(); });
         row.append(yes, no, blk); box.append(row); kids.push(box);
       }
     }
@@ -119,10 +145,24 @@ window.Chat = (function () {
     if (!inbox.groups.length) kids.push(mk('p', 'chat-empty', me ? t('ch_empty') : t('ch_empty_guest')));
     $('chatList').replaceChildren(...kids);
   }
+  async function blockSeat(seat) {
+    if (!sb || !me) return 'no_seat';
+    const { data, error } = await sb.rpc('chat_block', { p_seat: seat });
+    if (error) return 'bad_target';
+    return data && data.ok ? null : (data && data.error) || 'bad_target';
+  }
+  // L7: answering a request: buttons locked while it runs, errors shown
+  let answering = false;
   async function answer(id, yes) {
-    const { data } = await sb.rpc('chat_answer', { p_req: id, p_accept: yes });
-    await refresh();
-    if (yes && data && data.ok && data.group) { const g = inbox.groups.find((x) => x.id === data.group); if (g) openRoom(g); }
+    if (answering) return;
+    answering = true;
+    $('chatList').querySelectorAll('.req button').forEach((b) => { b.disabled = true; });
+    try {
+      const { data, error } = await sb.rpc('chat_answer', { p_req: id, p_accept: yes });
+      await refresh();
+      if (error || (data && !data.ok)) { $('chatErr').textContent = t('c_' + ((data && data.error) || 'bad_target')); return; }
+      if (yes && data && data.group) { const g = inbox.groups.find((x) => x.id === data.group); if (g) { openRoom(g); if (g.last_id) markRead(g.id, g.last_id); } }
+    } finally { answering = false; }
   }
 
   // ---------- room ----------
@@ -170,42 +210,66 @@ window.Chat = (function () {
     }));
     if (atBottom || msgs.length < 3) box.scrollTop = box.scrollHeight;
   }
+  let readT = null, readPending = null;
+  function markRead(gid, id) {
+    readPending = { gid, id };
+    if (readT) return;
+    readT = setTimeout(() => {
+      readT = null; const r = readPending; readPending = null;
+      if (r && sb) sb.rpc('chat_read', { p_group: r.gid, p_last: r.id }).then(() => {}, () => {});
+    }, 500);
+  }
+  // M5: system lines ("X joined", transfers) and your own messages never ding
+  const fromOther = (m) => (m.seat != null ? !m.mine && !(me && m.seat === me.seat) : false);
   function addMsgs(list, live) {
     let added = false, fromOthers = false;
-    for (const m of list) if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); added = true; if (!m.mine && !(me && m.seat === me.seat)) fromOthers = true; }
+    for (const m of list) { if (m && m.id != null && !m.local) m.id = Number(m.id); if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); added = true; if (fromOther(m)) fromOthers = true; } }
     if (!added) return;
     if (live && fromOthers) ping();
     msgs.sort((a, b) => a.id - b.id);
     if (msgs.length > 200) msgs = msgs.slice(-200);
     renderMsgs();
     const lastId = msgs[msgs.length - 1].id;
-    if (room) { room.last_read = lastId; if (!room.local) sb.rpc('chat_read', { p_group: room.id, p_last: lastId }); }
+    if (room) { room.last_read = Math.max(room.last_read || 0, lastId); if (!room.local) markRead(room.id, lastId); }
   }
   let live = false, lastPoll = 0, hiddenT = null;
   const lastMsgId = () => msgs.reduce((m, x) => (x.id > m ? x.id : m), 0);
+  let openSeq = 0, loadingSeq = -1, roomOpenedAt = 0;
   async function loadHistory() {
-    if (!room || room.local) return;
-    const after = primed ? lastMsgId() : 0;          // first time: last 80 messages; then only the new ones
+    if (!room || room.local || loadingSeq === openSeq) return;      // M1: the flag belongs to this open room only
+    const seq = loadingSeq = openSeq, gid = room.id;
+    const after = primed ? Math.max(0, lastMsgId() - 20) : 0;        // L4: overlap a little; duplicates are dropped by id
     lastPoll = Date.now();
-    const { data } = await sb.rpc('chat_history', { p_group: room.id, p_after: after });
-    if (data) addMsgs(data, primed);
-    primed = true;
+    try {
+      const { data } = await sb.rpc('chat_history', { p_group: gid, p_after: after });
+      if (seq !== openSeq) return;
+      if (data) addMsgs(data.filter((m) => m.group_id === undefined || m.group_id === gid), primed);
+      primed = true;
+    } catch (e) { /* network: the next tick retries */ } finally { if (loadingSeq === seq) loadingSeq = -1; }
   }
   // backup check: only when the live connection is down (or once a minute just in case), never while the tab is hidden
   function pollTick() {
     if (!room || room.local || document.hidden) return;
-    if (Date.now() - lastPoll > (live ? 5000 : 3000)) loadHistory();
+    if (Date.now() - lastPoll > (live ? 15000 : 3000)) loadHistory();
   }
   async function realtimeAuth() {
     try { const { data } = await sb.auth.getSession(); if (data && data.session) sb.realtime.setAuth(data.session.access_token); } catch (e) { /* ignore */ }
   }
+  let roomGen = 0;
   async function subscribeRoom(g) {
+    if (channel) { sb.removeChannel(channel); channel = null; }
     live = false;
+    const gen = ++roomGen;
     await realtimeAuth();
-    if (room !== g) return;
-    channel = sb.channel('chat-' + g.id)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new], true))
+    if (gen !== roomGen || !room || room.id !== g.id || channel) return;
+    const ch = sb.channel('chat-' + g.id + '-' + gen);
+    channel = ch;
+    ch.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => {
+        if (channel !== ch || !room || room.id !== g.id || !p.new || p.new.group_id !== g.id) return;
+        addMsgs([p.new], true);
+      })
       .subscribe((status) => {
+        if (channel !== ch) return;
         const was = live;
         live = status === 'SUBSCRIBED';
         if (live && !was && primed) loadHistory();     // reconnected: pick up what we missed
@@ -225,6 +289,7 @@ window.Chat = (function () {
   function openRoom(g) {
     primed = false; hideTransfer();
     closeRoom(true);
+    openSeq++; roomOpenedAt = Date.now();
     room = g; msgs = []; seen = new Set();
     $('chatList').hidden = true; $('chatRoom').hidden = false; $('chatBack').hidden = false; $('chatErr').textContent = '';
     renderMembers();
@@ -236,10 +301,11 @@ window.Chat = (function () {
       subscribeRoom(g);
       roomPollT = setInterval(pollTick, 1000);
     }
-    setTimeout(() => $('chatInput').focus(), 50);
+    if (!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches)) setTimeout(() => $('chatInput').focus(), 50);
     badge();
   }
   function closeRoom(silent) {
+    roomGen++; openSeq++;
     if (channel) { sb.removeChannel(channel); channel = null; }
     live = false;
     clearInterval(roomPollT); roomPollT = null;
@@ -321,17 +387,38 @@ window.Chat = (function () {
     }, delay);
   }
 
+  let sending = false, pendingSend = null, blurT = null;
+  $('chatInput').addEventListener('focus', () => { clearTimeout(blurT); $('chatPanel').classList.add('tall'); });
+  $('chatInput').addEventListener('blur', () => { blurT = setTimeout(() => $('chatPanel').classList.remove('tall'), 300); });
+  if (window.visualViewport) {
+    const kb = () => {
+      const vv = window.visualViewport, k = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty('--kb', (k > 60 ? k : 0) + 'px');
+      const box = $('chatMsgs'); if (box && document.activeElement === $('chatInput')) box.scrollTop = box.scrollHeight;
+    };
+    window.visualViewport.addEventListener('resize', kb); window.visualViewport.addEventListener('scroll', kb);
+  }
+  const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => { const r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 3 | 8)).toString(16); }));
   $('chatForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = $('chatInput').value.trim();
     if (!text || !room) return;
     $('chatErr').textContent = '';
     if (room.local) { $('chatInput').value = ''; localSend(text); return; }
-    const { data, error } = await sb.rpc('chat_send', { p_group: room.id, p_body: text });
-    if (error) { $('chatErr').textContent = error.message; return; }
-    if (!data.ok) { $('chatErr').textContent = t('c_' + data.error); return; }
-    $('chatInput').value = '';
-    addMsgs([data.msg]);
+    if (sending) return;
+    sending = true;
+    const g = room;
+    try {
+      if (!pendingSend || pendingSend.text !== text || pendingSend.gid !== g.id) pendingSend = { text, gid: g.id, id: newId() };
+      let q = sb.rpc('chat_send', { p_group: g.id, p_body: text, p_client: pendingSend.id });
+      if (q.abortSignal && window.AbortSignal && AbortSignal.timeout) q = q.abortSignal(AbortSignal.timeout(15000));
+      const { data, error } = await q;
+      if (error) { $('chatErr').textContent = t('c_send_fail'); return; }
+      if (!data.ok) { $('chatErr').textContent = t('c_' + data.error); return; }
+      pendingSend = null;
+      if ($('chatInput').value.trim() === text) $('chatInput').value = '';
+      if (room && room.id === g.id) addMsgs([data.msg]);
+    } finally { sending = false; }
   });
 
   // ---------- panel ----------
@@ -342,10 +429,14 @@ window.Chat = (function () {
   $('chatBack').addEventListener('click', () => closeRoom());
 
   if (sb) sb.auth.onAuthStateChange((_e, session) => { if (session) try { sb.realtime.setAuth(session.access_token); } catch (e) { /* ignore */ } });
+  let meSeat;
   window.addEventListener('sh:me', () => {
+    const seat = me ? me.seat : null;
+    if (seat === meSeat) { badge(); return; }
+    meSeat = seat;
     clearInterval(pollT); pollT = null;
     if (me && sb) { refresh(); startInbox(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 20000); }
-    else { stopInbox(); inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
+    else { stopInbox(); lastAlertKeys = null; bumped.clear(); $('chatToast').hidden = true; inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
     badge();
   });
   badge();
@@ -377,11 +468,6 @@ window.Chat = (function () {
       }
       return data && data.ok ? null : (data && data.error) || 'bad_target';
     },
-    async block(seat) {
-      if (!sb || !me) return 'no_seat';
-      const { data, error } = await sb.rpc('chat_block', { p_seat: seat });
-      if (error) return 'bad_target';
-      return data && data.ok ? null : (data && data.error) || 'bad_target';
-    }
+    block: blockSeat
   };
 })();

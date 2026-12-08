@@ -33,14 +33,14 @@ const T = {
     rule_sol: 'at least {n} SOL on it', rule_txs: 'at least {n} transactions', rule_days: 'first transaction more than {n} days ago',
     reg_sign: 'Signing is free and only proves the wallet is yours. No funds move.',
     connect_phantom: 'Connect Phantom', connect_solflare: 'Connect Solflare',
-    nick_label: 'Your nick (3–16 letters, numbers or _)',
+    nick_label: 'Your nick (3–16 Latin letters A–Z, digits or _)',
     balance_note: 'Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.',
     take: 'Take my seat', invited: 'You were invited by seat #{n}.', checking: 'Checking your wallet…',
     tip_seat: 'Seat #{n}', tip_bal: '$STILLHERE: {v}', soon_short: 'soon',
     barkeep1: 'Barkeep raccoon', barkeep2: 'Not a guest. Click to talk.', barkeep3: 'Wipes the same glass since the crash.',
     demo: 'DEMO: {n} test characters. Not real guests.',
     no_ext: '{w} not found. Install it, then reload this page.',
-    e_nick_bad: 'Nick: 3–16 characters, only letters, numbers and _.',
+    e_nick_bad: 'Nick: 3–16 characters: Latin letters A–Z, digits and _ only.',
     e_nick_taken: 'This nick is taken. Try another one.',
     e_wallet_taken: 'This wallet already has a seat.',
     e_no_wallet: 'Sign in with your Solana wallet first.',
@@ -134,7 +134,7 @@ Object.assign(T.en, {
   bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
   bk_buy: 'Not yet. When it launches: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site.',
   bk_seat: 'Press "Take a seat", connect Phantom or Solflare, sign a free message, pick a nick. The door only lets in real, active wallets.',
-  bk_bots: 'The door check stops bots: a seat needs a real wallet with some SOL, a history and some age. Everyone here is a real person.',
+  bk_bots: 'The door check is there to stop bots: a real wallet with some SOL, a history and some age. Right now it is in test mode, so any wallet gets in. We never add fake guests.',
   bk_safety: 'Never share your seed phrase. The team never DMs first. Links and wallet addresses are blocked in chats.',
   bk_music: 'Press the note button in the corner of the bar. The music is made right here in code, so it belongs to no one else.',
   bk_who: 'I\'m the raccoon behind the bar. Everyone left after the party. I stayed. Someone has to.',
@@ -153,7 +153,7 @@ Object.assign(T.ru, {
   bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
   bk_buy: 'Пока нельзя. После запуска: Phantom или Solflare, немного SOL, потом pump.fun и адрес с этого сайта.',
   bk_seat: 'Нажми «Занять место», подключи Phantom или Solflare, подпиши бесплатное сообщение и выбери ник. На входе пускают только настоящие живые кошельки.',
-  bk_bots: 'Фейсконтроль не пускает ботов: нужен настоящий кошелёк с SOL, историей и возрастом. Здесь все — живые люди.',
+  bk_bots: 'Фейсконтроль нужен против ботов: настоящий кошелёк с SOL, историей и возрастом. Сейчас он в тестовом режиме, пускаем любой кошелёк. Фейковых гостей мы не добавляем.',
   bk_safety: 'Никому не давай seed-фразу. Команда никогда не пишет первой. Ссылки и адреса кошельков в чатах запрещены.',
   bk_music: 'Нажми кнопку с нотой в углу бара. Музыка сочиняется прямо в коде, поэтому она ничья, кроме нашей.',
   bk_who: 'Я енот за стойкой. После вечеринки все ушли. Я остался. Кто-то же должен.',
@@ -172,7 +172,16 @@ Object.assign(T.en, {
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
   mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', c_exists: 'You already have a chat with this person: open "Chats".', toast_req: '{nick} wants to chat with you', toast_msg: 'New message from {nick}', toast_open: 'Open', l_terms: 'Terms of use', l_privacy: 'Privacy', l_rules: 'Bar rules', agree_html: 'By taking a seat you agree to the <a href="terms.html" target="_blank">Terms of use</a>, <a href="rules.html" target="_blank">Bar rules</a> and <a href="privacy.html" target="_blank">Privacy policy</a>. 18+.', ch_transfer: '{nick} sent {to} {n} bar coins', tr_btn: 'Send coins', tr_amount: 'Amount', tr_send: 'Send', tr_have: 'You have {n} bar coins', tr_note: 'Think twice about who you send to: transfers can\'t be undone, and the team never asks for coins.', tr_confirm: 'Send {n} bar coins to {nick}? This can\'t be undone.', c_no_points: 'Not enough bar coins.', c_bad_amount: 'Enter an amount above zero.', snd_on: 'Message sound on', snd_off: 'Message sound off', ph_transfer_in: 'from {nick}', ph_transfer_out: 'to {nick}', ph_bonus: 'bonus from the bar', my_points: 'bar coins', ca_label: 'Token address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are the bar\'s own currency. Later you\'ll be able to spend them in the bar or exchange them for tokens — the terms will be announced later. They are not the $STILLHERE token itself.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? (your look is picked at random, once)', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
-  e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
+  enter_bar: 'Enter the bar', r_me: 'Me', r_keep: 'Barkeep', r_sound: 'Music',
+  c_send_fail: 'Not sent: no connection. Press Send again — it will not be posted twice.',
+  e_lost: 'Sign-in was interrupted: the wallet sent you back to a different browser or tab. Open the site in Safari or Chrome and try again, or use the Phantom browser.',
+  e_wallet_fail: 'The wallet could not finish sign-in. Try again.',
+  e_inapp: 'This in-app browser (X, Telegram…) loses the sign-in when the wallet sends you back. Open this page in Safari or Chrome (⋯ → Open in browser), or open it inside the Phantom browser below.',
+  e_offline: 'Could not reach the bar server. Check your connection and reload the page.',
+  e_nick_reserved: 'That nick looks like staff or the barkeep. Pick another one.',
+  ph_err: 'Could not load the history. Try again later.',
+  how2_test: 'Test mode right now: any wallet can take a seat. Before launch the check comes back: some SOL on it, a real transaction history, not created yesterday.',
+  why1_test: 'The door check is in test mode right now, so any wallet can get in. Before launch it comes back to keep bots out. We never add fake people or inflate numbers.'
 });
 Object.assign(T.ru, {
   mob_note: 'На телефоне место занимается внутри приложения кошелька: сайт откроется в браузере Phantom (или Solflare), там подключишь кошелёк и займёшь место. Потом заходи на сайт через этот же браузер — твоё место будет там. В Safari бар тоже виден, но без входа.',
@@ -181,7 +190,16 @@ Object.assign(T.ru, {
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
   mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', c_exists: 'У вас уже есть чат: открой «Чаты».', toast_req: '{nick} хочет с тобой пообщаться', toast_msg: 'Новое сообщение от {nick}', toast_open: 'Открыть', l_terms: 'Условия использования', l_privacy: 'Конфиденциальность', l_rules: 'Правила бара', agree_html: 'Занимая место, ты соглашаешься с <a href="terms.html" target="_blank">Условиями использования</a>, <a href="rules.html" target="_blank">Правилами бара</a> и <a href="privacy.html" target="_blank">Политикой конфиденциальности</a>. 18+.', ch_transfer: '{nick} перевёл {to} {n} монет бара', tr_btn: 'Перевести', tr_amount: 'Сколько', tr_send: 'Перевести', tr_have: 'У тебя {n} монет бара', tr_note: 'Думай, кому переводишь: перевод не отменить, а команда никогда не просит монеты.', tr_confirm: 'Перевести {n} монет бара игроку {nick}? Отменить будет нельзя.', c_no_points: 'Не хватает монет бара.', c_bad_amount: 'Введи сумму больше нуля.', snd_on: 'Звук сообщений включён', snd_off: 'Звук сообщений выключен', ph_transfer_in: 'перевод от {nick}', ph_transfer_out: 'перевод для {nick}', ph_bonus: 'бонус от бара', my_points: 'монет бара', ca_label: 'Адрес монеты:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренняя валюта бара. Со временем за них можно будет что-то купить в баре или обменять на токены — условия объявим позже. Это не сам токен $STILLHERE.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? (внешность выпадет случайно, выбор один раз)', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
-  e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
+  enter_bar: 'Зайти в бар', r_me: 'Я', r_keep: 'Бармен', r_sound: 'Музыка',
+  c_send_fail: 'Не отправлено: нет связи. Нажми «Отправить» ещё раз — дважды не уйдёт.',
+  e_lost: 'Вход прервался: кошелёк вернул тебя в другой браузер или вкладку. Открой сайт в Safari или Chrome и попробуй ещё раз, или зайди через браузер Phantom.',
+  e_wallet_fail: 'Кошелёк не смог завершить вход. Попробуй ещё раз.',
+  e_inapp: 'Встроенный браузер (X, Telegram…) теряет вход, когда кошелёк возвращает тебя обратно. Открой страницу в Safari или Chrome (⋯ → Открыть в браузере) или в браузере Phantom ниже.',
+  e_offline: 'Не получается связаться с сервером бара. Проверь интернет и обнови страницу.',
+  e_nick_reserved: 'Такой ник похож на администрацию или бармена. Выбери другой.',
+  ph_err: 'Не удалось загрузить историю. Попробуй позже.',
+  how2_test: 'Сейчас тестовый режим: сесть может любой кошелёк. Перед запуском проверка вернётся: немного SOL, настоящая история транзакций, кошелёк не вчерашний.',
+  why1_test: 'Сейчас фейсконтроль в тестовом режиме, пускаем любой кошелёк. Перед запуском он вернётся, чтобы не пускать ботов. Фейковых людей и накрученных цифр здесь не будет никогда.'
 });
 let lang = localStorage.getItem('sh_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en');
 const t = (k, vars) => {
@@ -204,17 +222,21 @@ function applyLang() {
   $('rulesList').replaceChildren(...(rulesOff ? [t('rules_off')] : [
     rl.minSol ? t('rule_sol', { n: rl.minSol }) : '', rl.minTxs ? t('rule_txs', { n: rl.minTxs }) : '', rl.minDays ? t('rule_days', { n: rl.minDays }) : ''
   ].filter(Boolean)).map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
+  if (rulesOff) document.querySelectorAll('[data-i="how2"],[data-i="why1"]').forEach((n) => { n.textContent = t(n.dataset.i + '_test'); });
   Bar.setEmptyText(t('empty'));
   $('agreeNote').innerHTML = t('agree_html');
   renderFloor(); renderMe();
   renderSound();
+  syncRoom();
 }
 
 // ---------- state ----------
 const params = new URLSearchParams(location.search);
 const DEMO = Math.min(5000, parseInt(params.get('demo') || '0', 10) || 0);
-const refParam = parseInt(params.get('ref') || '', 10);
-if (refParam > 0) localStorage.setItem('sh_ref', String(refParam));
+const validRef = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 && n <= 2147483647 ? n : null; };
+const refParam = validRef(params.get('ref'));
+if (refParam) localStorage.setItem('sh_ref', String(refParam));
+const storedRef = () => { const n = validRef(localStorage.getItem('sh_ref')); if (!n) localStorage.removeItem('sh_ref'); return n; };
 const sb = (window.supabase && !DEMO) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
 let total = 0, floor = 1, me = null, user = null, walletKind = null, demoList = [];
 
@@ -227,15 +249,81 @@ Bar.init($('bar'), $('tip'), {
   cheers: () => (lang === 'ru' ? 'держи! 🍺' : 'here you go! 🍺'),
   onSelect: showPerson,
   onBarkeep: () => window.Chat && window.Chat.openBarkeep(),
-  onFull: () => renderFull()
+  onPreviewTap: (g, barkeep) => { enterRoom(); if (g) setTimeout(() => { Bar.focus(g.seat); showPerson(g, innerWidth / 2, innerHeight / 2); }, 120); else if (barkeep && window.Chat) setTimeout(() => window.Chat.openBarkeep(), 120); },
+  onFollow: (on) => { $('rMe').hidden = on || !Bar.hasMe(); }
 });
 $('zoomIn').addEventListener('click', () => Bar.zoomBy(1));
 $('zoomOut').addEventListener('click', () => Bar.zoomBy(-1));
-function renderSound() { const on = window.Music && Music.isOn(); $('soundBtn').textContent = on ? '\u266B' : '\u266A\u0338'; $('soundBtn').classList.toggle('on', !!on); $('soundBtn').title = on ? t('sound_on') : t('sound_off'); }
+function renderSound() {
+  const on = window.Music && Music.isOn();
+  $('soundBtn').textContent = on ? '\u266B' : '\u266A'; $('soundBtn').classList.toggle('on', !!on); $('soundBtn').title = on ? t('sound_on') : t('sound_off');
+  $('tSound').classList.toggle('on', !!on); $('tSoundIcon').textContent = on ? '\u266B' : '\u266A';
+}
+$('tSound').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
 $('soundBtn').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
-function renderFull() { const on = Bar.isFull(); $('fullBtn').innerHTML = on ? '&#x2715;' : '&#x26F6;'; $('fullBtn').title = on ? t('full_off') : t('full_on'); }
-$('fullBtn').addEventListener('click', () => { Bar.setFull(!Bar.isFull()); renderFull(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && Bar.isFull()) { Bar.setFull(false); renderFull(); } });
+// ---------- room mode: the bar opens full screen like an app; Back closes it ----------
+let roomPushed = false, roomScrollY = 0;
+function enterRoom(fromHistory) {
+  if (Bar.isFull()) return;
+  roomScrollY = window.scrollY;
+  $('personCard').hidden = true;
+  Bar.setFull(true);
+  document.body.style.top = -roomScrollY + 'px'; document.body.classList.add('lock');
+  if (!fromHistory) { try { history.pushState({ room: 1 }, '', '#bar'); roomPushed = true; } catch (e) { roomPushed = false; } }
+  try { sessionStorage.setItem('sh_room', '1'); } catch (e) { /* private mode */ }
+  syncRoom();
+  setTimeout(() => { try { $('roomExit').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 50);
+}
+function exitRoom(fromPop) {
+  if (!Bar.isFull()) return;
+  if (!fromPop && roomPushed) { history.back(); return; }      // popstate comes back here: one way out for every exit
+  roomPushed = false;
+  $('personCard').hidden = true;
+  if (window.Chat && !$('chatPanel').hidden) $('chatClose').click();
+  Bar.setFull(false);
+  document.body.classList.remove('lock'); document.body.style.top = '';
+  window.scrollTo(0, roomScrollY);
+  try { sessionStorage.removeItem('sh_room'); } catch (e) { /* ignore */ }
+  if (location.hash === '#bar') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+}
+window.addEventListener('popstate', (e) => {
+  if (Bar.isFull() && !(e.state && e.state.room)) {
+    // Back closes an open card or chat first, then the room
+    if (!$('personCard').hidden || !$('chatPanel').hidden) {
+      $('personCard').hidden = true; if (!$('chatPanel').hidden) $('chatClose').click();
+      try { history.pushState({ room: 1 }, '', '#bar'); } catch (err) { /* ignore */ }
+      return;
+    }
+    exitRoom(true);
+  } else if (!Bar.isFull() && e.state && e.state.room) enterRoom(true);
+});
+function syncRoom() {
+  if (!$('rFloor')) return;
+  $('rFloor').textContent = floor + ' / ' + floorsCount();
+  $('rPrev').disabled = floor <= 1; $('rNext').disabled = floor >= floorsCount();
+  $('rCount').textContent = t('guests', { n: fmt(total) }) + (DEMO ? ' · DEMO' : '');
+  $('tMeLabel').textContent = me ? t('r_me') : t('seat_btn');
+  $('tMe').classList.toggle('cta', !me);
+  $('rMe').hidden = !me || !Bar.isFull();
+}
+$('fullBtn').addEventListener('click', () => enterRoom());
+$('enterPill').addEventListener('click', () => enterRoom());
+$('roomExit').addEventListener('click', () => exitRoom());
+$('rPrev').addEventListener('click', () => goFloor(floor - 1));
+$('rNext').addEventListener('click', () => goFloor(floor + 1));
+$('rMe').addEventListener('click', () => { if (me && floor !== me.floor) goFloor(me.floor, me.seat); else if (Bar.followMe()) $('rMe').hidden = true; });
+$('tChats').addEventListener('click', () => { if ($('chatPanel').hidden) $('chatBtn').click(); else $('chatClose').click(); });
+$('tKeep').addEventListener('click', () => { if (window.Chat) window.Chat.openBarkeep(); });
+$('tMe').addEventListener('click', () => {
+  if (!me) { openReg(); return; }
+  if (floor !== me.floor) goFloor(me.floor, me.seat);
+  Bar.followMe(); $('rMe').hidden = true;
+});
+// came back from the wallet app (page reloaded) or opened a #bar link: back into the room
+if (location.hash === '#bar' || (() => { try { return sessionStorage.getItem('sh_room') === '1'; } catch (e) { return false; } })()) {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  setTimeout(() => enterRoom(), 0);
+}
 
 // ---------- person card (click on someone in the bar) ----------
 function showPerson(g, cx, cy) {
@@ -280,6 +368,7 @@ function showPerson(g, cx, cy) {
   card.style.left = x + 'px'; card.style.top = y + 'px';
 }
 
+window.addEventListener('scroll', () => { if (!Bar.isFull()) { $('personCard').hidden = true; $('tip').hidden = true; } }, { passive: true });
 const floorsCount = () => Math.max(1, Math.ceil(total / PER_FLOOR));
 function renderFloor() {
   $('floorLabel').textContent = t('floor', { n: floor, m: floorsCount() });
@@ -287,16 +376,21 @@ function renderFloor() {
   $('nextFloor').disabled = floor >= floorsCount();
   $('count').textContent = t('guests', { n: fmt(total) });
   if (DEMO) { $('demoNote').hidden = false; $('demoNote').textContent = t('demo', { n: fmt(DEMO) }); }
+  syncRoom();
 }
 
+let floorReq = 0;
 async function loadFloor(fresh) {
   let list = [];
+  const my = ++floorReq, fl = floor;
   if (DEMO) {
     list = demoList.slice((floor - 1) * PER_FLOOR, floor * PER_FLOOR);
   } else if (sb) {
-    const [c, f] = await Promise.all([sb.rpc('bar_count'), sb.rpc('bar_floor', { p_floor: floor })]);
+    const [c, f] = await Promise.all([sb.rpc('bar_count'), sb.rpc('bar_floor', { p_floor: fl })]);
+    if (my !== floorReq || fl !== floor) return;          // a newer request (or another floor) won
     if (!c.error) total = c.data || 0;
-    if (!f.error) list = f.data || [];
+    if (f.error) { renderFloor(); return; }               // keep the people we have instead of emptying the bar
+    list = f.data || [];
   }
   if (floor > floorsCount()) { floor = floorsCount(); return loadFloor(true); }
   Bar.setGuests(list.map((g) => ({ seat: g.seat, nick: g.nick, balance: g.balance, look: g.look || null })), fresh);
@@ -325,17 +419,18 @@ $('findForm').addEventListener('submit', async (e) => {
     const { data } = await sb.rpc('find_guest', { p_nick: q });
     hit = data;
   }
-  if (!hit) { $('findInput').value = ''; $('findInput').placeholder = t('not_found'); return; }
+  if (!hit) { $('findInput').select(); $('findInput').setCustomValidity(t('not_found')); $('findInput').reportValidity(); setTimeout(() => $('findInput').setCustomValidity(''), 2500); return; }
   goFloor(hit.floor, hit.seat);
-  $('bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!Bar.isFull()) $('bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
 // ---------- bar coins history ----------
 window.addEventListener('sh:points', async () => { if (!sb || !me) return; const { data } = await sb.rpc('my_card'); if (data && data.ok) { me = data; renderMe(); } });
 async function loadPointsHistory() {
   if (!sb || !me) return;
-  const { data } = await sb.rpc('my_points_log');
+  const { data, error } = await sb.rpc('my_points_log');
   const list = $('pointsList');
+  if (error) { const li = document.createElement('li'); li.textContent = t('ph_err'); list.replaceChildren(li); return; }
   const rows = (data || []).map((r) => {
     const li = document.createElement('li');
     const what = r.reason === 'referral' ? t('ph_referral', { nick: r.from_nick || '?' }) : r.reason === 'transfer_in' ? t('ph_transfer_in', { nick: r.from_nick || '?' }) : r.reason === 'transfer_out' ? t('ph_transfer_out', { nick: r.from_nick || '?' }) : r.reason === 'bonus' ? t('ph_bonus') : r.reason;
@@ -349,10 +444,12 @@ async function loadPointsHistory() {
 }
 
 // ---------- my card ----------
+let lastPointsKey = '';
 function renderMe() {
   $('seatBtn').textContent = me ? t('my_seat_btn') : t('seat_btn');
   $('myCard').hidden = !me;
   Bar.setMe(me ? me.seat : null);
+  syncRoom();
   window.dispatchEvent(new CustomEvent('sh:me'));
   if (!me) return;
   $('mySeat').textContent = '#' + me.seat;
@@ -360,7 +457,8 @@ function renderMe() {
   $('myRefs').textContent = fmt(me.refs || 0);
   $('myBal').textContent = me.balance == null ? t('soon_short') : fmt(me.balance);
   $('myPoints').textContent = fmt(me.points || 0);
-  loadPointsHistory();
+  const pk = me.seat + ':' + (me.points || 0);
+  if (pk !== lastPointsKey) { lastPointsKey = pk; loadPointsHistory(); }
   $('refHint').textContent = t('ref_hint2', { n: fmt(me.ref_reward || 10000) });
   $('refLink').value = location.origin + location.pathname + '?ref=' + me.seat;
   const addr = myAddress();
@@ -369,8 +467,10 @@ function renderMe() {
 }
 async function loadMe() {
   if (!sb || !user) { me = null; renderMe(); return; }
-  const { data } = await sb.rpc('my_card');
+  const { data, error } = await sb.rpc('my_card');
+  if (error) return;
   me = data && data.ok ? data : null;
+  if (me) localStorage.removeItem('sh_ref');
   renderMe();
   if (!me) openReg();
   else { closeReg(); goFloor(me.floor, me.seat); }
@@ -381,13 +481,18 @@ $('copyRef').addEventListener('click', async () => {
   setTimeout(() => { $('copyRef').textContent = t('copy'); }, 1500);
 });
 $('findMe').addEventListener('click', () => { if (me) { goFloor(me.floor, me.seat); $('bar').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
-$('logout').addEventListener('click', () => sb && sb.auth.signOut());
+$('logout').addEventListener('click', async () => {
+  if (!sb) return;
+  $('logout').disabled = true;
+  ['sh_wallet', 'sh_ref', 'sh_wl'].forEach((k) => localStorage.removeItem(k));
+  try { await sb.auth.signOut(); } finally { $('logout').disabled = false; }
+});
 
 // ---------- registration ----------
-function setErr(s) { $('regErr').textContent = s || ''; }
+function setErr(s) { $('regErr').textContent = s || ''; if (s && !$('regModal').hidden) try { $('regErr').scrollIntoView({ block: 'nearest' }); } catch (e) { /* old browsers */ } }
 const STATEMENT = 'Take a seat at the Still Here bar. This signature only proves you own this wallet. It is free and moves no funds.';
 let linkState = null;
-$('signBtn').addEventListener('click', () => { setErr(t('link_hint', { w: WalletLink.name(linkState && linkState.kind) })); try { WalletLink.sign(STATEMENT); } catch (e) { setErr(t('e_lost')); } });
+$('signBtn').addEventListener('click', () => { if ($('signBtn').disabled) return; $('signBtn').disabled = true; setTimeout(() => { $('signBtn').disabled = false; }, 4000); setErr(t('link_hint', { w: WalletLink.name(linkState && linkState.kind) })); try { WalletLink.sign(STATEMENT); } catch (e) { setErr(t('e_lost')); } });
 $('linkReset').addEventListener('click', () => { WalletLink.reset(); linkState = null; openReg(); });
 // returning from the wallet app (phone): finish connecting / signing
 async function resumeWalletLink() {
@@ -395,16 +500,20 @@ async function resumeWalletLink() {
   const r = WalletLink.resume();
   linkState = r;
   if (r.state === 'none') return;
-  if (r.state === 'connected') { localStorage.setItem('sh_wallet', r.address); openReg(); return; }
-  if (r.state === 'error') { openReg(); setErr(r.rejected ? t('e_rejected') : r.error === 'lost' ? t('e_lost') : t('e_generic', { m: r.error })); return; }
+  if (r.state === 'connected') { openReg(); return; }
+  if (r.state === 'error') {
+    if (r.step === 'sign' && r.address) linkState = { state: 'connected', address: r.address, kind: r.kind };   // M2: cancel at step 2 keeps step 2
+    openReg(); setErr(r.rejected ? t('e_rejected') : t('e_wallet_fail')); return;
+  }
   if (r.state === 'signed') {
-    localStorage.setItem('sh_wallet', r.address);
     const { error } = await sb.auth.signInWithWeb3({ chain: 'solana', message: r.message, signature: r.signature });
     linkState = null;
-    if (error) { openReg(); setErr(t('e_generic', { m: error.message })); }
+    if (!error) localStorage.setItem('sh_wallet', r.address);
+    if (error) { openReg(); setErr(t('e_wallet_fail')); }
   }
 }
-const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const inAppBrowser = /FBAN|FBAV|Instagram|Twitter|Line\/|Telegram|TikTok|CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent);
 function walletProvider(kind) {
   if (kind === 'solflare') return window.solflare || null;
   return (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
@@ -449,12 +558,26 @@ function openReg() {
   showMobileBox(isMobile && noProvider && !linked);
   const addr = myAddress();
   $('walletOk').textContent = signedIn && addr ? '\u2713 ' + t('wallet_ok') + ' ' + shortAddr(addr) : (signedIn ? '\u2713 ' + t('wallet_ok') : '');
-  const ref = parseInt(localStorage.getItem('sh_ref') || '', 10);
-  $('invitedBy').hidden = !(ref > 0);
-  if (ref > 0) $('invitedBy').textContent = t('invited', { n: ref });
+  const ref = storedRef();
+  $('invitedBy').hidden = !ref;
+  if (ref) $('invitedBy').textContent = t('invited', { n: ref });
+  const wasOpen = !$('regModal').hidden;
   $('regModal').hidden = false;
+  $('personCard').hidden = true; $('tip').hidden = true;
+  const toastBox = document.getElementById('chatToast'); if (toastBox) toastBox.hidden = true;
+  if (!wasOpen) {
+    lastFocus = document.activeElement;
+    document.body.classList.add('modal-open');
+    setTimeout(() => { const f = signedIn ? $('nickInput') : [$('signBtn'), $('connectPhantom'), $('connectSolflare')].find((b) => b && !b.hidden && b.offsetParent); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 30);
+  }
 }
-function closeReg() { $('regModal').hidden = true; }
+let lastFocus = null;
+function closeReg() {
+  if ($('regModal').hidden) return;
+  $('regModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+}
 $('seatBtn').addEventListener('click', () => {
   if (me) { goFloor(me.floor, me.seat); $('myCard').scrollIntoView({ behavior: 'smooth' }); return; }
   if (DEMO) return;
@@ -462,16 +585,23 @@ $('seatBtn').addEventListener('click', () => {
 });
 $('closeReg').addEventListener('click', closeReg);
 $('regModal').addEventListener('click', (e) => { if (e.target === $('regModal')) closeReg(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReg(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('regModal').hidden) { closeReg(); return; }
+  if (!$('personCard').hidden) { $('personCard').hidden = true; return; }
+  if (!$('chatPanel').hidden) { $('chatClose').click(); return; }
+  if (Bar.isFull()) exitRoom();
+});
 
 function busy(on) { ['connectPhantom', 'connectSolflare', 'takeSeat'].forEach((id) => { $(id).disabled = on; }); }
 
 async function connect(kind) {
   setErr('');
-  if (!sb) return;
+  if (!sb) return setErr(t('e_offline'));
   const provider = walletProvider(kind);
   const name = kind === 'solflare' ? 'Solflare' : 'Phantom';
   if (!provider) {
+    if (isMobile && inAppBrowser) { setErr(t('e_inapp')); showMobileBox(true); return; }
     if (isMobile && window.WalletLink && WalletLink.ready()) { setErr(t('link_hint', { w: name })); WalletLink.start(kind); return; }
     if (isMobile) { location.href = walletLink(kind); return; }
     return setErr(t('no_ext', { w: name }));
@@ -480,17 +610,17 @@ async function connect(kind) {
   try {
     const res = await provider.connect();
     const pk = (res && res.publicKey) || provider.publicKey;
-    if (pk) localStorage.setItem('sh_wallet', pk.toString());
     const { error } = await sb.auth.signInWithWeb3({
       chain: 'solana', wallet: provider,
       statement: STATEMENT
     });
     if (error) throw error;
+    if (pk) localStorage.setItem('sh_wallet', pk.toString());
     walletKind = kind;
   } catch (e) {
     const msg = (e && e.message) || 'wallet';
     if (/reject|cancel|denied|declin/i.test(msg)) setErr(t('e_rejected'));
-    else if (isMobile) { setErr(t('e_mobile') + ' (' + msg + ')'); showMobileBox(true); }
+    else if (isMobile) { setErr(t('e_mobile')); if (!provider) showMobileBox(true); }
     else setErr(t('e_generic', { m: msg }));
   } finally { busy(false); }
 }
@@ -512,11 +642,14 @@ $('stepNick').addEventListener('submit', async (e) => {
   setErr('');
   const nick = $('nickInput').value.trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) return setErr(t('e_nick_bad'));
+  const flat = nick.toLowerCase().replace(/_/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
+  if (/^(dev|devs|admin|mod|mods|moder|staff|support|help|official|owner|founder|ceo|barkeep|bartender|barman|raccoon|racoon|enot|stillhere|airdrop|phantom|solflare)/.test(flat) || /(admin|support|official|stillhere|barkeep|raccoon|racoon|moderator|airdrop)/.test(flat)) return setErr(t('e_nick_reserved'));
   if (!regLook) return setErr(t('e_look'));
   busy(true);
   setErr(t('checking'));
-  const ref = parseInt(localStorage.getItem('sh_ref') || '', 10) || null;
-  const { data, error } = await sb.rpc('register', { p_nick: nick, p_ref: ref, p_look: regLook });
+  const ref = storedRef();
+  let { data, error } = await sb.rpc('register', { p_nick: nick, p_ref: ref, p_look: regLook });
+  if (error && ref) { localStorage.removeItem('sh_ref'); ({ data, error } = await sb.rpc('register', { p_nick: nick, p_ref: null, p_look: regLook })); }
   busy(false);
   if (error) return setErr(t('e_generic', { m: error.message }));
   if (!data || !data.ok) {
@@ -529,7 +662,7 @@ $('stepNick').addEventListener('submit', async (e) => {
   renderMe(); closeReg();
   await loadFloor(false);
   goFloor(me.floor, me.seat);
-  $('myCard').scrollIntoView({ behavior: 'smooth' });
+  if (Bar.isFull()) { Bar.followMe(); } else $('myCard').scrollIntoView({ behavior: 'smooth' });
 });
 
 // ---------- start ----------

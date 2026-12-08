@@ -52,6 +52,8 @@
 
   // Step 1: open the wallet app to connect
   function start(kind) {
+    const prev = load();
+    if (prev && prev.step === 'connect' && Date.now() - prev.ts < 5000) return;
     const kp = nacl.box.keyPair();
     save({ kind, pk: b58enc(kp.publicKey), sk: b58enc(kp.secretKey), step: 'connect', ts: Date.now() });
     location.href = WALLETS[kind].host + 'connect?' + qs({
@@ -64,11 +66,15 @@
   function sign(statement) {
     const s = load();
     if (!s || s.step !== 'sign') throw new Error('not connected');
-    const message = [
-      location.host + ' wants you to sign in with your Solana account:', s.address, '',
-      statement, '', 'Version: 1', 'URI: ' + base(), 'Issued At: ' + new Date().toISOString()
-    ].join('\n');
-    s.message = message; s.ts = Date.now(); save(s);
+    if (!s.message || !s.msgTs || Date.now() - s.msgTs > 120000) {
+      s.message = [
+        location.host + ' wants you to sign in with your Solana account:', s.address, '',
+        statement, '', 'Version: 1', 'URI: ' + base(), 'Issued At: ' + new Date().toISOString()
+      ].join('\n');
+      s.msgTs = Date.now();
+    }
+    const message = s.message;
+    s.ts = Date.now(); save(s);
     const nonce = nacl.randomBytes(24);
     const payload = nacl.box.after(enc(JSON.stringify({ message: b58enc(enc(message)), session: s.session, display: 'utf8' })), nonce, b58dec(s.shared));
     location.href = WALLETS[s.kind].host + 'signMessage?' + qs({
@@ -91,12 +97,12 @@
     const step = s ? (s.step === 'sign' && s.message ? 'sign' : s.step) : null;
     const keep = new URLSearchParams(); if (p.get('ref')) keep.set('ref', p.get('ref'));
     history.replaceState(null, '', base() + (keep.toString() ? '?' + keep : ''));
+    if (!s || !step) return { state: 'none' };      // nothing pending: ignore whatever is in the link
     if (p.get('errorCode') || p.get('errorMessage')) {
       const msg = p.get('errorMessage') || p.get('errorCode');
       if (step === 'connect') clear();
-      return { state: 'error', error: msg, rejected: p.get('errorCode') === '4001' || /reject|cancel|declin/i.test(msg), kind: s && s.kind };
+      return { state: 'error', error: 'wallet', step, address: s.address, rejected: p.get('errorCode') === '4001' || /reject|cancel|declin/i.test(msg), kind: s.kind };
     }
-    if (!s || !step) return { state: 'error', error: 'lost' };
     try {
       if (step === 'connect') {
         const shared = nacl.box.before(b58dec(p.get(WALLETS[s.kind].keyParam)), b58dec(s.sk));
@@ -112,7 +118,7 @@
       }
     } catch (e) {
       clear();
-      return { state: 'error', error: (e && e.message) || 'wallet' };
+      return { state: 'error', error: 'wallet' };
     }
     return { state: 'none' };
   }
