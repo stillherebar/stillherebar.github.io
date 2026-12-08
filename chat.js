@@ -49,9 +49,11 @@ window.Chat = (function () {
     box.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { box.hidden = true; }, 9000);
   }
-  function startInbox() {
+  async function startInbox() {
     stopInbox();
     if (!sb || !me) return;
+    await realtimeAuth();
+    if (!me) return;
     inboxCh = sb.channel('inbox-' + me.seat)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_requests', filter: 'to_seat=eq.' + me.seat }, async () => {
         await refresh();
@@ -192,10 +194,15 @@ window.Chat = (function () {
   // backup check: only when the live connection is down (or once a minute just in case), never while the tab is hidden
   function pollTick() {
     if (!room || room.local || document.hidden) return;
-    if (!live || Date.now() - lastPoll > 60000) loadHistory();
+    if (Date.now() - lastPoll > (live ? 5000 : 3000)) loadHistory();
   }
-  function subscribeRoom(g) {
+  async function realtimeAuth() {
+    try { const { data } = await sb.auth.getSession(); if (data && data.session) sb.realtime.setAuth(data.session.access_token); } catch (e) { /* ignore */ }
+  }
+  async function subscribeRoom(g) {
     live = false;
+    await realtimeAuth();
+    if (room !== g) return;
     channel = sb.channel('chat-' + g.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new], true))
       .subscribe((status) => {
@@ -227,7 +234,7 @@ window.Chat = (function () {
     } else {
       renderMsgs(); loadHistory();
       subscribeRoom(g);
-      roomPollT = setInterval(pollTick, 8000);
+      roomPollT = setInterval(pollTick, 1000);
     }
     setTimeout(() => $('chatInput').focus(), 50);
     badge();
@@ -334,9 +341,10 @@ window.Chat = (function () {
   $('chatClose').addEventListener('click', closePanel);
   $('chatBack').addEventListener('click', () => closeRoom());
 
+  if (sb) sb.auth.onAuthStateChange((_e, session) => { if (session) try { sb.realtime.setAuth(session.access_token); } catch (e) { /* ignore */ } });
   window.addEventListener('sh:me', () => {
     clearInterval(pollT); pollT = null;
-    if (me && sb) { refresh(); startInbox(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 60000); }
+    if (me && sb) { refresh(); startInbox(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 20000); }
     else { stopInbox(); inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
     badge();
   });
