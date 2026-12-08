@@ -170,13 +170,19 @@ Object.assign(T.en, {
   mob_note: 'On a phone you take your seat inside the wallet app: the site opens in the Phantom (or Solflare) browser, you connect there and take your seat. Later open the site through that same browser: your seat is there. In Safari you can watch the bar, but without signing in.',
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
-  e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.'
+  e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
+  mob_alt: 'Or open the site right inside the wallet browser:', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  link_hint: 'The {w} app will open: approve, and it brings you back here.',
+  e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
 });
 Object.assign(T.ru, {
   mob_note: 'На телефоне место занимается внутри приложения кошелька: сайт откроется в браузере Phantom (или Solflare), там подключишь кошелёк и займёшь место. Потом заходи на сайт через этот же браузер — твоё место будет там. В Safari бар тоже виден, но без входа.',
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
-  e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.'
+  e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
+  mob_alt: 'Или открой сайт прямо в браузере кошелька:', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
+  e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
 });
 let lang = localStorage.getItem('sh_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en');
 const t = (k, vars) => {
@@ -353,6 +359,25 @@ $('logout').addEventListener('click', () => sb && sb.auth.signOut());
 
 // ---------- registration ----------
 function setErr(s) { $('regErr').textContent = s || ''; }
+const STATEMENT = 'Take a seat at the Still Here bar. This signature only proves you own this wallet. It is free and moves no funds.';
+let linkState = null;
+$('signBtn').addEventListener('click', () => { setErr(t('link_hint', { w: WalletLink.name(linkState && linkState.kind) })); try { WalletLink.sign(STATEMENT); } catch (e) { setErr(t('e_lost')); } });
+$('linkReset').addEventListener('click', () => { WalletLink.reset(); linkState = null; openReg(); });
+// returning from the wallet app (phone): finish connecting / signing
+async function resumeWalletLink() {
+  if (!sb || !window.WalletLink || !WalletLink.ready()) return;
+  const r = WalletLink.resume();
+  linkState = r;
+  if (r.state === 'none') return;
+  if (r.state === 'connected') { localStorage.setItem('sh_wallet', r.address); openReg(); return; }
+  if (r.state === 'error') { openReg(); setErr(r.rejected ? t('e_rejected') : r.error === 'lost' ? t('e_lost') : t('e_generic', { m: r.error })); return; }
+  if (r.state === 'signed') {
+    localStorage.setItem('sh_wallet', r.address);
+    const { error } = await sb.auth.signInWithWeb3({ chain: 'solana', message: r.message, signature: r.signature });
+    linkState = null;
+    if (error) { openReg(); setErr(t('e_generic', { m: error.message })); }
+  }
+}
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function walletProvider(kind) {
   if (kind === 'solflare') return window.solflare || null;
@@ -380,8 +405,16 @@ function openReg() {
   $('stepConnect').hidden = signedIn;
   $('stepNick').hidden = !signedIn;
   const noProvider = !walletProvider('phantom') && !walletProvider('solflare');
-  $('connectPhantom').hidden = isMobile && noProvider; $('connectSolflare').hidden = isMobile && noProvider;
-  showMobileBox(isMobile && noProvider);
+  const viaApp = isMobile && noProvider && window.WalletLink && WalletLink.ready();
+  const linked = viaApp && linkState && linkState.state === 'connected';
+  $('connectPhantom').hidden = (isMobile && noProvider && !viaApp) || linked;
+  $('connectSolflare').hidden = (isMobile && noProvider && !viaApp) || linked;
+  $('linkStep').hidden = !linked;
+  if (linked) {
+    $('linkOk').textContent = '✓ ' + t('wallet_ok') + ' ' + shortAddr(linkState.address);
+    $('signBtn').textContent = t('sign_btn', { w: WalletLink.name(linkState.kind) });
+  }
+  showMobileBox(isMobile && noProvider && !linked);
   const addr = myAddress();
   $('walletOk').textContent = signedIn && addr ? '\u2713 ' + t('wallet_ok') + ' ' + shortAddr(addr) : (signedIn ? '\u2713 ' + t('wallet_ok') : '');
   const ref = parseInt(localStorage.getItem('sh_ref') || '', 10);
@@ -407,6 +440,7 @@ async function connect(kind) {
   const provider = walletProvider(kind);
   const name = kind === 'solflare' ? 'Solflare' : 'Phantom';
   if (!provider) {
+    if (isMobile && window.WalletLink && WalletLink.ready()) { setErr(t('link_hint', { w: name })); WalletLink.start(kind); return; }
     if (isMobile) { location.href = walletLink(kind); return; }
     return setErr(t('no_ext', { w: name }));
   }
@@ -417,7 +451,7 @@ async function connect(kind) {
     if (pk) localStorage.setItem('sh_wallet', pk.toString());
     const { error } = await sb.auth.signInWithWeb3({
       chain: 'solana', wallet: provider,
-      statement: 'Take a seat at the Still Here bar. This signature only proves you own this wallet. It is free and moves no funds.'
+      statement: STATEMENT
     });
     if (error) throw error;
     walletKind = kind;
@@ -467,6 +501,7 @@ if (DEMO) {
 }
 applyLang();
 loadFloor(true);
+resumeWalletLink();
 setInterval(() => loadFloor(false), CONFIG.pollMs);
 if (sb) {
   sb.auth.onAuthStateChange((_ev, session) => {

@@ -111,8 +111,13 @@
       <p class="note" data-i="reg_sign">Signing is free and only proves the wallet is yours. No funds move.</p>
       <button class="btn" id="connectPhantom" type="button" data-i="connect_phantom">Connect Phantom</button>
       <button class="btn ghost" id="connectSolflare" type="button" data-i="connect_solflare">Connect Solflare</button>
+      <div id="linkStep" class="stack" hidden>
+        <p class="ok" id="linkOk"></p>
+        <button class="btn" id="signBtn" type="button">Confirm sign-in</button>
+        <button class="btn ghost" id="linkReset" type="button" data-i="other_wallet">Another wallet</button>
+      </div>
       <div id="mobileBox" class="stack mobile-box" hidden>
-        <p class="note" data-i="mob_note">On a phone you take your seat inside the wallet app.</p>
+        <p class="note" data-i="mob_alt">Or open the site inside the wallet browser:</p>
         <a class="btn" id="openPhantom" href="#" data-i="open_phantom">Open in Phantom</a>
         <a class="btn ghost" id="openSolflare" href="#" data-i="open_solflare">Open in Solflare</a>
       </div>
@@ -152,10 +157,12 @@
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+<script src="wallet-link.js?v=1"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=7"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="chat.js?v=2"></script>
 </body>
 </html>
