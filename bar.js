@@ -832,6 +832,7 @@
     list.push({ y: POOL.y + POOL.h, draw: () => g.drawImage(POOL.img, POOL.x - 2, POOL.y - 1, POOL.w + 4, POOL.h + 13) });
     for (const a of agents.values()) list.push({ y: a.state === 'pool' && a.spot && a.spot.cue[1] === 1 ? POOL.y - 1 : a.y, a });
     list.sort((p, q) => p.y - q.y);
+    const cues = [];
     for (const it of list) {
       if (it.draw) { it.draw(); continue; }
       const a = it.a, b = box(a), fr = frameOf(a);
@@ -842,9 +843,11 @@
       }
       if (a.state === 'pool' && a.spot) {
         const [cx, cy] = a.spot.cue, hx = b.x + UW / 2, hy = b.y + 18, pull = Math.sin(time * 3 + a.phase) * 2;
-        line(g, hx - cx * (9 + pull), hy - cy * (9 + pull), hx + cx * (16 - pull), hy + cy * (11 - pull), 1, '#d9b27a');
+        cues.push([hx - cx * (9 + pull), hy - cy * (9 + pull), hx + cx * (16 - pull), hy + cy * (11 - pull)]);
       }
     }
+    // cues are drawn last, so they always lie over the pool table, never under it
+    for (const c of cues) { line(g, c[0], c[1] + 0.5, c[2], c[3] + 0.5, 1, 'rgba(0,0,0,0.35)'); line(g, c[0], c[1], c[2], c[3], 1, '#d9b27a'); g.fillStyle = '#f4f1d0'; g.fillRect(c[2] - 0.5, c[3] - 0.5, 1, 1); }
     const bob = Math.floor(time * 4) % 2;
     const me = mySeat != null ? agents.get(mySeat) : null;
     if (me) arrow(g, me, bob, '#ffd32a');
@@ -1093,6 +1096,7 @@
   if (window.visualViewport) { visualViewport.addEventListener('resize', placeControls); visualViewport.addEventListener('scroll', placeControls); }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && full) Bar.setFull(false); if (opts.onFull) opts.onFull(full); });
   Bar.PER_FLOOR = 100;
+  Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };
   Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); } };
   Bar._debug = () => ({ agents: [...agents.values()].map((a) => ({ s: a.state, x: Math.round(a.x), y: Math.round(a.y), next: a.next, beer: a.beer, path: a.path && a.path.map((p) => p.map(Math.round)), tx: Math.round(a.tx), ty: Math.round(a.ty), from: a.from })), keep: { act: keep.act, orders: keep.orders.length }, mugs: mugs.length });
   window.Bar = Bar;
