@@ -241,7 +241,9 @@ window.Chat = (function () {
     const after = primed ? Math.max(0, lastMsgId() - 20) : 0;        // L4: overlap a little; duplicates are dropped by id
     lastPoll = Date.now();
     try {
-      const { data } = await sb.rpc('chat_history', { p_group: gid, p_after: after });
+      let q = sb.rpc('chat_history', { p_group: gid, p_after: after });
+      if (q.abortSignal && window.AbortSignal && AbortSignal.timeout) q = q.abortSignal(AbortSignal.timeout(12000));
+      const { data } = await q;
       if (seq !== openSeq) return;
       if (data) addMsgs(data.filter((m) => m.group_id === undefined || m.group_id === gid), primed);
       primed = true;

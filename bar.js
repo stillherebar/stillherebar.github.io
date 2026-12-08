@@ -628,7 +628,7 @@
     if (a.state === 'dance') return [Math.max(DANCE.x + 8, Math.min(DANCE.x + DANCE.w - 8, a.x + rnd(-18, 18))), Math.max(DANCE.y + 26, Math.min(DANCE.y + DANCE.h - 2, a.y + rnd(-12, 12)))];
     return [rnd(DANCE.x + 8, DANCE.x + DANCE.w - 8), rnd(DANCE.y + 26, DANCE.y + DANCE.h - 2)];
   }
-  const danceCap = () => Math.max(6, Math.floor((DANCE.w * DANCE.h) / 450));
+  const danceCap = () => Math.min(Math.floor((DANCE.w * DANCE.h) / 700), Math.max(5, Math.round(agents.size * 0.22)));
   function dancersNow() { let n = 0; for (const x of agents.values()) if (x.state === 'dance' || (x.state === 'walk' && x.next === 'dance')) n++; return n; }
   function decide(a) {
     release(a);
@@ -894,7 +894,7 @@
   // ---------- frame ----------
   function frame(ts) {
     if (!onScreen || document.hidden) { last = 0; requestAnimationFrame(frame); return; }
-    if (last && ts - last < 31) { requestAnimationFrame(frame); return; } // ~30 fps is plenty for pixel art
+    if (last && ts - last < (veryslow ? 48 : 31)) { requestAnimationFrame(frame); return; } // ~30 fps is plenty for pixel art
     const t0 = performance.now();
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0);
     last = ts; time += dt;
@@ -961,7 +961,7 @@
 
     render(me, foc);
     Bar._ms = performance.now() - t0;
-    if (budgetScale <= 0.4 && slowMs > 20) last += 17;   // very slow device: about 20 frames a second
+    veryslow = budgetScale <= 0.4 && slowMs > 20;   // very slow device: about 20 frames a second
     requestAnimationFrame(frame);
   }
   function arrow(g, a, bob, c) {
@@ -971,7 +971,7 @@
   }
 
   // ---------- camera + rendering to the screen ----------
-  let budgetScale = 1, slowMs = 0;
+  let budgetScale = 1, slowMs = 0, veryslow = false;
   function viewSize() {
     const cw = Math.max(1, view.clientWidth), ch = Math.max(1, view.clientHeight);
     const raw = Math.min(2, window.devicePixelRatio || 1);

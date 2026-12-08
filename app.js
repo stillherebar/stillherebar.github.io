@@ -180,6 +180,7 @@ Object.assign(T.en, {
   e_offline: 'Could not reach the bar server. Check your connection and reload the page.',
   e_nick_reserved: 'That nick looks like staff or the barkeep. Pick another one.',
   ph_err: 'Could not load the history. Try again later.',
+  why1_t_test: 'No fake crowds',
   how2_test: 'Test mode right now: any wallet can take a seat. Before launch the check comes back: some SOL on it, a real transaction history, not created yesterday.',
   why1_test: 'The door check is in test mode right now, so any wallet can get in. Before launch it comes back to keep bots out. We never add fake people or inflate numbers.'
 });
@@ -198,6 +199,7 @@ Object.assign(T.ru, {
   e_offline: 'Не получается связаться с сервером бара. Проверь интернет и обнови страницу.',
   e_nick_reserved: 'Такой ник похож на администрацию или бармена. Выбери другой.',
   ph_err: 'Не удалось загрузить историю. Попробуй позже.',
+  why1_t_test: 'Без накрученной толпы',
   how2_test: 'Сейчас тестовый режим: сесть может любой кошелёк. Перед запуском проверка вернётся: немного SOL, настоящая история транзакций, кошелёк не вчерашний.',
   why1_test: 'Сейчас фейсконтроль в тестовом режиме, пускаем любой кошелёк. Перед запуском он вернётся, чтобы не пускать ботов. Фейковых людей и накрученных цифр здесь не будет никогда.'
 });
@@ -222,7 +224,7 @@ function applyLang() {
   $('rulesList').replaceChildren(...(rulesOff ? [t('rules_off')] : [
     rl.minSol ? t('rule_sol', { n: rl.minSol }) : '', rl.minTxs ? t('rule_txs', { n: rl.minTxs }) : '', rl.minDays ? t('rule_days', { n: rl.minDays }) : ''
   ].filter(Boolean)).map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
-  if (rulesOff) document.querySelectorAll('[data-i="how2"],[data-i="why1"]').forEach((n) => { n.textContent = t(n.dataset.i + '_test'); });
+  if (rulesOff) document.querySelectorAll('[data-i="how2"],[data-i="why1"],[data-i="why1_t"]').forEach((n) => { n.textContent = t(n.dataset.i + '_test'); });
   Bar.setEmptyText(t('empty'));
   $('agreeNote').innerHTML = t('agree_html');
   renderFloor(); renderMe();
@@ -276,7 +278,11 @@ function enterRoom(fromHistory) {
 }
 function exitRoom(fromPop) {
   if (!Bar.isFull()) return;
-  if (!fromPop && roomPushed) { history.back(); return; }      // popstate comes back here: one way out for every exit
+  if (!fromPop && roomPushed) {
+    $('personCard').hidden = true;
+    if (!$('chatPanel').hidden) $('chatClose').click();
+    history.back(); return;
+  }      // popstate comes back here: one way out for every exit
   roomPushed = false;
   $('personCard').hidden = true;
   if (window.Chat && !$('chatPanel').hidden) $('chatClose').click();
@@ -468,7 +474,7 @@ function renderMe() {
 async function loadMe() {
   if (!sb || !user) { me = null; renderMe(); return; }
   const { data, error } = await sb.rpc('my_card');
-  if (error) return;
+  if (error) { $('seatBtn').textContent = t('seat_btn'); setTimeout(loadMe, 8000); return; }
   me = data && data.ok ? data : null;
   if (me) localStorage.removeItem('sh_ref');
   renderMe();
