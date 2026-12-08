@@ -295,6 +295,12 @@ window.Chat = (function () {
       if (!sb || !me) return 'no_seat';
       const { data, error } = await sb.rpc('chat_invite', { p_to: seat, p_group: group });
       if (error) return 'bad_target';
+      const target = data && (data.existing || data.group);
+      if (data && data.ok && target) { // you already chat with this person (or they invited you): open that chat
+        await refresh();
+        const g = inbox.groups.find((x) => x.id === target);
+        if (g) { openPanel(); openRoom(g); return 'opened'; }
+      }
       return data && data.ok ? null : (data && data.error) || 'bad_target';
     },
     async block(seat) {

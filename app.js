@@ -56,7 +56,7 @@ const T = {
     e_nick_reserved: 'This nick looks official (admin, support, team…). Pick another one.',
     say: ['gm', 'still here?', 'last call… just kidding', 'chart is red. I\'m staying.', 'who turned off the music?', 'one more round', 'HODL is a lifestyle', 'everyone left. not you.'],
     welcome: 'welcome, {nick}!',
-    p_you: 'This is you.', p_need_seat: 'Take a seat to chat with people here.', p_new_chat: 'Invite to a new chat',
+    p_you: 'This is you.', p_need_seat: 'Take a seat to chat with people here.', p_new_chat: 'Message / invite to chat',
     p_to_group: 'Add to chat: {name}', p_block: 'Block', p_blocked: 'Blocked. They can\'t send you requests.', p_sent: 'Request sent. Wait for an answer.',
     chats: 'Chats', ch_requests: 'Requests', ch_wants: '{nick} wants to chat with you', ch_wants_group: '{nick} invites you to a chat ({n}/10)',
     accept: 'Accept', decline: 'Decline', ch_your: 'Your chats', ch_empty: 'No chats yet. Click someone in the bar to invite them.',
@@ -114,7 +114,7 @@ const T = {
     e_nick_reserved: 'Ник похож на официальный (admin, support, team…). Выбери другой.',
     say: ['gm', 'всё ещё здесь?', 'последний заказ… шучу', 'график красный. я остаюсь.', 'кто выключил музыку?', 'ещё по одной', 'HODL — это стиль жизни', 'все ушли. но не ты.'],
     welcome: 'привет, {nick}!',
-    p_you: 'Это ты.', p_need_seat: 'Займи место, чтобы общаться с людьми в баре.', p_new_chat: 'Позвать в новый чат',
+    p_you: 'Это ты.', p_need_seat: 'Займи место, чтобы общаться с людьми в баре.', p_new_chat: 'Написать / позвать в чат',
     p_to_group: 'Добавить в чат: {name}', p_block: 'Заблокировать', p_blocked: 'Заблокирован. Он не сможет слать тебе запросы.', p_sent: 'Запрос отправлен. Ждём ответа.',
     chats: 'Чаты', ch_requests: 'Запросы', ch_wants: '{nick} хочет пообщаться с тобой', ch_wants_group: '{nick} зовёт тебя в чат ({n}/10)',
     accept: 'Принять', decline: 'Отклонить', ch_your: 'Твои чаты', ch_empty: 'Чатов пока нет. Нажми на кого-нибудь в баре, чтобы позвать в чат.',
@@ -259,7 +259,7 @@ function showPerson(g, cx, cy) {
   } else {
     const act = async (fn) => { stack.querySelectorAll('button').forEach((b) => { b.disabled = true; }); const err = await fn(); stack.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return err; };
     const inv = mk('button', 'btn', t('p_new_chat')); inv.type = 'button';
-    inv.addEventListener('click', async () => { const e = await act(() => window.Chat.invite(g.seat, null)); say(e ? t('c_' + e) : t('p_sent'), !!e); });
+    inv.addEventListener('click', async () => { const e = await act(() => window.Chat.invite(g.seat, null)); if (e === 'opened') { card.hidden = true; return; } say(e ? t('c_' + e) : t('p_sent'), !!e); });
     stack.append(inv);
     for (const room of (window.Chat ? window.Chat.rooms() : [])) {
       if (room.members.length >= 10 || room.members.some((m) => m.seat === g.seat)) continue;
