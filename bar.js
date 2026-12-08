@@ -1070,7 +1070,8 @@
     stage.classList.toggle('full', full);
     document.body.classList.toggle('bar-full', full);
     try {
-      if (full && stage.requestFullscreen && !document.fullscreenElement) stage.requestFullscreen().catch(() => {});
+      const root = document.documentElement; // whole page, so chats and dialogs stay visible above the bar
+      if (full && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
       if (!full && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     } catch (e) { /* not supported (iPhone): the CSS full screen is enough */ }
     setTimeout(() => { setZoom(full ? 1 : (view.clientWidth < 700 ? 2 : 1)); placeControls(); }, 60);
