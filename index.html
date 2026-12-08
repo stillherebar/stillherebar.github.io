@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -169,12 +169,14 @@
   <header class="chat-head">
     <button class="chip" id="chatBack" type="button" hidden>&#9664;</button>
     <div class="chat-title" id="chatTitle">Chats</div>
+    <button class="chip snd-btn" id="chatSnd" type="button" aria-label="Sound">&#x1F514;</button>
     <button class="close" id="chatClose" type="button" aria-label="Close">&times;</button>
   </header>
   <div class="chat-safety" data-i="ch_safety">Never share your seed phrase. Links and wallet addresses are blocked in chats.</div>
   <div id="chatList" class="chat-list"></div>
   <div id="chatRoom" class="chat-room" hidden>
     <div class="chat-members" id="chatMembers"></div>
+    <div class="transfer" id="transferBox" hidden></div>
     <div class="chat-msgs" id="chatMsgs"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" maxlength="500" autocomplete="off" data-ph="ch_ph" placeholder="Message">
@@ -189,9 +191,9 @@
 <script src="wallet-link.js?v=2"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=13"></script>
-<script src="app.js?v=17"></script>
+<script src="bar.js?v=14"></script>
+<script src="app.js?v=18"></script>
 <script src="barkeep-brain.js?v=4"></script>
-<script src="chat.js?v=4"></script>
+<script src="chat.js?v=5"></script>
 </body>
 </html>

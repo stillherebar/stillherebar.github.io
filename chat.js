@@ -18,6 +18,22 @@ window.Chat = (function () {
     if (!o.length) return '…';
     return o.length > 3 ? o.slice(0, 3).join(', ') + ' +' + (o.length - 3) : o.join(', ');
   };
+  let actx = null, primed = false, lastAlertKeys = null;
+  const soundOn = () => localStorage.getItem('sh_chat_snd') !== 'off';
+  document.addEventListener('pointerdown', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* no audio */ } });
+  function ping() {
+    if (!soundOn() || !actx) return;
+    const t0 = actx.currentTime;
+    [[988, 0], [1319, 0.085]].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.linearRampToValueAtTime(0.05, t0 + d + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.13);
+      o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.15);
+    });
+  }
+  function renderSnd() { $('chatSnd').textContent = soundOn() ? '\u{1F514}' : '\u{1F515}'; $('chatSnd').title = soundOn() ? t('snd_on') : t('snd_off'); }
+  $('chatSnd').addEventListener('click', () => { localStorage.setItem('sh_chat_snd', soundOn() ? 'off' : 'on'); renderSnd(); if (soundOn()) ping(); });
+  renderSnd();
   const unread = (g) => g.last_id && g.last_id > g.last_read && !(room && room.id === g.id);
   const allRooms = () => locals.concat(inbox.groups);
 
@@ -26,6 +42,9 @@ window.Chat = (function () {
     const { data } = await sb.rpc('chat_inbox');
     if (data) inbox = { requests: data.requests || [], groups: data.groups || [] };
     if (room && !room.local) { const g = inbox.groups.find((x) => x.id === room.id); if (g) { room = g; renderMembers(); } else closeRoom(); }
+    const keys = inbox.requests.map((r) => 'r' + r.id).concat(inbox.groups.filter(unread).map((g) => 'g' + g.id + ':' + g.last_id));
+    if (lastAlertKeys && keys.some((k) => !lastAlertKeys.includes(k))) ping();
+    lastAlertKeys = keys;
     renderList(); badge();
   }
   function badge() {
@@ -89,6 +108,11 @@ window.Chat = (function () {
       if (!confirm(t('ch_leave_q'))) return;
       await sb.rpc('chat_leave', { p_group: room.id }); closeRoom(); refresh();
     });
+    if (others(room).length) {
+      const tr = mk('button', 'chip tr-btn', '\u{1FA99} ' + t('tr_btn')); tr.type = 'button';
+      tr.addEventListener('click', () => ($('transferBox').hidden ? showTransfer() : hideTransfer()));
+      kids.push(tr);
+    }
     kids.push(leave);
     box.replaceChildren(...kids);
   }
@@ -97,7 +121,10 @@ window.Chat = (function () {
     const box = $('chatMsgs');
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     box.replaceChildren(...msgs.map((m) => {
-      if (m.seat == null) return mk('div', 'msg sys', t('ch_' + m.body, { nick: m.nick }));
+      if (m.seat == null) {
+        if (String(m.body).startsWith('transfer|')) { const [, n, to] = String(m.body).split('|'); return mk('div', 'msg sys transfer', t('ch_transfer', { nick: m.nick, to, n: fmt(Number(n)) })); }
+        return mk('div', 'msg sys', t('ch_' + m.body, { nick: m.nick }));
+      }
       const d = mk('div', 'msg' + (m.mine || (me && m.seat === me.seat) ? ' mine' : '') + (m.typing ? ' typing' : ''));
       const who = mk('div', 'who', m.nick); who.append(mk('span', 'when', fmtTime(m.created_at)));
       d.append(who, mk('div', '', m.body));
@@ -105,10 +132,11 @@ window.Chat = (function () {
     }));
     if (atBottom || msgs.length < 3) box.scrollTop = box.scrollHeight;
   }
-  function addMsgs(list) {
-    let added = false;
-    for (const m of list) if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); added = true; }
+  function addMsgs(list, live) {
+    let added = false, fromOthers = false;
+    for (const m of list) if (!seen.has(m.id)) { seen.add(m.id); msgs.push(m); added = true; if (!m.mine && !(me && m.seat === me.seat)) fromOthers = true; }
     if (!added) return;
+    if (live && fromOthers) ping();
     msgs.sort((a, b) => a.id - b.id);
     if (msgs.length > 200) msgs = msgs.slice(-200);
     renderMsgs();
@@ -118,9 +146,11 @@ window.Chat = (function () {
   async function loadHistory() {
     if (!room || room.local) return;
     const { data } = await sb.rpc('chat_history', { p_group: room.id });
-    if (data) addMsgs(data);
+    if (data) addMsgs(data, primed);
+    primed = true;
   }
   function openRoom(g) {
+    primed = false; hideTransfer();
     closeRoom(true);
     room = g; msgs = []; seen = new Set();
     $('chatList').hidden = true; $('chatRoom').hidden = false; $('chatBack').hidden = false; $('chatErr').textContent = '';
@@ -131,7 +161,7 @@ window.Chat = (function () {
     } else {
       renderMsgs(); loadHistory();
       channel = sb.channel('chat-' + g.id)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new]))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new], true))
         .subscribe();
       roomPollT = setInterval(loadHistory, 8000);
     }
@@ -147,11 +177,44 @@ window.Chat = (function () {
     renderList();
   }
 
+  // ---------- send bar coins to someone in this chat ----------
+  function hideTransfer() { const b = document.getElementById('transferBox'); if (b) b.hidden = true; }
+  async function showTransfer() {
+    if (!room || room.local) return;
+    const box = $('transferBox');
+    const sel = mk('select', 'tr-to');
+    for (const m of others(room)) { const o = mk('option', '', m.nick); o.value = m.seat; sel.append(o); }
+    const amt = mk('input', 'tr-amount'); amt.type = 'number'; amt.min = '1'; amt.step = '1'; amt.inputMode = 'numeric'; amt.placeholder = t('tr_amount');
+    const send = mk('button', 'btn', t('tr_send')); send.type = 'button';
+    const cancel = mk('button', 'btn ghost', '\u00d7'); cancel.type = 'button'; cancel.addEventListener('click', hideTransfer);
+    const have = mk('div', 'tr-have', '');
+    const note = mk('div', 'tr-note', t('tr_note'));
+    const row = mk('div', 'tr-row'); row.append(sel, amt, send, cancel);
+    box.replaceChildren(have, row, note);
+    box.hidden = false;
+    const { data } = await sb.rpc('my_points');
+    have.textContent = t('tr_have', { n: fmt(Number(data || 0)) });
+    send.addEventListener('click', async () => {
+      const n = Math.floor(Number(amt.value));
+      if (!(n > 0)) { $('chatErr').textContent = t('c_bad_amount'); return; }
+      const nick = sel.options[sel.selectedIndex].textContent;
+      if (!confirm(t('tr_confirm', { n: fmt(n), nick }))) return;
+      send.disabled = true;
+      const { data: r, error } = await sb.rpc('transfer_points', { p_group: room.id, p_to: Number(sel.value), p_amount: n });
+      send.disabled = false;
+      if (error) { $('chatErr').textContent = error.message; return; }
+      if (!r.ok) { $('chatErr').textContent = t('c_' + r.error); return; }
+      $('chatErr').textContent = '';
+      hideTransfer(); loadHistory();
+      window.dispatchEvent(new CustomEvent('sh:points'));
+    });
+  }
+
   // ---------- local rooms: barkeep bot + demo guests ----------
   function localPush(g, m) {
     const msg = Object.assign({ id: localId++, seat: 0, created_at: new Date().toISOString() }, m);
     g.msgs.push(msg); g.last_id = msg.id;
-    if (room === g) addMsgs([msg]); else badge();
+    if (room === g) addMsgs([msg], true); else badge();
     return msg;
   }
   function has(text, words) { return words.some((w) => text.includes(w)); }

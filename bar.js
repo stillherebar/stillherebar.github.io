@@ -316,8 +316,8 @@
   for (let i = 0; i < 4; i++) SOFA.push({ x: 142 + i * 22, taken: null });
   const POOL = { x: 110, y: 232, w: 84, h: 34 };
   const POOL_SPOTS = [
-    { x: POOL.x - 9, y: POOL.y + 18, cue: [1, 0] }, { x: POOL.x + POOL.w + 9, y: POOL.y + 20, cue: [-1, 0] },
-    { x: POOL.x + 30, y: POOL.y + POOL.h + 15, cue: [0, -1] }, { x: POOL.x + 60, y: POOL.y - 4, cue: [0, 1] }
+    // players stand only at the short sides (left / right): a cue held from the top or bottom looked wrong
+    { x: POOL.x - 9, y: POOL.y + 18, cue: [1, 0] }, { x: POOL.x + POOL.w + 9, y: POOL.y + 20, cue: [-1, 0] }
   ].map((s) => Object.assign(s, { taken: null }));
   const TABLES = [{ x: 430, y: 220 }, { x: 410, y: 372 }, { x: 80, y: 384 }, { x: 250, y: 330 }];
   const TABLE_SPOTS = [];
