@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,10 @@
     <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
     <p data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
     <div class="soon" data-i="soon">COMING SOON</div>
+    <div class="ca-box">
+      <span class="ca-label" data-i="ca_label">Token address:</span>
+      <span class="ca-value" id="caValue" data-i="soon_short">soon</span>
+    </div>
   </section>
 
   <section class="bar-box">
@@ -67,6 +71,7 @@
       <div class="stat"><b id="myFloor">1</b><span data-i="my_floor">floor</span></div>
       <div class="stat"><b id="myRefs">0</b><span data-i="my_refs">friends you brought</span></div>
       <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
+      <div class="stat"><b id="myPoints">0</b><span data-i="my_points">bar coins</span></div>
     </div>
     <p class="ok" id="myWallet"></p>
     <div class="stack look-choice my-look" id="myLookBox" hidden>
@@ -76,7 +81,12 @@
         <button type="button" class="chip my-look-btn" data-look="f" data-i="look_f">Woman</button>
       </div>
     </div>
-    <p class="hint" data-i="ref_hint">Bring a friend to the bar with your link. They need a real wallet too.</p>
+    <p class="hint" id="refHint">Bring a friend to the bar with your link.</p>
+    <p class="hint small" data-i="points_note">Bar coins are the bar's own currency.</p>
+    <details class="points-history" id="pointsBox">
+      <summary data-i="points_hist">Bar coins history</summary>
+      <ul id="pointsList"></ul>
+    </details>
     <div class="ref">
       <input id="refLink" readonly>
       <button class="btn" id="copyRef" type="button" data-i="copy">Copy</button>
@@ -105,6 +115,10 @@
 </main>
 
 <footer>
+  <div class="wrap links-row">
+    <span class="chip link-soon" aria-disabled="true">X <small data-i="soon_short">soon</small></span>
+    <span class="chip link-soon" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
+  </div>
   <div class="wrap" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
 </footer>
 
@@ -176,7 +190,7 @@
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=11"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=17"></script>
 <script src="barkeep-brain.js?v=4"></script>
 <script src="chat.js?v=4"></script>
 </body>

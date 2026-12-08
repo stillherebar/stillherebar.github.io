@@ -170,7 +170,7 @@ Object.assign(T.en, {
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
-  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', look_label: 'Who are you? (your look is picked at random, once)', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', my_points: 'bar coins', ca_label: 'Token address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are the bar\'s own currency. Later you\'ll be able to spend them in the bar or exchange them for tokens — the terms will be announced later. They are not the $STILLHERE token itself.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? (your look is picked at random, once)', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
 });
@@ -179,7 +179,7 @@ Object.assign(T.ru, {
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
-  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', look_label: 'Кто ты? (внешность выпадет случайно, выбор один раз)', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', my_points: 'монет бара', ca_label: 'Адрес монеты:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренняя валюта бара. Со временем за них можно будет что-то купить в баре или обменять на токены — условия объявим позже. Это не сам токен $STILLHERE.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? (внешность выпадет случайно, выбор один раз)', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
 });
@@ -330,6 +330,23 @@ $('findForm').addEventListener('submit', async (e) => {
   $('bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 
+// ---------- bar coins history ----------
+async function loadPointsHistory() {
+  if (!sb || !me) return;
+  const { data } = await sb.rpc('my_points_log');
+  const list = $('pointsList');
+  const rows = (data || []).map((r) => {
+    const li = document.createElement('li');
+    const what = r.reason === 'referral' ? t('ph_referral', { nick: r.from_nick || '?' }) : r.reason;
+    const when = new Date(r.at).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short' });
+    const left = document.createElement('span'); left.textContent = when + ' \u00b7 ' + what;
+    const right = document.createElement('b'); right.textContent = (r.amount > 0 ? '+' : '') + fmt(r.amount);
+    li.append(left, right); return li;
+  });
+  if (!rows.length) { const li = document.createElement('li'); li.textContent = t('ph_empty'); rows.push(li); }
+  list.replaceChildren(...rows);
+}
+
 // ---------- my card ----------
 function renderMe() {
   $('seatBtn').textContent = me ? t('my_seat_btn') : t('seat_btn');
@@ -341,6 +358,9 @@ function renderMe() {
   $('myFloor').textContent = me.floor;
   $('myRefs').textContent = fmt(me.refs || 0);
   $('myBal').textContent = me.balance == null ? t('soon_short') : fmt(me.balance);
+  $('myPoints').textContent = fmt(me.points || 0);
+  loadPointsHistory();
+  $('refHint').textContent = t('ref_hint2', { n: fmt(me.ref_reward || 10000) });
   $('refLink').value = location.origin + location.pathname + '?ref=' + me.seat;
   const addr = myAddress();
   $('myWallet').textContent = '\u2713 ' + t('wallet_ok') + (addr ? ' ' + shortAddr(addr) : '');

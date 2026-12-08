@@ -183,3 +183,17 @@ button, a, .chip, .btn, #bar { touch-action: manipulation; }
 .gender-row { display: flex; gap: 8px; }
 .gender-row .chip { flex: 1; }
 .gender-row .chip.on { border-color: var(--yellow); color: var(--yellow); }
+
+.ca-box { margin: 14px auto 0; display: inline-flex; gap: 10px; align-items: center; padding: 8px 14px; border: 2px solid var(--line); background: var(--panel); font-size: 14px; }
+.ca-box .ca-label { color: var(--muted); }
+.ca-box .ca-value { font-family: var(--pixel); font-size: 11px; color: var(--yellow); }
+.links-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+.link-soon { opacity: 0.55; cursor: not-allowed; user-select: none; }
+.link-soon small { font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); margin-left: 6px; }
+.hint.small { font-size: 12px; margin-top: 0; }
+
+.points-history { margin: 0 0 12px; font-size: 13px; }
+.points-history summary { cursor: pointer; color: var(--cyan); }
+.points-history ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 180px; overflow: auto; }
+.points-history li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.points-history li b { color: var(--green); white-space: nowrap; }
