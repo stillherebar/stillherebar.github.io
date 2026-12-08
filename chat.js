@@ -143,12 +143,42 @@ window.Chat = (function () {
     const lastId = msgs[msgs.length - 1].id;
     if (room) { room.last_read = lastId; if (!room.local) sb.rpc('chat_read', { p_group: room.id, p_last: lastId }); }
   }
+  let live = false, lastPoll = 0, hiddenT = null;
+  const lastMsgId = () => msgs.reduce((m, x) => (x.id > m ? x.id : m), 0);
   async function loadHistory() {
     if (!room || room.local) return;
-    const { data } = await sb.rpc('chat_history', { p_group: room.id });
+    const after = primed ? lastMsgId() : 0;          // first time: last 80 messages; then only the new ones
+    lastPoll = Date.now();
+    const { data } = await sb.rpc('chat_history', { p_group: room.id, p_after: after });
     if (data) addMsgs(data, primed);
     primed = true;
   }
+  // backup check: only when the live connection is down (or once a minute just in case), never while the tab is hidden
+  function pollTick() {
+    if (!room || room.local || document.hidden) return;
+    if (!live || Date.now() - lastPoll > 60000) loadHistory();
+  }
+  function subscribeRoom(g) {
+    live = false;
+    channel = sb.channel('chat-' + g.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new], true))
+      .subscribe((status) => {
+        const was = live;
+        live = status === 'SUBSCRIBED';
+        if (live && !was && primed) loadHistory();     // reconnected: pick up what we missed
+      });
+  }
+  // a hidden tab gives its live connection back after a minute, and takes it again when you return
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(hiddenT);
+    if (document.hidden) {
+      hiddenT = setTimeout(() => { if (document.hidden && channel) { sb.removeChannel(channel); channel = null; live = false; } }, 60000);
+    } else {
+      if (room && !room.local && !channel) subscribeRoom(room);
+      if (room && !room.local) loadHistory();
+      if (me && sb) refresh();
+    }
+  });
   function openRoom(g) {
     primed = false; hideTransfer();
     closeRoom(true);
@@ -160,16 +190,15 @@ window.Chat = (function () {
       addMsgs(g.msgs);
     } else {
       renderMsgs(); loadHistory();
-      channel = sb.channel('chat-' + g.id)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'group_id=eq.' + g.id }, (p) => addMsgs([p.new], true))
-        .subscribe();
-      roomPollT = setInterval(loadHistory, 8000);
+      subscribeRoom(g);
+      roomPollT = setInterval(pollTick, 8000);
     }
     setTimeout(() => $('chatInput').focus(), 50);
     badge();
   }
   function closeRoom(silent) {
     if (channel) { sb.removeChannel(channel); channel = null; }
+    live = false;
     clearInterval(roomPollT); roomPollT = null;
     room = null;
     if (silent) return;
@@ -271,7 +300,7 @@ window.Chat = (function () {
 
   window.addEventListener('sh:me', () => {
     clearInterval(pollT); pollT = null;
-    if (me && sb) { refresh(); pollT = setInterval(refresh, 15000); }
+    if (me && sb) { refresh(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 30000); }
     else { inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
     badge();
   });

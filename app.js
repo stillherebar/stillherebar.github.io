@@ -545,7 +545,8 @@ if (DEMO) {
 applyLang();
 loadFloor(true);
 resumeWalletLink();
-setInterval(() => loadFloor(false), CONFIG.pollMs);
+setInterval(() => { if (!document.hidden) loadFloor(false); }, CONFIG.pollMs);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFloor(false); });
 if (sb) {
   sb.auth.onAuthStateChange((_ev, session) => {
     const next = session ? session.user : null;
