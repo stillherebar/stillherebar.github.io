@@ -152,3 +152,7 @@ footer { margin-top: 40px; padding: 22px 0 40px; border-top: 2px solid var(--lin
 [hidden] { display: none !important; }
 
 .small-link { display: block; text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+#stepConnect.linked > p, #stepConnect.linked > ul { display: none; }
+.big-ok { font-size: 16px; font-weight: 600; }
+#signBtn { font-size: 12px; padding: 16px 12px; }
