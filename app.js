@@ -4,7 +4,7 @@ const CONFIG = {
   tgLink: '',  // new Telegram link (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
-  rules: { minSol: 0.05, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
+  rules: { minSol: 0.008, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
   pollMs: 45000
 };
 const PER_FLOOR = 100;
