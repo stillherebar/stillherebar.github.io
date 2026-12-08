@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="legal.css?v=1">
 <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
@@ -119,6 +120,9 @@
     <span class="chip link-soon" aria-disabled="true">X <small data-i="soon_short">soon</small></span>
     <span class="chip link-soon" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
   </div>
+  <div class="wrap legal-links">
+    <a href="terms.html" data-i="l_terms">Terms of use</a> · <a href="privacy.html" data-i="l_privacy">Privacy</a> · <a href="rules.html" data-i="l_rules">Bar rules</a>
+  </div>
   <div class="wrap" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
 </footer>
 
@@ -158,6 +162,7 @@
       </div>
       <p class="note" id="invitedBy" hidden></p>
       <p class="note" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
+      <p class="note agree" id="agreeNote"></p>
       <button class="btn" id="takeSeat" type="submit" data-i="take">Take my seat</button>
     </form>
     <p class="err" id="regErr"></p>
@@ -192,7 +197,7 @@
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=14"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 <script src="barkeep-brain.js?v=4"></script>
 <script src="chat.js?v=6"></script>
 </body>
