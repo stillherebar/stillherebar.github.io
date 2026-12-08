@@ -156,3 +156,12 @@ footer { margin-top: 40px; padding: 22px 0 40px; border-top: 2px solid var(--lin
 #stepConnect.linked > p, #stepConnect.linked > ul { display: none; }
 .big-ok { font-size: 16px; font-weight: 600; }
 #signBtn { font-size: 12px; padding: 16px 12px; }
+
+/* full-screen bar */
+.bar-stage.full { position: fixed; inset: 0; z-index: 60; background: #000; width: 100vw; height: 100vh; height: 100dvh; }
+.bar-stage.full #bar { width: 100%; height: 100%; aspect-ratio: auto; }
+.bar-stage.full .zoom { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+body.bar-full { overflow: hidden; }
+body.bar-full .chat-btn { z-index: 70; }
+body.bar-full .chat-panel { z-index: 80; }
+body.bar-full .modal { z-index: 90; }

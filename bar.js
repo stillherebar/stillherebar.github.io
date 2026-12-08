@@ -519,7 +519,7 @@
   let mySeat = null, focusSeat = null, focusUntil = 0, showAll = false;
   let hover = null, pointer = null, time = 0, last = 0, emptyText = '';
   const cam = { x: 0, y: 0, z: 1 };
-  let drag = null, onScreen = true;
+  let drag = null, onScreen = true, full = false;
 
   // ---------- guests ----------
   function freeSpot(list) { const f = list.filter((s) => !s.taken); return f.length ? f[Math.floor(Math.random() * f.length)] : null; }
@@ -533,9 +533,14 @@
     for (let i = 0; i < 40; i++) { const x = rnd(10, W - 10), y = rnd(150, H - 8); if (isFree(x, y)) return [x, y]; }
     return [400, 300];
   }
+  function danceSpot(a) {
+    if (a.state === 'dance') return [Math.max(DANCE.x + 8, Math.min(DANCE.x + DANCE.w - 8, a.x + rnd(-18, 18))), Math.max(DANCE.y + 26, Math.min(DANCE.y + DANCE.h - 2, a.y + rnd(-12, 12)))];
+    return [rnd(DANCE.x + 8, DANCE.x + DANCE.w - 8), rnd(DANCE.y + 26, DANCE.y + DANCE.h - 2)];
+  }
   function decide(a) {
     release(a);
     a.waiting = false;
+    if (a.state === 'dance' && Math.random() < 0.65) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(12, 25)); }
     const p = Math.random();
     let s;
     if (!a.beer && p < 0.12 && (s = freeSpot(ORDER_SPOTS))) return goTo(a, s.x, s.y, 'waitBeer', s, 30);
@@ -544,7 +549,7 @@
     if (p < 0.44 && (s = freeSpot(TABLE_SPOTS))) return goTo(a, s.x, s.y, 'drink', s, rnd(8, 18));
     if (p < 0.51 && (s = freeSpot(POOL_SPOTS))) return goTo(a, s.x, s.y, 'pool', s, rnd(8, 18));
     if (p < 0.55 && (s = freeSpot(JUKE_SPOTS))) return goTo(a, s.x, s.y, 'vibe', s, rnd(5, 12));
-    if (p < 0.74) return goTo(a, rnd(DANCE.x + 8, DANCE.x + DANCE.w - 8), rnd(DANCE.y + 26, DANCE.y + DANCE.h - 2), 'dance', null, rnd(5, 14));
+    if (p < 0.74) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(12, 30)); }
     const [x, y] = randomFloor();
     goTo(a, x, y, 'idle', null, rnd(1, 5));
   }
@@ -815,7 +820,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round(view.clientWidth * dpr)), h = Math.max(1, Math.round(view.clientHeight * dpr));
     if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
-    return { w, h, s: (w / W) * cam.z };
+    return { w, h, s: Math.max(w / W, h / H) * cam.z };
   }
   function clampCam(v) {
     const vw = v.w / v.s, vh = v.h / v.s;
@@ -860,7 +865,7 @@
 
   // ---------- input ----------
   function toWorld(e) {
-    const r = view.getBoundingClientRect(), s = (r.width / W) * cam.z;
+    const r = view.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H) * cam.z;
     return [cam.x + (e.clientX - r.left) / s, cam.y + (e.clientY - r.top) / s];
   }
   function pick(wx, wy) {
@@ -874,7 +879,7 @@
   }
   function onMove(e) {
     if (drag) {
-      const r = view.getBoundingClientRect(), s = (r.width / W) * cam.z;
+      const r = view.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H) * cam.z;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
       if (drag.moved) { cam.x = drag.cx - dx / s; cam.y = drag.cy - dy / s; focusUntil = 0; }
@@ -916,9 +921,9 @@
     const old = v.s, nz = Math.max(1, Math.min(4, z));
     const wcx = cx == null ? cam.x + v.w / old / 2 : cx, wcy = cy == null ? cam.y + v.h / old / 2 : cy;
     cam.z = nz;
-    const ns = (v.w / W) * cam.z;
+    const ns = Math.max(v.w / W, v.h / H) * cam.z;
     cam.x = wcx - v.w / ns / 2; cam.y = wcy - v.h / ns / 2;
-    view.style.touchAction = cam.z > 1 ? 'none' : 'pan-y';
+    view.style.touchAction = cam.z > 1 || full ? 'none' : 'pan-y';
     if (opts.onZoom) opts.onZoom(cam.z);
   }
 
@@ -980,6 +985,21 @@
   Bar.setShowAll = function (v) { showAll = !!v; };
   Bar.setEmptyText = function (t) { emptyText = t || ''; };
   Bar.zoomBy = function (d) { focusUntil = 0; setZoom(cam.z + d); };
+  // full screen: the bar fills the whole screen (CSS), plus the browser's real full screen where it exists
+  Bar.setFull = function (on) {
+    full = !!on;
+    const stage = view.parentElement;
+    stage.classList.toggle('full', full);
+    document.body.classList.toggle('bar-full', full);
+    try {
+      if (full && stage.requestFullscreen && !document.fullscreenElement) stage.requestFullscreen().catch(() => {});
+      if (!full && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) { /* not supported (iPhone): the CSS full screen is enough */ }
+    setTimeout(() => setZoom(full ? 1 : (view.clientWidth < 700 ? 2 : 1)), 60);
+    return full;
+  };
+  Bar.isFull = () => full;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && full) Bar.setFull(false); if (opts.onFull) opts.onFull(full); });
   Bar.PER_FLOOR = 100;
   Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); } };
   Bar._debug = () => ({ agents: [...agents.values()].map((a) => ({ s: a.state, x: Math.round(a.x), y: Math.round(a.y), next: a.next, beer: a.beer, path: a.path && a.path.map((p) => p.map(Math.round)), tx: Math.round(a.tx), ty: Math.round(a.ty), from: a.from })), keep: { act: keep.act, orders: keep.orders.length }, mugs: mugs.length });
