@@ -34,6 +34,41 @@ window.Chat = (function () {
   function renderSnd() { $('chatSnd').textContent = soundOn() ? '\u{1F514}' : '\u{1F515}'; $('chatSnd').title = soundOn() ? t('snd_on') : t('snd_off'); }
   $('chatSnd').addEventListener('click', () => { localStorage.setItem('sh_chat_snd', soundOn() ? 'off' : 'on'); renderSnd(); if (soundOn()) ping(); });
   renderSnd();
+  const baseTitle = document.title;
+  // ---------- live notifications: requests to me and messages in my chats ----------
+  let inboxCh = null, toastT = null;
+  function toast(text, onOpen) {
+    const box = $('chatToast');
+    box.replaceChildren();
+    const span = document.createElement('span'); span.textContent = text;
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.textContent = t('toast_open');
+    open.addEventListener('click', () => { box.hidden = true; onOpen(); });
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'close'; x.textContent = '\u00d7';
+    x.addEventListener('click', () => { box.hidden = true; });
+    box.append(span, open, x);
+    box.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { box.hidden = true; }, 9000);
+  }
+  function startInbox() {
+    stopInbox();
+    if (!sb || !me) return;
+    inboxCh = sb.channel('inbox-' + me.seat)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_requests', filter: 'to_seat=eq.' + me.seat }, async () => {
+        await refresh();
+        const r = inbox.requests[inbox.requests.length - 1];
+        if (r) toast(t('toast_req', { nick: r.from_nick }), () => { openPanel(); });
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async (p) => {
+        const m = p.new || {};
+        if (room && room.id === m.group_id) return;                 // the open chat handles its own messages
+        if (m.seat == null || m.seat === me.seat) { if (m.seat == null) refresh(); return; }
+        await refresh();                                            // refresh() also plays the ding for new unread
+        const g = inbox.groups.find((x) => x.id === m.group_id);
+        if (g) toast(t('toast_msg', { nick: m.nick }), () => { openPanel(); openRoom(g); });
+      })
+      .subscribe();
+  }
+  function stopInbox() { if (inboxCh) { sb.removeChannel(inboxCh); inboxCh = null; } }
   const unread = (g) => g.last_id && g.last_id > g.last_read && !(room && room.id === g.id);
   const allRooms = () => locals.concat(inbox.groups);
 
@@ -50,6 +85,7 @@ window.Chat = (function () {
   function badge() {
     const n = inbox.requests.length + allRooms().filter(unread).length;
     $('chatBadge').textContent = n ? String(n) : '';
+    document.title = (n ? '(' + n + ') ' : '') + baseTitle;
     $('chatBtn').hidden = !$('chatPanel').hidden;
   }
 
@@ -300,8 +336,8 @@ window.Chat = (function () {
 
   window.addEventListener('sh:me', () => {
     clearInterval(pollT); pollT = null;
-    if (me && sb) { refresh(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 30000); }
-    else { inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
+    if (me && sb) { refresh(); startInbox(); pollT = setInterval(() => { if (!document.hidden) refresh(); }, 60000); }
+    else { stopInbox(); inbox = { requests: [], groups: [] }; if (room && !room.local) closeRoom(); renderList(); }
     badge();
   });
   badge();
@@ -329,6 +365,7 @@ window.Chat = (function () {
         await refresh();
         const g = inbox.groups.find((x) => x.id === target);
         if (g) { openPanel(); openRoom(g); return 'opened'; }
+        return 'exists';
       }
       return data && data.ok ? null : (data && data.error) || 'bad_target';
     },

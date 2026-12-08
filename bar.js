@@ -987,10 +987,9 @@
     const lines = hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
     tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 0) d.className = 'tip-title'; return d; }));
     tip.hidden = false;
-    const host = tip.offsetParent, pr = host ? host.getBoundingClientRect() : { left: 0, top: 0 };
-    const x = pointer.x - pr.left + 14, y = pointer.y - pr.top + 14;
-    const maxX = (host ? host.clientWidth : innerWidth) - tip.offsetWidth - 6;
-    tip.style.left = Math.max(6, Math.min(x, maxX)) + 'px'; tip.style.top = y + 'px';
+    const x = Math.max(6, Math.min(pointer.x + 14, window.innerWidth - tip.offsetWidth - 6));
+    const y = Math.max(6, Math.min(pointer.y + 14, window.innerHeight - tip.offsetHeight - 6));
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
   function setZoom(z, cx, cy) {
     const v = viewSize();
