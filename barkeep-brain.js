@@ -9,13 +9,21 @@ window.BarkeepBrain = (function () {
 
   const TOPICS = [
     // ---------- easter eggs first ----------
-    { re: W('кто разраб', 'кто создал', 'кто сделал', 'кто автор', 'кто дев', 'кто за этим', 'кто владел', 'создатель', 'разработчик', 'who is the dev', 'who made', 'who built', 'who created', 'who owns', 'the dev', 'developer', 'creator'),
-      ru: ['Разработчик? Его видели только ночью. Он включил вывеску, налил себе последнюю кружку… и остался. Больше ничего не скажу.',
+    { re: W('кошелек разраб', 'кошелек дев', 'кошелек создател', 'кошелек команд', 'dev wallet', 'dev buy', 'team wallet', 'сколько купил разраб', 'доля разраб', 'доля команд'),
+      ru: ['Кошелёк — тоже часть загадки. Скажу одно: никакого пресейла и скрытых раздач — разработчик заходит так же, как все.'],
+      en: ['The wallet is part of the riddle too. One thing I\'ll say: no presale, no hidden allocations — the dev comes in the same way as everyone.'] },
+    { re: W('кто разраб', 'кто создал', 'кто сделал', 'кто автор', 'кто дев', 'кто за этим', 'кто владел', 'кто тут главн', 'кто здесь главн', 'кто главн', 'кто шеф', 'кто тут шеф', 'кто здесь шеф', 'кто босс', 'кто хозя', 'кто админ', 'кто управля', 'кто стоит за', 'кто придумал', 'кто запустил', 'кто основал', 'чей бар', 'чей это', 'чья монет', 'чей проект', 'кто в команд', 'кто команд', 'шеф', 'босс', 'хозяин', 'владел', 'основател', 'создатель', 'создател', 'разработчик', 'разраб', 'девелопер', 'админ', 'главный тут', 'команда проект',
+        'who is the dev', 'who made', 'who built', 'who created', 'who owns', 'who runs', 'who is the boss', 'who\'s the boss', 'who is in charge', 'who\'s in charge', 'who is behind', 'who\'s behind', 'whose bar', 'the dev', 'developer', 'creator', 'founder', 'owner', 'boss', 'chief', 'admin', 'the team', 'who is the team'),
+      ru: ['Это загадка. Но скажу так: он среди нас. Может, это я. А может, и не я. 🦝',
+        'Шеф? Хозяин? Разработчик? Это загадка. Он здесь, среди гостей. Может, это тот, кто сидит у стойки. Может, это ты. А может, это я протираю стакан для отвода глаз.',
+        'Разработчик? Его видели только ночью. Он включил вывеску, налил себе последнюю кружку… и остался. Больше ничего не скажу.',
         'Загадка: у него нет лица, но он всегда здесь. Он не продаёт, когда все продают. Кто он? …Нет, не я. Хотя кто знает.',
         'Бармены не выдают секреты гостей. Но подсказка есть: он среди вас. Сидит тихо. Делает вид, что просто зашёл выпить.',
         'Ответ на дне третьей кружки. Но третью я не наливаю. 🦝',
         'Тот, кто построил этот бар, ушёл последним. Или не ушёл? Посмотри внимательнее на тех, кто всё ещё здесь.'],
-      en: ['The dev? Only ever seen at night. He switched the sign on, poured himself one last beer… and stayed. That\'s all I\'ll say.',
+      en: ['That\'s a riddle. But I\'ll say this: he\'s among us. Maybe it\'s me. Maybe it isn\'t. 🦝',
+        'The boss? The owner? The dev? It\'s a riddle. He\'s here among the guests. Maybe at the counter. Maybe it\'s you. Or maybe I\'m wiping this glass as a distraction.',
+        'The dev? Only ever seen at night. He switched the sign on, poured himself one last beer… and stayed. That\'s all I\'ll say.',
         'Riddle: he has no face, but he\'s always here. He doesn\'t sell when everyone sells. Who is he? …No, not me. Probably.',
         'A barkeep never tells a guest\'s secrets. One hint: he\'s among you. Sitting quietly. Pretending he just came in for a drink.',
         'The answer is at the bottom of the third beer. But I never pour the third. 🦝',
@@ -36,6 +44,53 @@ window.BarkeepBrain = (function () {
       en: ['Zero bots here. I personally escorted the last one out with a mop. Except me, of course. I\'m the licensed bot. 🦝'] },
     { re: W('wen lambo', 'ламбо', 'lambo'), ru: ['Ламбо? Я енот. Мне хватит мусорного бака с подогревом.'], en: ['Lambo? I\'m a raccoon. A heated trash can is plenty.'] },
     { re: W('кот ', 'котик', 'котэ', 'кошк', 'собак', 'пёс', 'пес ', 'cat', 'dog'), ru: ['Здесь только еноты. И люди, которые остались. Котов не завезли.'], en: ['Raccoons only. And the people who stayed. No cats on the menu.'] },
+
+    // ---------- about the raccoon / the bot ----------
+    { re: W('ты бот', 'ты робот', 'ты ии', 'ты нейросет', 'ты живой', 'ты настоящ', 'ты человек', 'are you a bot', 'are you real', 'are you human', 'are you ai', 'are you alive'),
+      ru: ['Да, я бот. Енот-бот с заготовленными ответами. Но стакан я протираю по-настоящему.', 'Честно: я бот. Живые здесь — все остальные гости. Поэтому мы и пускаем только настоящие кошельки.'],
+      en: ['Yes, I\'m a bot. A raccoon bot with prepared answers. But I really do wipe this glass.', 'Honestly: I\'m a bot. Everyone else here is a real person. That\'s why only real wallets get in.'] },
+    { re: W('что ты умеешь', 'что умеешь', 'что ты знаешь', 'о чем с тобой', 'о чём с тобой', 'помощь', 'помоги', 'команды', 'что спросить', 'help', 'what can you', 'what do you know', 'commands'),
+      ru: ['Спрашивай: когда запуск, где будет адрес монеты, как купить, как занять место, как работают чаты и этажи, как не попасться мошенникам. Могу налить пиво, рассказать анекдот… и у меня есть пара секретов.'],
+      en: ['Ask me: when is the launch, where the token address will be, how to buy, how to take a seat, how chats and floors work, how to stay safe from scammers. I can pour a beer, tell a joke… and I keep a few secrets.'] },
+    { re: W('о проекте', 'мемкоин', 'memecoin', 'meme coin', 'что за проект', 'что это за', 'что за монет', 'что за бар', 'расскажи о', 'про проект', 'идея', 'still here это', 'about the project', 'what is still here', 'what is this project', 'what\'s this', 'tell me about'),
+      ru: ['Still Here ($STILLHERE) — мемкоин и бар для тех, кто остался. Вечеринка на рынке кончилась, все ушли, а мы здесь: каждый гость — настоящий кошелёк, ботов не пускаем, можно общаться и звать друзей. Монета скоро, без обещаний прибыли.'],
+      en: ['Still Here ($STILLHERE) is a memecoin and a bar for those who stayed. The market party is over, everyone left, we\'re still here: every guest is a real wallet, no bots, chat and bring friends. The coin is coming soon, with no profit promises.'] },
+    { re: W('почему енот', 'зачем енот', 'why a raccoon', 'why raccoon'),
+      ru: ['Почему енот? Еноты не уходят с вечеринки, пока не доедят последнюю чипсину. Идеальный бармен для тех, кто остался.'],
+      en: ['Why a raccoon? Raccoons never leave a party until the last chip is gone. The perfect barkeep for those who stayed.'] },
+    { re: W('что тут делать', 'что здесь делать', 'чем заняться', 'как играть', 'что делать', 'what to do', 'how to play', 'what do i do'),
+      ru: ['Займи место — твой человечек зайдёт в бар. Гуляй, нажимай на людей, зови в чаты, приводи друзей по ссылке. Ну и со мной болтай.'],
+      en: ['Take a seat — your character walks into the bar. Look around, click people, invite them to chats, bring friends with your link. And chat with me.'] },
+    { re: W('сколько людей', 'сколько тут', 'сколько здесь', 'много людей', 'людей тут', 'людей здесь', 'сколько гостей', 'сколько человек', 'сколько народ', 'сколько участник', 'how many people', 'how many guests', 'how many users'),
+      ru: ['Посмотри счётчик над баром: «Всё ещё здесь: …». Это живые люди, без накрутки.'],
+      en: ['Check the counter above the bar: "still here: …". Real people, no inflated numbers.'] },
+    { re: W('почему пуст', 'никого нет', 'пусто', 'где все', 'empty', 'where is everyone', 'where are all'),
+      ru: ['Все ушли — так и задумано. Но место есть для каждого, кто останется. Зови друзей по своей ссылке.'],
+      en: ['Everyone left — that\'s the point. There\'s a seat for anyone who stays. Bring friends with your link.'] },
+    { re: W('где мое место', 'где моё место', 'найти себя', 'где я', 'найти меня', 'мой персонаж', 'where am i', 'find me', 'my character'),
+      ru: ['В карточке «Твоё место» нажми «Найти меня» — камера подлетит к твоему человечку. Над ним жёлтая стрелка.'],
+      en: ['In your "Your seat" card press "Find me" — the camera flies to your character. There\'s a yellow arrow above you.'] },
+    { re: W('поменять ник', 'сменить ник', 'изменить ник', 'другой ник', 'change nick', 'change my name', 'rename'),
+      ru: ['Ник выбирается один раз, при входе в бар. Так проще узнавать друг друга.'], en: ['Your nick is chosen once, when you enter the bar. Easier to recognise each other.'] },
+    { re: W('поменять внешн', 'сменить внешн', 'поменять персонаж', 'сменить персонаж', 'другой персонаж', 'другую внешн', 'скины', 'скин ', 'скинов', 'change look', 'change character', 'skin'),
+      ru: ['Мужчина или девушка выбирается один раз, а внешность выпадает случайно. Может, однажды появится магазин скинов… но это пока секрет.'],
+      en: ['Man or woman is chosen once, and the look is random. Maybe one day there\'ll be a skin shop… but that\'s a secret for now.'] },
+    { re: W('выйти из аккаунт', 'как выйти', 'разлогин', 'logout', 'log out', 'sign out'),
+      ru: ['Кнопка «Выйти» есть в карточке «Твоё место». Возвращайся — стул останется за тобой.'], en: ['There\'s a "Log out" button in your "Your seat" card. Come back anytime — your stool stays yours.'] },
+    { re: W('полный экран', 'на весь экран', 'увелич', 'приблиз', 'full screen', 'fullscreen', 'zoom'),
+      ru: ['Кнопки в углу бара: «+» и «−» приближают, ⛶ — на весь экран. На телефоне можно двумя пальцами.'], en: ['Buttons in the bar corner: + and − zoom, ⛶ goes full screen. On a phone, pinch with two fingers.'] },
+    { re: W('солан', 'solana', 'sol ', 'блокчейн', 'сеть', 'сети', 'какой сет', 'какая сет', 'blockchain', 'chain'),
+      ru: ['Монета будет на Solana. Для покупки понадобится немного SOL в кошельке Phantom или Solflare.'], en: ['The coin will be on Solana. To buy you\'ll need a little SOL in Phantom or Solflare.'] },
+    { re: W('pump.fun', 'памп', 'pumpfun', 'где будет запуск', 'на какой площадк', 'which platform'),
+      ru: ['Запуск будет на pump.fun: без пресейла, все покупают одинаково. Адрес монеты — только на этом сайте.'], en: ['Launch is on pump.fun: no presale, everyone buys the same way. The address — only on this site.'] },
+    { re: W('график', 'чарт', 'dexscreener', 'декскрин', 'chart'),
+      ru: ['График появится после запуска. Пока смотреть не на что — и это прекрасно, нервы целее.'], en: ['The chart appears after launch. Nothing to watch yet — great for your nerves.'] },
+    { re: W('мемы', 'мем ', 'мемов', 'мемчик', 'генератор', 'meme'),
+      ru: ['Генератор мемов с енотом — в планах. А пока мемы приветствуются: нарисуй меня протирающим стакан.'], en: ['A raccoon meme generator is planned. Meanwhile memes are welcome: draw me wiping the glass.'] },
+    { re: W('nft', 'нфт'), ru: ['Никаких NFT. Только бар, люди и енот.'], en: ['No NFTs. Just a bar, people and a raccoon.'] },
+    { re: W('кошелек разраб', 'кошелёк разраб', 'кошелек дев', 'кошелёк дев', 'dev wallet', 'dev buy', 'сколько купил разраб', 'доля разраб'),
+      ru: ['Это всё та же загадка. Скажу одно: никакого пресейла и скрытых раздач — разработчик заходит так же, как все.'],
+      en: ['That\'s part of the same riddle. One thing I\'ll say: no presale, no hidden allocations — the dev comes in the same way as everyone.'] },
 
     // ---------- small talk ----------
     { re: W('как дела', 'как ты', 'как жизнь', 'как сам', 'how are you', 'how r u', 'sup', 'what\'s up', 'whats up'),
@@ -135,15 +190,19 @@ window.BarkeepBrain = (function () {
   ];
 
   const MISC = {
-    ru: ['Хм. Я просто енот, но я тебя слушаю.', 'График красный, пиво холодное. Жизнь нормальная.', 'Все ушли. Но не ты. Уважаю.', 'Не совсем понял. Спроси меня про запуск, монету, чаты или закажи пиво.', 'Интересно… Расскажи ещё, а я пока протру стакан.'],
-    en: ['Hmm. I\'m just a raccoon, but I\'m listening.', 'Chart is red, beer is cold. Life is fine.', 'Everyone left. Not you. Respect.', 'Didn\'t quite get that. Ask me about the launch, the coin, chats or order a beer.', 'Interesting… tell me more while I wipe this glass.']
+    ru: ['Хм. Я просто енот, но я тебя слушаю.', 'График красный, пиво холодное. Жизнь нормальная.', 'Все ушли. Но не ты. Уважаю.', 'Не совсем понял. Напиши «что ты умеешь» — подскажу, о чём со мной говорить.', 'Интересно… Расскажи ещё, а я пока протру стакан.'],
+    en: ['Hmm. I\'m just a raccoon, but I\'m listening.', 'Chart is red, beer is cold. Life is fine.', 'Everyone left. Not you. Respect.', 'Didn\'t quite get that. Type "help" and I\'ll tell you what I can talk about.', 'Interesting… tell me more while I wipe this glass.']
   };
 
   function answer(text, lang) {
-    const s = ' ' + String(text || '').toLowerCase() + ' ';
+    const s = ' ' + String(text || '').toLowerCase().replace(/ё/g, 'е') + ' ';
     const ru = /[а-яё]/i.test(s) ? true : /[a-z]/i.test(s) ? false : lang === 'ru';
     const key = ru ? 'ru' : 'en';
     for (const tp of TOPICS) if (tp.re.test(s)) { const list = tp[key]; return { text: list[Math.floor(Math.random() * list.length)], pour: !!tp.pour }; }
+    const Q = ru
+      ? [[/(^|\s)кто(\s|$|\?)/, 'Кто? Хороший вопрос. Здесь все свои — оглянись, может, ответ сидит рядом.'], [/(^|\s)(когда|во сколько)/, 'Когда? Всему своё время. Про запуск спроси прямо — расскажу, что знаю.'], [/(^|\s)(где|куда)/, 'Где? Всё важное — на этом сайте: место, чаты, а после запуска и адрес монеты.'], [/(^|\s)(как|каким образом)/, 'Как? Спроси конкретнее: как занять место, как купить, как позвать в чат…'], [/(^|\s)(почему|зачем)/, 'Почему? Потому что все ушли, а мы остались. Это ответ почти на всё здесь.'], [/(^|\s)(сколько)/, 'Сколько? Цифры здесь честные: счётчик гостей над баром — живые люди.']]
+      : [[/(^|\s)who(\s|$|\?)/, 'Who? Good question. Everyone here is family — look around, the answer may be sitting next to you.'], [/(^|\s)when/, 'When? All in good time. Ask me about the launch directly.'], [/(^|\s)where/, 'Where? Everything important is on this site: seats, chats, and after launch the token address.'], [/(^|\s)how/, 'How? Ask me something specific: how to take a seat, how to buy, how to start a chat…'], [/(^|\s)why/, 'Why? Because everyone left and we stayed. That answers almost everything here.']];
+    for (const [re, line] of Q) if (re.test(s)) return { text: line, pour: false };
     return { text: MISC[key][Math.floor(Math.random() * MISC[key].length)], pour: false };
   }
   return { answer };
