@@ -165,3 +165,10 @@ body.bar-full { overflow: hidden; }
 body.bar-full .chat-btn { z-index: 70; }
 body.bar-full .chat-panel { z-index: 80; }
 body.bar-full .modal { z-index: 90; }
+
+.look-pick { display: flex; gap: 14px; align-items: center; }
+.look-pick canvas { background: #2b2140; border: 2px solid var(--line); image-rendering: pixelated; flex: none; }
+.look-pick .stack { flex: 1; gap: 8px; }
+.look-label { font-size: 13px; color: var(--muted); }
+.look-btn.on, .my-look-btn.on { border-color: var(--yellow); color: var(--yellow); }
+.my-look { margin: 4px 0 14px; }

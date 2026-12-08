@@ -38,7 +38,7 @@ const T = {
     balance_note: 'Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.',
     take: 'Take my seat', invited: 'You were invited by seat #{n}.', checking: 'Checking your wallet…',
     tip_seat: 'Seat #{n}', tip_bal: '$STILLHERE: {v}', soon_short: 'soon',
-    barkeep1: 'The Barkeep', barkeep2: 'Raccoon. Not a guest.', barkeep3: 'Wipes the same glass since the crash.',
+    barkeep1: 'Barkeep raccoon', barkeep2: 'Not a guest. Click to talk.', barkeep3: 'Wipes the same glass since the crash.',
     demo: 'DEMO: {n} test characters. Not real guests.',
     no_ext: '{w} not found. Install it, then reload this page.',
     e_nick_bad: 'Nick: 3–16 characters, only letters, numbers and _.',
@@ -96,7 +96,7 @@ const T = {
     balance_note: 'Все в баре увидят твой ник, место и баланс $STILLHERE. Адрес кошелька скрыт.',
     take: 'Занять моё место', invited: 'Тебя пригласило место #{n}.', checking: 'Проверяем кошелёк…',
     tip_seat: 'Место #{n}', tip_bal: '$STILLHERE: {v}', soon_short: 'скоро',
-    barkeep1: 'Бармен', barkeep2: 'Енот. Не гость.', barkeep3: 'Протирает один и тот же стакан с самого обвала.',
+    barkeep1: 'Бармен-енот', barkeep2: 'Не гость. Нажми, чтобы поговорить.', barkeep3: 'Протирает один и тот же стакан с самого обвала.',
     demo: 'ДЕМО: {n} тестовых человечков. Это не настоящие гости.',
     no_ext: '{w} не найден. Установи его и перезагрузи страницу.',
     e_nick_bad: 'Ник: 3–16 символов, только латинские буквы, цифры и _.',
@@ -129,7 +129,7 @@ const T = {
   }
 };
 Object.assign(T.en, {
-  bk_name: 'Barkeep (bot)', bk_short: 'Barkeep', bk_note: 'This is a bot: it answers with prepared lines. Ask about the launch, the address, getting a seat, or a beer.',
+  bk_name: 'Barkeep raccoon', bk_short: 'Raccoon', bk_note: 'The raccoon is a bot with prepared answers. Ask about the launch, the coin, getting a seat, chats, safety… or order a beer. He has a few secrets too.',
   bk_hello: 'gm! I\'m the barkeep. Everyone left, I stayed. Ask me anything: launch, address, how to get a seat… or just order a beer 🍺',
   bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'Soon. No date yet. It will be announced on our X and Telegram. No rush, we\'re still here.',
   bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
@@ -148,7 +148,7 @@ Object.assign(T.en, {
   you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off'
 });
 Object.assign(T.ru, {
-  bk_name: 'Бармен (бот)', bk_short: 'Бармен', bk_note: 'Это бот: отвечает заготовленными фразами. Спроси про запуск, адрес монеты, как занять место или закажи пиво.',
+  bk_name: 'Бармен-енот', bk_short: 'Енот', bk_note: 'Енот — бот с заготовленными ответами. Спроси про запуск, монету, как занять место, чаты, безопасность… или закажи пиво. У него есть и пара секретов.',
   bk_hello: 'gm! Я бармен. Все ушли, а я остался. Спрашивай: про запуск, адрес монеты, как занять место… или просто закажи пиво 🍺',
   bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Скоро. Даты пока нет, объявим в X и Telegram. Не торопимся, мы всё ещё здесь.',
   bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
@@ -171,7 +171,7 @@ Object.assign(T.en, {
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
-  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', look_label: 'Your character (the look inside is random):', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   e_lost: 'Sign-in was interrupted (maybe Safari private mode opened a new tab). Press "Connect" again in a normal tab.'
 });
@@ -180,7 +180,7 @@ Object.assign(T.ru, {
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
-  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', look_label: 'Твой персонаж (внешность выпадет случайно):', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   e_lost: 'Вход прервался (возможно, частный режим Safari открыл новую вкладку). Нажми «Подключить» ещё раз в обычной вкладке.'
 });
@@ -300,7 +300,7 @@ async function loadFloor(fresh) {
     if (!f.error) list = f.data || [];
   }
   if (floor > floorsCount()) { floor = floorsCount(); return loadFloor(true); }
-  Bar.setGuests(list.map((g) => ({ seat: g.seat, nick: g.nick, balance: g.balance })), fresh);
+  Bar.setGuests(list.map((g) => ({ seat: g.seat, nick: g.nick, balance: g.balance, look: g.look || null })), fresh);
   renderFloor();
 }
 function goFloor(n, focusSeat) {
@@ -345,6 +345,8 @@ function renderMe() {
   $('refLink').value = location.origin + location.pathname + '?ref=' + me.seat;
   const addr = myAddress();
   $('myWallet').textContent = '\u2713 ' + t('wallet_ok') + (addr ? ' ' + shortAddr(addr) : '');
+  document.querySelectorAll('.my-look-btn').forEach((b) => b.classList.toggle('on', b.dataset.look === me.look));
+  Bar.preview($('myLookPreview'), me.nick, me.look || null);
 }
 async function loadMe() {
   if (!sb || !user) { me = null; renderMe(); return; }
@@ -409,6 +411,7 @@ function openReg() {
   const signedIn = !!user;
   $('stepConnect').hidden = signedIn;
   $('stepNick').hidden = !signedIn;
+  if (signedIn) renderRegLook();
   const noProvider = !walletProvider('phantom') && !walletProvider('solflare');
   const viaApp = isMobile && noProvider && window.WalletLink && WalletLink.ready();
   const linked = viaApp && linkState && linkState.state === 'connected';
@@ -475,15 +478,29 @@ async function connect(kind) {
 $('connectPhantom').addEventListener('click', () => connect('phantom'));
 $('connectSolflare').addEventListener('click', () => connect('solflare'));
 
+let regLook = null;
+function renderRegLook() {
+  document.querySelectorAll('.look-btn').forEach((b) => b.classList.toggle('on', b.dataset.look === regLook));
+  Bar.preview($('lookPreview'), $('nickInput').value.trim() || 'guest', regLook || 'm');
+  $('lookPreview').style.opacity = regLook ? 1 : 0.35;
+}
+document.querySelectorAll('.look-btn').forEach((b) => b.addEventListener('click', () => { regLook = b.dataset.look; renderRegLook(); }));
+$('nickInput').addEventListener('input', renderRegLook);
+document.querySelectorAll('.my-look-btn').forEach((b) => b.addEventListener('click', async () => {
+  if (!me || !sb || b.dataset.look === me.look) return;
+  const { data } = await sb.rpc('set_look', { p_look: b.dataset.look });
+  if (data && data.ok) { me = data; renderMe(); loadFloor(false); }
+}));
 $('stepNick').addEventListener('submit', async (e) => {
   e.preventDefault();
   setErr('');
   const nick = $('nickInput').value.trim();
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) return setErr(t('e_nick_bad'));
+  if (!regLook) return setErr(t('e_look'));
   busy(true);
   setErr(t('checking'));
   const ref = parseInt(localStorage.getItem('sh_ref') || '', 10) || null;
-  const { data, error } = await sb.rpc('register', { p_nick: nick, p_ref: ref });
+  const { data, error } = await sb.rpc('register', { p_nick: nick, p_ref: ref, p_look: regLook });
   busy(false);
   if (error) return setErr(t('e_generic', { m: error.message }));
   if (!data || !data.ok) {

@@ -58,15 +58,19 @@
   const PW = 34, PH = 61, FOOT = 59;
   const UW = PW / K, UH = PH / K; // size in units
 
-  function makeLook(nick) {
+  // look = 'f' (woman) or 'm' (man), chosen by the guest; everything else is random from the nick
+  function makeLook(nick, look) {
     const r = rng(hash(nick) || 7);
     const pick = (a) => a[Math.floor(r() * a.length)];
     const hr = r();
+    const female = look === 'f' || (look !== 'm' && r() < 0.5);
     return {
-      skin: pick(SKIN), hair: pick(HAIR), shirt: pick(CLOTH), accent: pick(CLOTH), jacket: pick(CLOTH), pants: pick(PANTS),
-      hairStyle: Math.floor(r() * 8), top: Math.floor(r() * 5), longSleeve: r() < 0.5,
+      female, skin: pick(SKIN), hair: pick(HAIR), shirt: pick(CLOTH), accent: pick(CLOTH), jacket: pick(CLOTH), pants: pick(PANTS),
+      hairStyle: female ? pick([1, 1, 5, 6, 8, 8, 4]) : pick([0, 0, 2, 3, 4, 7]),
+      top: Math.floor(r() * 5), longSleeve: r() < 0.5,
       hat: hr < 0.2 ? 'party' : hr < 0.32 ? 'cap' : hr < 0.42 ? 'beanie' : hr < 0.49 ? 'phones' : 'none',
-      glasses: r() < 0.14, beard: r() < 0.12, c1: pick(PARTY), c2: pick(PARTY)
+      glasses: r() < 0.14, beard: !female && r() < 0.15, skirt: female && r() < 0.5, skirtColor: pick(CLOTH),
+      c1: pick(PARTY), c2: pick(PARTY)
     };
   }
 
@@ -150,6 +154,11 @@
       S(17, U(16), skinS); R(16, U(17), 2, 1, skinS);
       R(15, U(19), 4, 1, lip); S(14, U(18), shade(L.skin, 0.72)); S(19, U(18), shade(L.skin, 0.72));
       if (L.beard) { R(11, U(18), 12, 4, L.hair); R(12, U(21), 10, 1, hairS); R(15, U(19), 4, 1, lip); R(14, U(18), 6, 1, L.skin); }
+      if (L.female) {
+        S(11, U(13), '#1d1410'); S(22, U(13), '#1d1410');                 // lashes
+        R(15, U(19), 4, 1, '#c9566e'); S(16, U(19), '#e07a90');            // lips
+        S(12, U(17), '#f0a3a3'); S(21, U(17), '#f0a3a3');                  // blush
+      }
     }
 
     // hair
@@ -171,12 +180,12 @@
       R(15, U(0), 4, 9, L.hair); R(16, U(0), 1, 9, hairL); R(18, U(1), 1, 8, hairS); R(10, U(8), 14, 2, hairS);
     } else {
       R(10, U(6), 14, 5, L.hair); R(9, U(8), 1, 6, L.hair); R(24, U(8), 1, 6, hairS);
-      for (let x = 11; x < 23; x += 2) S(x, U(11), L.hair);
       R(13, U(7), 4, 1, hairL); R(21, U(6), 3, 5, hairS); X(10, U(6)); X(23, U(6));
       if (hs === 1) { R(7, U(10), 3, 18, L.hair); R(24, U(10), 3, 18, hairS); R(8, U(12), 1, 14, hairL); }
       if (hs === 5) { R(14, U(1), 6, 5, L.hair); R(15, U(0), 4, 1, L.hair); R(15, U(2), 2, 1, hairL); R(18, U(2), 2, 3, hairS); }
       if (hs === 6) { R(24, U(12), 3, 14, hairS); R(25, U(26), 2, 3, hairS); }
-      if (hs === 7) { R(9, U(8), 3, 8, L.hair); for (let y = 6; y < 10; y++) S(14, U(y), hairS); }
+      if (hs === 7) { R(8, U(8), 2, 7, L.hair); for (let y = 6; y < 10; y++) S(14, U(y), hairS); }
+      if (hs === 8) { R(8, U(8), 2, 11, L.hair); R(24, U(8), 2, 11, hairS); R(8, U(18), 2, 1, hairS); R(9, U(19), 1, 1, L.hair); R(24, U(19), 1, 1, hairS); }
     }
 
     // hats
@@ -200,6 +209,15 @@
     }
     if (f === 'drink') { // beer mug at the mouth
       R(23, U(12), 5, 8, '#f1c40f'); R(23, U(11), 5, 2, '#ffffff'); R(28, U(14), 1, 4, '#d4a20f'); S(24, U(14), '#fff3a0'); S(24, U(15), '#fff3a0');
+    }
+    if (L.skirt) { // skirt over the hips, bare legs below it
+      const sk = L.skirtColor, skS = shade(sk, 0.72), pantsSet = [L.pants, pantsS, pantsL, shade(L.pants, 0.55)];
+      for (let y = sit ? 46 : 47; y < 56; y++) for (let x = 0; x < PW; x++) {
+        const c = g.get(x, y);
+        if (c && pantsSet.includes(c)) g.set(x, y, x > 17 ? skinS : L.skin);
+      }
+      if (sit) { R(9, 41, 16, 5, sk); R(21, 41, 4, 5, skS); }
+      else { R(9, 41, 16, 6, sk); R(9, 46, 16, 1, skS); R(21, 41, 4, 5, skS); for (let x = 10; x < 24; x += 3) R(x, 43, 1, 3, skS); }
     }
     g.outline(OUT);
     return g.canvas();
@@ -556,7 +574,7 @@
   function makeAgent(g, atDoor) {
     const pos = atDoor ? [DOOR.x, DOOR.y] : randomFloor();
     return {
-      g, spr: buildSprites(makeLook(g.nick)), speed: rnd(16, 24), phase: rnd(0, 10), step: 0,
+      g, spr: buildSprites(makeLook(g.nick, g.look)), speed: rnd(16, 24), phase: rnd(0, 10), step: 0,
       x: pos[0], y: pos[1], state: 'idle', t: atDoor ? 0 : rnd(0, 3), spot: null, path: null,
       beer: 0, sipT: rnd(2, 5), sip: 0, mugWait: 0
     };
@@ -971,7 +989,7 @@
     const arrivals = [];
     for (const g of guests) {
       const old = fresh ? null : agents.get(g.seat);
-      if (old && old.g.nick === g.nick) { old.g = g; next.set(g.seat, old); }
+      if (old && old.g.nick === g.nick && old.g.look === g.look) { old.g = g; next.set(g.seat, old); }
       else { next.set(g.seat, makeAgent(g, !fresh)); if (!fresh) arrivals.push(g.nick); }
     }
     for (const [seat, a] of agents) if (!next.has(seat)) { release(a); a.waiting = false; }
@@ -980,6 +998,14 @@
     if (hover && hover !== 'barkeep' && !agents.has(hover.g.seat)) hover = null;
   };
   Bar.setMe = function (seat) { mySeat = seat; };
+  // small standing preview of a character (registration window, my card)
+  Bar.preview = function (canvas, nick, look) {
+    const spr = buildPerson(makeLook(nick || 'guest', look), 'stand');
+    const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    const k = Math.floor(Math.min(canvas.width / PW, canvas.height / PH));
+    g.drawImage(spr, Math.floor((canvas.width - PW * k) / 2), Math.floor((canvas.height - PH * k) / 2), PW * k, PH * k);
+  };
   Bar.say = function (text, pour) { keepSay(text); if (pour) keep.queue.push({ act: 'shake', t: 2 }); };
   Bar.focus = function (seat) { focusSeat = seat; focusUntil = performance.now() + 6000; if (cam.z < 2) setZoom(2.5); };
   Bar.setShowAll = function (v) { showAll = !!v; };

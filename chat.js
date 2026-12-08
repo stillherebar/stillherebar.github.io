@@ -178,9 +178,10 @@ window.Chat = (function () {
     const delay = 700 + Math.random() * 900;
     setTimeout(() => {
       if (g.kind === 'bot') {
-        const a = botAnswer(text);
+        const r = window.BarkeepBrain ? BarkeepBrain.answer(text, lang) : { text: botAnswer(text), pour: /пив|beer/i.test(text) };
+        const a = r.text;
         localPush(g, { nick: t('bk_short'), body: a });
-        if (window.Bar && Bar.say) Bar.say(a.length > 34 ? a.slice(0, 32) + '…' : a, /пив|beer/i.test(text));
+        if (window.Bar && Bar.say) Bar.say(a.length > 34 ? a.slice(0, 32) + '…' : a, r.pour);
       } else localPush(g, { nick: g.nick, body: demoAnswer() });
     }, delay);
   }

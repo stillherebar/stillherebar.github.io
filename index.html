@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -70,6 +70,14 @@
       <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
     </div>
     <p class="ok" id="myWallet"></p>
+    <div class="look-pick my-look">
+      <canvas id="myLookPreview" width="68" height="122"></canvas>
+      <div class="stack">
+        <span class="look-label" data-i="look_label">Your character</span>
+        <button type="button" class="chip my-look-btn" data-look="m" data-i="look_m">Man</button>
+        <button type="button" class="chip my-look-btn" data-look="f" data-i="look_f">Woman</button>
+      </div>
+    </div>
     <p class="hint" data-i="ref_hint">Bring a friend to the bar with your link. They need a real wallet too.</p>
     <div class="ref">
       <input id="refLink" readonly>
@@ -129,6 +137,14 @@
         <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
         <input id="nickInput" maxlength="16" autocomplete="off" required>
       </div>
+      <div class="look-pick">
+        <canvas id="lookPreview" width="68" height="122"></canvas>
+        <div class="stack">
+          <span class="look-label" data-i="look_label">Your character</span>
+          <button type="button" class="chip look-btn" data-look="m" data-i="look_m">Man</button>
+          <button type="button" class="chip look-btn" data-look="f" data-i="look_f">Woman</button>
+        </div>
+      </div>
       <p class="note" id="invitedBy" hidden></p>
       <p class="note" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
       <button class="btn" id="takeSeat" type="submit" data-i="take">Take my seat</button>
@@ -162,8 +178,9 @@
 <script src="wallet-link.js?v=2"></script>
 <script src="raccoons.js?v=2"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=8"></script>
-<script src="app.js?v=10"></script>
-<script src="chat.js?v=2"></script>
+<script src="bar.js?v=9"></script>
+<script src="app.js?v=12"></script>
+<script src="barkeep-brain.js?v=1"></script>
+<script src="chat.js?v=3"></script>
 </body>
 </html>
