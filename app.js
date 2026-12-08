@@ -64,7 +64,7 @@ const T = {
     ch_safety: 'The team never DMs first. Never share your seed phrase. Links and wallet addresses are blocked here.',
     ch_joined: '{nick} joined', ch_left: '{nick} left', ch_removed: '{nick} was removed', ch_leave_q: 'Leave this chat?',
     c_already_sent: 'You already sent a request.', c_too_many: 'Too many requests. Try again in an hour.', c_busy_target: 'This person has too many requests right now.',
-    c_full: 'This chat is full (10 people).', c_already_in: 'Already in this chat.', c_links: 'Links and wallet addresses are not allowed.',
+    c_full: 'This chat is full (10 people).', c_already_in: 'Already in this chat.', c_links: 'Links and wallet addresses are not allowed in chats. You can share a nickname like @name.',
     c_slow: 'Slow down a little.', c_length: 'Message is too long.', c_gone: 'This request is no longer valid.', c_not_member: 'You are not in this chat.',
     c_bad_target: 'Can\'t do that.', c_no_seat: 'Take a seat first.', c_not_owner: 'Only the chat creator can do that.'
   },
@@ -122,7 +122,7 @@ const T = {
     ch_safety: 'Команда никогда не пишет первой. Никому не давай seed-фразу. Ссылки и адреса кошельков здесь запрещены.',
     ch_joined: '{nick} зашёл в чат', ch_left: '{nick} вышел', ch_removed: '{nick} удалён из чата', ch_leave_q: 'Выйти из этого чата?',
     c_already_sent: 'Запрос уже отправлен.', c_too_many: 'Слишком много запросов. Попробуй через час.', c_busy_target: 'У этого человека сейчас слишком много запросов.',
-    c_full: 'В чате уже 10 человек.', c_already_in: 'Он уже в этом чате.', c_links: 'Ссылки и адреса кошельков запрещены.',
+    c_full: 'В чате уже 10 человек.', c_already_in: 'Он уже в этом чате.', c_links: 'Ссылки и адреса кошельков в чатах запрещены. Ник можно, например @name.',
     c_slow: 'Чуть помедленнее.', c_length: 'Слишком длинное сообщение.', c_gone: 'Этот запрос уже неактуален.', c_not_member: 'Ты не в этом чате.',
     c_bad_target: 'Так нельзя.', c_no_seat: 'Сначала займи место.', c_not_owner: 'Это может только создатель чата.'
   }
