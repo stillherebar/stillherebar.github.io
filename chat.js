@@ -166,7 +166,7 @@ window.Chat = (function () {
     if (has(s, ['seed', 'сид', 'скам', 'scam', 'мошен', 'лс', 'dm'])) return t('bk_safety');
     if (has(s, ['музык', 'music', 'песн', 'song'])) return t('bk_music');
     if (has(s, ['кто ты', 'who are you', 'енот', 'raccoon', 'тебя зовут', 'your name'])) return t('bk_who');
-    if (has(s, ['x.com', 'twitter', 'твит', 'телеграм', 'telegram', 'ссылк', 'link'])) return t('bk_links');
+    if (has(s, ['x.com', 'twitter', 'твит', 'ссылк', 'link'])) return t('bk_links');
     if (has(s, ['привет', 'здрав', 'hi', 'hello', 'hey', 'gm', 'хай', 'йо'])) return t('bk_hi');
     const pool = t('bk_misc');
     return pool[Math.floor(Math.random() * pool.length)];

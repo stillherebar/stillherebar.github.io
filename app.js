@@ -1,7 +1,6 @@
 // Still Here: page logic. Everything you may need to change is in CONFIG.
 const CONFIG = {
   xLink: '',   // new X link (empty = button hidden)
-  tgLink: '',  // new Telegram link (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
   rules: { minSol: 0, minTxs: 0, minDays: 0 }, // shown in the modal; the server has its own copy in public.config
@@ -131,7 +130,7 @@ const T = {
 Object.assign(T.en, {
   bk_name: 'Barkeep raccoon', bk_short: 'Raccoon', bk_note: 'The raccoon is a bot with prepared answers. Ask about the launch, the coin, getting a seat, chats, safety… or order a beer. He has a few secrets too.',
   bk_hello: 'gm! I\'m the barkeep. Everyone left, I stayed. Ask me anything: launch, address, how to get a seat… or just order a beer 🍺',
-  bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'Soon. No date yet. It will be announced on our X and Telegram. No rush, we\'re still here.',
+  bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'Soon. No date yet. It will be announced here on the site and on our X. No rush, we\'re still here.',
   bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
   bk_buy: 'Not yet. When it launches: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site.',
   bk_seat: 'Press "Take a seat", connect Phantom or Solflare, sign a free message, pick a nick. The door only lets in real, active wallets.',
@@ -139,7 +138,7 @@ Object.assign(T.en, {
   bk_safety: 'Never share your seed phrase. The team never DMs first. Links and wallet addresses are blocked in chats.',
   bk_music: 'Press the note button in the corner of the bar. The music is made right here in code, so it belongs to no one else.',
   bk_who: 'I\'m the raccoon behind the bar. Everyone left after the party. I stayed. Someone has to.',
-  bk_links: 'Our new X and Telegram links will show up at the top of the site very soon.',
+  bk_links: 'Our X link will show up at the top of the site soon. No Telegram: the community lives right here in the bar.',
   bk_hi: 'gm! Still here? Good. Pull up a stool.',
   bk_misc: ['Hmm. I\'m just a raccoon, but I\'m listening.', 'The chart is red, the beer is cold. Life is fine.', 'Everyone left. Not you. Respect.', 'Ask me about the launch, the address or a beer.'],
   demo_tag: 'demo', demo_note: 'DEMO: a test character answers with random lines. Nothing is sent anywhere.',
@@ -150,7 +149,7 @@ Object.assign(T.en, {
 Object.assign(T.ru, {
   bk_name: 'Бармен-енот', bk_short: 'Енот', bk_note: 'Енот — бот с заготовленными ответами. Спроси про запуск, монету, как занять место, чаты, безопасность… или закажи пиво. У него есть и пара секретов.',
   bk_hello: 'gm! Я бармен. Все ушли, а я остался. Спрашивай: про запуск, адрес монеты, как занять место… или просто закажи пиво 🍺',
-  bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Скоро. Даты пока нет, объявим в X и Telegram. Не торопимся, мы всё ещё здесь.',
+  bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Скоро. Даты пока нет, объявим здесь, на сайте, и в X. Не торопимся, мы всё ещё здесь.',
   bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
   bk_buy: 'Пока нельзя. После запуска: Phantom или Solflare, немного SOL, потом pump.fun и адрес с этого сайта.',
   bk_seat: 'Нажми «Занять место», подключи Phantom или Solflare, подпиши бесплатное сообщение и выбери ник. На входе пускают только настоящие живые кошельки.',
@@ -158,7 +157,7 @@ Object.assign(T.ru, {
   bk_safety: 'Никому не давай seed-фразу. Команда никогда не пишет первой. Ссылки и адреса кошельков в чатах запрещены.',
   bk_music: 'Нажми кнопку с нотой в углу бара. Музыка сочиняется прямо в коде, поэтому она ничья, кроме нашей.',
   bk_who: 'Я енот за стойкой. После вечеринки все ушли. Я остался. Кто-то же должен.',
-  bk_links: 'Ссылки на новые X и Telegram скоро появятся вверху сайта.',
+  bk_links: 'Ссылка на наш X скоро появится вверху сайта. Телеграма не будет: сообщество — здесь, в баре.',
   bk_hi: 'gm! Всё ещё здесь? Отлично. Присаживайся.',
   bk_misc: ['Хм. Я просто енот, но я тебя слушаю.', 'График красный, пиво холодное. Жизнь нормальная.', 'Все ушли. Но не ты. Уважаю.', 'Спроси меня про запуск, адрес монеты или закажи пиво.'],
   demo_tag: 'демо', demo_note: 'ДЕМО: тестовый человечек отвечает случайными фразами. Ничего никуда не отправляется.',
@@ -515,7 +514,6 @@ $('stepNick').addEventListener('submit', async (e) => {
 // ---------- start ----------
 $('langBtn').addEventListener('click', () => { lang = lang === 'ru' ? 'en' : 'ru'; localStorage.setItem('sh_lang', lang); applyLang(); });
 if (CONFIG.xLink) { $('xLink').href = CONFIG.xLink; $('xLink').hidden = false; }
-if (CONFIG.tgLink) { $('tgLink').href = CONFIG.tgLink; $('tgLink').hidden = false; }
 
 if (DEMO) {
   const words = ['still', 'here', 'hodl', 'gm', 'night', 'bar', 'last', 'call', 'moon', 'cope', 'stay', 'ape'];
