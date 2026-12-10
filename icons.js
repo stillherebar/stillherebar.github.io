@@ -16,7 +16,8 @@
   const PAL = {
     '#': '#f4ecff', w: '#ffffff', s: '#b9aee0', d: '#6f62a3', k: '#0b0717',
     y: '#ffd23f', Y: '#c9821e', p: '#ff6fb5', P: '#b03a83', c: '#5be1ff', C: '#2a86c8',
-    g: '#6df09a', G: '#249a63', r: '#ff5d73', R: '#a52a52', b: '#b8703a', B: '#6b3a26'
+    g: '#6df09a', G: '#249a63', r: '#ff5d73', R: '#a52a52', b: '#b8703a', B: '#6b3a26',
+    e: '#8f8b9c', E: '#55515f', l: '#d3d0dc'
   };
   // the same icons on a yellow / pink / green button: light tones become ink, accents stay
   const INK = Object.assign({}, PAL, { '#': '#22103a', w: '#22103a', s: '#22103a', d: '#5b3a2a', y: '#22103a', Y: '#5b3a2a', k: '#ffe99a', c: '#22103a', C: '#4a2b5e', p: '#22103a', P: '#4a2b5e', g: '#22103a', G: '#4a2b5e', r: '#c22b52', R: '#7c1740' });
@@ -49,17 +50,17 @@
       '....ssss....',
       '..ssssssss..'],
     raccoon: [
-      '.ss......ss.',
-      'sdds....sdds',
-      'sddssssssdds',
-      '.ssssddssss.',
-      'sswwwddwwwss',
-      'swkkkwwkkkws',
-      'skkwkddkwkks',
-      'wkkkkwwkkkkw',
-      'wwkkwwwwkkww',
-      '.wwwwkkwwww.',
-      '..wwwkkwww..',
+      '.e........e.',
+      'eEe......eEe',
+      'eEeeeeeeeeEe',
+      '.eeeeEEeeee.',
+      '.llleEEelll.',
+      'lkkklEElkkkl',
+      'kkwkkeekkwkk',
+      'kkkkkeekkkkk',
+      'lkkkwwwwkkkl',
+      '.lwwwkkwwwl.',
+      '..lwwkkwwl..',
       '....wwww....'],
     note: [
       '............',

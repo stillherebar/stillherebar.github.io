@@ -1,9 +1,10 @@
 /* Still Here: the raccoon barkeep (40 x 72 px, no clothes, drawn in code).
    The head is hand-drawn pixel art (left half, mirrored with shading); body and tail are drawn with shapes.
-   window.Raccoons.build(variant, { blink, arms }) returns a canvas. */
+   window.Raccoons.build(variant, { blink, arms }) returns a canvas.
+   window.Raccoons.head(expression) returns the 26 x 24 px face for chat: plain, happy, talk, wink, think. */
 (function () {
   'use strict';
-  const OUT = '#0e0818';
+  const OUT = '#0b0717';
   function Grid(w, h) { this.w = w; this.h = h; this.p = new Array(w * h).fill(null); }
   Grid.prototype.set = function (x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.p[y * this.w + x] = c; };
   Grid.prototype.get = function (x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.p[y * this.w + x] : null; };
@@ -126,7 +127,7 @@
     return g.canvas();
   }
 
-  // ===================== the big barkeep: 80 x 92 px (40 x 46 units), drawn in parts so he can move =====================
+  // ===================== the big barkeep: 92 x 92 px (46 x 46 units), drawn in parts so he can move =====================
   // Left half of the head, 20 px wide, mirrored like the small one. Eyes are drawn separately because they look around.
   const HEAD2 = [
     '...WWW..............',
@@ -162,7 +163,7 @@
     '.........hwwwWWWMMMM',
     '...........hwwwwwwww'
   ];
-  const BW = 80, BH = 92, HX = 12, HY = 4;
+  const BW = 92, BH = 92, HX = 12, HY = 4;
   const cache = new Map();
   const memo = (key, fn) => { let c = cache.get(key); if (!c) { c = fn(); cache.set(key, c); } return c; };
 
@@ -171,11 +172,10 @@
     return memo('b' + tail + breath, () => {
       const g = new Grid(BW, BH), P = (x, y, c) => g.set(x, y, c), E = (...a) => g.ell(...a), cx = 31.5, dy = breath;
       // striped tail: a chain of fur balls that swings more towards the tip
-      const sway = [-1.5, 0, 1.5, 0][tail], T = [[46, 90], [53, 84], [58.5, 77], [61.5, 69], [62.5, 61], [62, 53], [60, 46], [57, 40]];
-      for (let i = 0; i < T.length; i++) { // rings: light fur, black band
-        const a = T[i][0] + sway * (i / 7) * (i / 7) * 2, y = T[i][1], w = [6, 7, 7.8, 8.2, 8, 7.2, 6, 4.2][i], dark = i % 2 === 1 || i === 7;
-        E(a, y, w, 5, dark ? '#1d1a28' : FUR_S); E(a - 1.5, y - 0.5, w - 2.4, 3.6, dark ? '#322e40' : FUR_L); if (!dark) E(a - 2.5, y - 1, w - 5, 2, '#d0cdd8');
-      }
+      const sway = [-1.6, 0, 1.6, 0][tail], N = 64, ring = ['#cfccd8', '#1d1a28'];
+      const at = (t) => [47 + 34 * Math.sin(t * 2.0) - t * t * 12 + sway * t * t * 2.4, 90 - 64 * t, 4.5 + 5.2 * Math.sin(Math.min(1, t * 1.25) * 2.2)];   // a thick brush that stands up beside his shoulder
+      for (let i = 0; i <= N; i++) { const t = i / N, [x, y, r] = at(t), dark = !(Math.floor(t * 8.99) & 1); E(x, y, r, 3.4, dark ? ring[1] : FUR); }
+      for (let i = 0; i <= N; i++) { const t = i / N, [x, y, r] = at(t), dark = !(Math.floor(t * 8.99) & 1); E(x - 1.5, y, r - 3, 1.6, dark ? '#3a3650' : ring[0]); if (i % 3 === 0) { const c = dark ? ring[1] : FUR; P(x - r - 1, y, c); P(x + r + 1, y - 1, dark ? ring[1] : FUR_S); P(x + r - 1, y + 1, dark ? '#0f0d18' : FUR_D); } }
       // body: one pear shape, round belly, light chest with a fluffy ruff
       const pear = (y) => 11.5 + 8 * Math.sqrt(Math.max(0, Math.min(1, (y - 37) / 34)));
       for (let y = 37 + dy; y < 92; y++) { const w = Math.round(pear(y) - Math.max(0, 43 - y) * 0.7); for (let x = -w; x < w; x++) P(Math.round(cx + x + 0.5), y, x > w * 0.45 ? FUR_S : FUR); }
@@ -187,7 +187,7 @@
     });
   }
   // head. look: -1 left, 0 ahead, 1 right; mood: 'open' 'blink' 'happy' 'talk' 'wow'; ear: 0, 1 = twitch
-  function head(look, mood, ear) {
+  function bigHead(look, mood, ear) {
     return memo('h' + look + mood + ear, () => {
       const g = new Grid(BW, 44), P = (x, y, c) => g.set(x, y, c), R = (x, y, w, h, c) => g.rect(x, y, w, h, c), E = (...a) => g.ell(...a);
       const pal = [Object.assign({}, LEFT, { p: '#c08a94' }), Object.assign({}, RIGHT, { p: '#a87480' })];
@@ -197,11 +197,16 @@
         const drop = ear && y < 6 && x < 10;                                             // the right ear folds for a moment
         P(HX + x, HY + y, mouth ? '#5a1424' : pal[0][ch]); P(HX + 39 - x + (drop ? 1 : 0), HY + y + (drop ? 2 : 0), mouth ? '#5a1424' : pal[1][ch]);
       }
+      if (mood === 'happy' || mood === 'wink') { for (const [x, y] of [[14, 28], [15, 29], [16, 30], [23, 30], [24, 29], [25, 28]]) P(HX + x, HY + y, '#3a3540'); R(HX + 18, HY + 30, 4, 1, '#5a1424'); R(HX + 19, HY + 31, 2, 1, '#e07a8a'); }
+      if (mood === 'think') { R(HX + 16, HY + 30, 8, 1, '#d9d6de'); R(HX + 20, HY + 29, 5, 1, '#3a3540'); }
       if (mood === 'talk') { R(HX + 18, HY + 29, 4, 3, '#5a1424'); R(HX + 18, HY + 31, 4, 1, '#e07a8a'); }
       const X = look * 1;
       for (const ex of [HX + 10, HX + 28.5]) {
         const a = Math.round(ex) + X, b = HY + 16;
-        if (mood === 'blink') { R(a - 2, b, 6, 1, '#6a6678'); R(a - 1, b + 1, 4, 1, '#3a3745'); }
+        const shut = mood === 'wink' && ex > HX + 20;
+        if (shut) { for (const [x, y] of [[-2, 0], [-1, 1], [0, 1], [1, 1], [2, 1], [3, 0]]) R(a + x, b + y, 1, 2, '#f3f1f6'); }
+        else if (mood === 'think') { E(a + 0.5, b, 3.6, 3.4, '#4a4658'); E(a + 0.5, b, 2.8, 2.8, '#07060a'); R(a + 1, b - 3, 2, 2, '#ffffff'); if (ex < HX + 20) R(a - 3, b - 5, 8, 2, '#1a1920'); }       // eyes up, one brow down
+        else if (mood === 'blink') { R(a - 2, b, 6, 1, '#6a6678'); R(a - 1, b + 1, 4, 1, '#3a3745'); }
         else if (mood === 'happy') { for (const [x, y] of [[-2, 1], [-1, 0], [0, -1], [1, -1], [2, 0], [3, 1]]) R(a + x, b + y, 1, 2, '#f3f1f6'); }
         else { E(a + 0.5, b, 3.6, mood === 'wow' ? 4.2 : 3.4, '#4a4658'); E(a + 0.5, b, 2.8, mood === 'wow' ? 3.6 : 2.8, '#07060a'); R(a - 1 + X, b - 2, 2, 2, '#ffffff'); P(a + 2 + X, b + 1, '#9c98ac'); }
       }
@@ -214,8 +219,32 @@
     });
   }
 
+  // ---- the small head for chat avatars: 26 x 24 px (24 x 22 + outline), the same grey raccoon ----
+  const HEAD1 = ['.WW.........', 'WhhW........', 'WhpkW...hhhh', 'WkppkhhhGGGg', 'WkpkGGGGGGGg', '.hGGGGGGGGGg', '.GGGWWWWWGGg', 'hGGWWhhhWWGk', 'hGWKKKKKKWGk', 'GGKKKKKKKKkk', 'GKKKKKKKKKkk', 'GKKKKKKKKKGk', 'WKKKKKKKKWGk', 'WWKKKKKKWWWg', '.WWKKKWWWWWg', '.WWWWWWWWWWw', '..WWWWWWWWNN', '..hWWWWWWWNN', '...hWWWWWWWN', '....hwWWWWWM', '.....hwwWWMW', '.......hwwww'];
+  // expression: 'plain' | 'happy' | 'talk' | 'wink' | 'think' (also 'blink'). Returns a ready canvas; draw it at whole multiples
+  function head(expression) {
+    const m = expression || 'plain';
+    return memo('a' + m, () => {
+      const g = new Grid(26, 24), P = (x, y, c) => g.set(x + 1, y + 1, c), R = (x, y, w, h, c) => g.rect(x + 1, y + 1, w, h, c);
+      const pl = Object.assign({}, LEFT, { p: '#c08a94' }), pr = Object.assign({}, RIGHT, { p: '#a87480' });
+      for (let y = 0; y < 22; y++) for (let x = 0; x < 12; x++) { const ch = HEAD1[y][x]; if (ch !== '.') { P(x, y, pl[ch]); P(23 - x, y, pr[ch]); } }
+      for (const [ex, right] of [[5, 0], [16, 1]]) {
+        if (m === 'happy') { P(ex - 1, 11, '#f3f1f6'); P(ex, 10, '#f3f1f6'); P(ex + 1, 9, '#f3f1f6'); P(ex + 2, 10, '#f3f1f6'); P(ex + 3, 11, '#f3f1f6'); }
+        else if (m === 'blink' || (m === 'wink' && right)) { P(ex - 1, 10, '#f3f1f6'); R(ex, 11, 3, 1, '#f3f1f6'); P(ex + 3, 10, '#f3f1f6'); }
+        else { R(ex - 1, 10, 5, 2, '#4a4658'); R(ex, 9, 3, 4, '#4a4658'); R(ex, 9, 3, 4, '#07060a'); R(ex - 1, 10, 1, 2, '#07060a'); R(ex + 3, 10, 1, 2, '#4a4658'); if (m === 'think') R(ex + 1, 9, 2, 1, '#ffffff'); else R(ex, 9, 1, 2, '#ffffff'); P(ex + 2, 12, '#9c98ac'); }
+        if (m === 'think' && right) R(ex - 2, 5, 6, 1, '#ffffff');
+      }
+      P(11, 16, '#5d5b67');
+      if (m === 'talk') { R(10, 19, 4, 2, '#5a1424'); R(11, 20, 2, 1, '#e07a8a'); }
+      else if (m === 'happy' || m === 'wink') { P(8, 18, '#3a3540'); P(9, 19, '#3a3540'); R(10, 20, 4, 1, '#5a1424'); P(14, 19, '#3a3540'); P(15, 18, '#3a3540'); }
+      else if (m === 'think') { R(9, 19, 6, 2, '#d9d6de'); R(11, 20, 4, 1, '#3a3540'); }
+      for (const [x, y] of [[4, 17], [3, 16], [4, 19], [19, 17], [20, 16], [19, 19]]) P(x, y, '#ffffff');
+      g.outline(OUT); return g.canvas();
+    });
+  }
+
   window.Raccoons = {
-    build, body, head, BW, BH,
+    build, body, bigHead, head, BW, BH,
     list: [
       { id: 'plain', name: 'Просто енот', about: 'Без одежды и аксессуаров: маска-«капли» вокруг глаз, белые брови, белая мордочка, пушистые щёки, полосатый хвост.' },
       { id: 'party', name: 'Енот с колпаком', about: 'Тот же енот, но с маленьким праздничным колпаком набок: вечеринка кончилась, а колпак остался. Связь с идеей «все ушли».' }

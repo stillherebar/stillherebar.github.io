@@ -10,7 +10,8 @@
   const rf = (v) => Math.round(v * 2) / 2;                       // round to one fine pixel
   // filled ellipse made of pixel rows
   function ell(R, cx, cy, rx, ry, c) {
-    for (let y = -ry; y < ry; y += F) { const w = rf(rx * Math.sqrt(Math.max(0, 1 - ((y + F / 2) / ry) ** 2))); if (w) R(rf(cx) - w, rf(cy + y), w * 2, F, c); }
+    cx = rf(cx); cy = rf(cy); ry = Math.max(F, rf(ry));
+    for (let y = -ry; y < ry; y += F) { const w = rf(rx * Math.sqrt(Math.max(0, 1 - ((y + F / 2) / ry) ** 2))); if (w) R(cx - w, cy + y, w * 2, F, c); }
   }
 
   // one palette for the whole room: warm wood, purple shadows, four neon colours
@@ -101,7 +102,7 @@
     games: [stand(561, 113, 'play', 1), stand(587, 113, 'play', 1), stand(FOOS.x + 12, FOOS.y - 3, 'play'), stand(FOOS.x + 34, FOOS.y - 3, 'play'),
       stand(FOOS.x + 12, FOOS.y + 32, 'play', 1), stand(FOOS.x + 34, FOOS.y + 32, 'play', 1), stand(104, 152, 'darts', 1)],
     juke: [stand(250, 116, 'vibe', 1), stand(264, 116, 'vibe', 1)],
-    chat: [].concat(...[[64, 150], [170, 176], [316, 244], [512, 250], [520, 330], [410, 246], [300, 350], [560, 178], [716, 182], [446, 350], [366, 360], [232, 384], [704, 236], [78, 262]].map(([x, y]) => [stand(x - 8, y, 'chat', 0, 1), stand(x + 8, y, 'chat', 0, -1)])),
+    chat: [].concat(...[[64, 150], [170, 176], [316, 244], [512, 250], [520, 330], [410, 246], [300, 350], [560, 178], [716, 182], [446, 350], [366, 360], [232, 384], [704, 236], [78, 262], [146, 150], [204, 190], [590, 178], [640, 190], [226, 262], [524, 284], [330, 412], [472, 424], [732, 236], [66, 226]].map(([x, y]) => [stand(x - 8, y, 'chat', 0, 1), stand(x + 8, y, 'chat', 0, -1)])),
     stage: [seat(674, 113, 124, 674, 158, 'sitBack'), seat(716, null, 136, 716, 158, 'sing')],
     order: [Object.assign(stand(274, 124, 'waitBeer', 0, 1), { keepX: 322 }), Object.assign(stand(546, 126, 'waitBeer', 0, -1), { keepX: 506 })]
   };
@@ -110,13 +111,13 @@
   function drawFloor(g) {
     const R = pen(g), r = rng(42), T = ['#7c4c42', '#83524a', '#8a584c', '#774940', '#90604f'];
     // boards run towards the viewer (so they never read as bricks); calm tones, so people stand out
-    for (let x = 0; x < W; x += 10) {
+    for (let x = 0; x < W; x += 16) {
       let y = WALL - Math.floor(r() * 70);
       while (y < H) {
         const len = 64 + Math.floor(r() * 60), c = T[Math.floor(r() * T.length)], dk = mix(c, '#3c2036', 0.35);
-        R(x, y, 10, len, c); R(x, y, F, len, mix(c, '#f9d08f', 0.14)); R(x + 9.5, y, F, len, '#4d2c38'); R(x, y + len - F, 10, F, '#46263a');
-        for (const nx of [2, 7]) { R(x + nx, y + 2, F, F, '#3c2036'); R(x + nx, y + len - 3, F, F, '#3c2036'); }
-        for (let k = 0; k < 4; k++) R(x + 1.5 + Math.floor(r() * 14) / 2, y + 4 + Math.floor(r() * (len - 24)), F, 6 + Math.floor(r() * 14), dk);
+        R(x, y, 16, len, c); R(x, y, F, len, mix(c, '#f9d08f', 0.14)); R(x + 15.5, y, F, len, '#4d2c38'); R(x, y + len - F, 16, F, '#46263a');
+        for (const nx of [2, 13]) { R(x + nx, y + 2, F, F, '#3c2036'); R(x + nx, y + len - 3, F, F, '#3c2036'); }
+        for (let k = 0; k < 4; k++) R(x + 2 + Math.floor(r() * 24) / 2, y + 4 + Math.floor(r() * (len - 24)), F, 6 + Math.floor(r() * 14), dk);
         if (r() < 0.16) { // knot with the grain bending around it
           const kx = x + 3 + Math.floor(r() * 3), ky = y + 10 + Math.floor(r() * (len - 20));
           R(kx, ky, 2, 3, mix(c, '#3c2036', 0.55)); R(kx + F, ky + F, 1, 2, '#4d2c38'); R(kx - F, ky - 2, F, 7, dk); R(kx + 2, ky - 2, F, 7, dk);
@@ -128,7 +129,7 @@
     const path = (pts, rx) => {
       for (let k = 0; k + 1 < pts.length; k++) {
         const a = pts[k], b = pts[k + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
-        for (let i = 0; i < n; i++) { const q = r() * 6.283, d = Math.sqrt(r()), x = rf(a[0] + (b[0] - a[0]) * i / n + Math.cos(q) * d * rx), y = rf(a[1] + (b[1] - a[1]) * i / n + Math.sin(q) * d * rx * 0.5); if (r() < 0.6) R(x, y, F, F + Math.floor(r() * 4) / 2, r() < 0.8 ? '#95665a' : '#a3735f'); }
+        for (let i = 0; i < n; i++) { const q = r() * 6.283, d = Math.sqrt(r()), x = rf(a[0] + (b[0] - a[0]) * i / n + Math.cos(q) * d * rx), y = rf(a[1] + (b[1] - a[1]) * i / n + Math.sin(q) * d * rx * 0.5); R(x, y, F, 1 + Math.floor(r() * 8) / 2, r() < 0.75 ? '#9a6a5b' : '#a87564'); if (r() < 0.5) R(x + F, y + 1, F, 1 + Math.floor(r() * 4) / 2, '#95665a'); }
       }
     };
     path([[34, 112], [90, 134], [250, 180], [410, 186], [560, 196], [660, 236]], 20);
@@ -162,9 +163,9 @@
   function roundRug(g, cx, cy, rx, ry) {
     const R = pen(g);
     ell(R, cx, cy + 1.5, rx + 1, ry, 'rgba(18,8,24,0.35)');
-    for (const [d, c] of [[0, P.red0], [2, P.gold], [3, P.red1], [9, '#2b3a66'], [10, P.gold], [11, '#23305a'], [24, P.red2], [25, P.red1]]) ell(R, cx, cy, rx - d, ry - d * 0.62, c);
-    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; R(rf(cx + Math.cos(a) * (rx - 6)) - 1, rf(cy + Math.sin(a) * (ry - 3.7)) - F, 2, 1, P.gold); }
-    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, x = rf(cx + Math.cos(a) * (rx - 17.5)), y = rf(cy + Math.sin(a) * (ry - 10.8)); R(x - 1.5, y - F, 3, 1, '#7f93d6'); R(x - F, y - 1, 1, 2, P.paper); }
+    for (const [d, c] of [[0, P.red0], [2, P.gold], [4, P.red1], [10, P.gold], [12, '#23305a'], [24, P.red3], [26, P.red1]]) ell(R, cx, cy, rx - d, ry - d * 0.75, c);
+    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; R(rf(cx + Math.cos(a) * (rx - 7)) - 1, rf(cy + Math.sin(a) * (ry - 5.2)) - F, 2, 1, P.gold); }
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, x = rf(cx + Math.cos(a) * (rx - 18)), y = rf(cy + Math.sin(a) * (ry - 13.5)); R(x - 1.5, y - F, 3, 1, '#7f93d6'); R(x - F, y - 1, 1, 2, P.paper); }
   }
   // raised lounge, bottom left: other wood, darker, with an edge you can see
   function drawLounge(g) {
@@ -318,7 +319,7 @@
     // stools
     for (let i = 0; i < 11; i++) {
       const x = 310 + i * 20; ell(R, x, 145, 6, 2, 'rgba(18,8,40,0.5)'); ell(R, x, 143.5, 4.5, 1.5, P.steelD); ell(R, x, 143, 4, 1, P.steel); R(x - 1, 134, 2, 9, P.steel); R(x - 1, 134, F, 9, P.steelL); R(x + F, 134, F, 9, P.steelD); ell(R, x, 139.5, 4, 1.5, P.steelL); ell(R, x, 139.5, 3, 1, P.steelD); R(x - 1, 134, 2, 5, P.steel); R(x - 1, 134, F, 5, P.steelL);
-      ell(R, x, 132.5, 6.5, 2.5, P.red0); ell(R, x, 132, 6.5, 2.5, P.br1); ell(R, x, 130.5, 6.5, 3, P.red2); ell(R, x, 130, 6, 2.5, P.red3); R(x - 3.5, 128.5, 4, F, P.red4); R(x - 4.5, 129, 1.5, F, P.red4); R(x - F, 130, 1, F, P.red1);
+      ell(R, x, 135, 7, 2.5, P.red0); ell(R, x, 134.5, 7, 2.5, P.br2); ell(R, x, 133, 7, 3, P.red2); R(x - 7, 130.5, 14, 2.5, P.red2); ell(R, x, 130.5, 7, 3, P.red2); R(x - 5, 133.5, 6, F, P.red4); ell(R, x, 130, 6, 2.5, P.red3); R(x - 3.5, 128.5, 4, F, P.red4); R(x - 4.5, 129, 1.5, F, P.red4); R(x - F, 130, 1, F, P.red1);
     }
   }
   function drawJukebox(g, x) {
@@ -372,11 +373,22 @@
   }
   function drawDanceFrame(g) {
     const R = pen(g), D = DANCE;
-    R(D.x - 5, D.y + D.h + 5, D.w + 10, 3, 'rgba(10,4,18,0.5)'); R(D.x - 5, D.y - 5, D.w + 10, D.h + 10, P.steelD); R(D.x - 5, D.y - 5, D.w + 10, F, P.steelL); R(D.x - 5, D.y - 5, F, D.h + 10, P.steel); R(D.x - 3, D.y - 3, D.w + 6, D.h + 6, P.ink);
-    for (let x = D.x + 4; x < D.x + D.w; x += 11) { R(x, D.y - 4.5, 2, 1, P.gold); R(x, D.y + D.h + 3.5, 2, 1, P.gold); }
-    for (let y = D.y + 4; y < D.y + D.h; y += 11) { R(D.x - 4.5, y, 1, 2, P.gold); R(D.x + D.w + 3.5, y, 1, 2, P.gold); }
+    R(D.x - 5, D.y - 5, D.w + 10, D.h + 10, P.steelD); R(D.x - 5, D.y - 5, D.w + 10, F, P.steelL); R(D.x - 5, D.y - 5, F, D.h + 10, P.steel); R(D.x - 3, D.y - 3, D.w + 6, D.h + 6, P.ink);
+    R(D.x - 9, D.y - 9, D.w + 18, 5, '#2a1a5c'); R(D.x - 9, D.y + D.h + 4, D.w + 18, 5, '#2a1a5c'); R(D.x - 9, D.y - 9, 5, D.h + 18, '#2a1a5c'); R(D.x + D.w + 4, D.y - 9, 5, D.h + 18, '#2a1a5c');
+    const C = [P.pink, P.gold, P.cyan];
+    for (let i = 0, x = D.x - 4; x < D.x + D.w; x += 8, i++) for (const y of [D.y - 8, D.y + D.h + 5]) for (let k = 0; k < 3; k++) R(x + k, y + 2 - k + (y > D.y ? 0 : 0), 6 - k * 2, 1, C[i % 3]);
+    for (let i = 0, y = D.y - 3; y < D.y + D.h; y += 8, i++) for (const x of [D.x - 8, D.x + D.w + 5]) for (let k = 0; k < 3; k++) R(x + k, y + k, 1, 6 - k * 2, C[i % 3]);
+    R(D.x - 10, D.y - 10, D.w + 20, 1, P.steelL); R(D.x - 10, D.y - 10, 1, D.h + 20, P.steelL); R(D.x - 10, D.y + D.h + 9, D.w + 20, 1, P.steel); R(D.x + D.w + 9, D.y - 10, 1, D.h + 20, P.steel); R(D.x - 10, D.y + D.h + 10, D.w + 20, 2, P.ink);
+    for (const x of [D.x - 9, D.x + D.w + 4]) for (const y of [D.y - 9, D.y + D.h + 4]) { R(x, y, 5, 5, P.br1); R(x, y, 5, F, P.br3); R(x, y, F, 5, P.br3); R(x + 2, y + 2, 1, 1, P.ink); }
   }
   function drawLeftovers(g) { // few and deliberate: around the party table and in corners, not noise
+    { // spilled drinks, dried long ago: flat shapes with a darker rim
+      const Q = pen(g);
+      for (const [x, y, a, b] of [[392, 232, 9, 3.5], [300, 262, 8, 3], [232, 350, 7, 3], [584, 232, 8, 3]]) { ell(Q, x, y, a, b, '#6b444a'); ell(Q, x, y, a - 1, b - 1, '#744b4e'); ell(Q, x + a + 2, y + 1.5, 1.5, 1, '#6b444a'); ell(Q, x - a * 0.4, y + b + 1.5, 1, F, '#6b444a'); }
+      for (const [x, y] of [[366, 246], [456, 248], [548, 300], [290, 306]]) { ell(Q, x, y, 3, 1.5, '#6b444a'); ell(Q, x, y, 2, 1, '#7c4c42'); }                       // rings left by glasses
+      for (const [x, y, n] of [[474, 226, 26], [606, 218, 18], [324, 392, 16], [496, 392, 16], [346, 226, 12]]) { const q = rng(x); for (let i = 0; i < n; i++) Q(rf(x - 18 + q() * 36), rf(y + q() * 12), q() < 0.3 ? 1 : F, F, q() < 0.6 ? '#d9a860' : '#f3e3c3'); }   // crumbs and peanut shells
+      for (const [x, y, c] of [[380, 236, P.red3], [530, 392, '#4d62b0'], [306, 350, P.paper]]) { Q(x, y + 2.5, 4.5, F, P.dark); Q(x, y, 4, 2.5, c); Q(x, y, 4, F, mix(c, '#ffffff', 0.4)); Q(x + 1, y + 1, 2, F, mix(c, P.ink, 0.4)); }          // a napkin, a matchbox, a ticket
+    }
     const R = pen(g), r = rng(5), C = [P.pink, P.gold, P.cyan, P.mint, '#ffffff'];
     for (const [cx, cy, n] of [[410, 334, 34], [550, 428, 10], [236, 200, 8], [92, 300, 8], [300, 190, 8]]) for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()); R(rf(cx + Math.cos(a) * d * 56), rf(cy + Math.sin(a) * d * 15), r() < 0.5 ? 1.5 : 1, r() < 0.5 ? F : 1, C[Math.floor(r() * 5)]); }
     for (const [x, y] of [[348, 334], [470, 330], [216, 296]]) { R(x, y + 3, 6, F, 'rgba(18,8,24,0.4)'); R(x, y, 5, 3, '#c8404e'); R(x + 5, y - F, 1, 4, '#ffffff'); R(x, y, 5, F, P.red4); }
@@ -482,8 +494,11 @@
     const R = pen(g), x = b.x, y = b.y, w = b.w;
     R(x - 1, y - 24, w + 2, 24, P.w2); R(x - 1, y - 26, w + 2, 3, P.w4); R(x - 1, y - 26, w + 2, F, P.w7); R(x + 1, y - 22, w - 2, 19, '#1d5a4c');
     for (let i = 0; i < w - 2; i += 6) { R(x + 1 + i, y - 22, 5.5, 18, '#267563'); R(x + 1 + i, y - 22, F, 18, '#4aa88f'); R(x + 1 + i, y - 22, 5.5, F, '#4aa88f'); }
-    R(x, y - 4, w, 5, '#2f8a74'); R(x, y - 4, w, 1, '#6cc9ae'); R(x, y + 1, w, 5, P.w2); R(x, y + 5.5, w, F, P.w0);
-    R(x - 2, y - 14, 3, 20, P.w4); R(x - 2, y - 14, F, 20, P.w6); R(x + w - 1, y - 14, 3, 20, P.w3); R(x + w - 1, y - 14, 3, F, P.w6);
+    R(x + 1, y - 22, w - 2, 1, '#7fd8bd');
+    for (let j = 0; j < 2; j++) for (let i = 0; i < w - 8; i += 6) { const a = x + 4 + i + j * 3, b = y - 18 + j * 6; if (a > x + w - 4) continue; R(a, b, 1, 1, '#0f3a32'); R(a - F, b - F, 1, F, '#8fe0c8'); for (let k = 1; k < 3; k++) { R(a - k, b + k, F, 1, '#1a5246'); R(a + k + F, b + k, F, 1, '#1a5246'); R(a - k, b - k, F, F, '#3f9a82'); R(a + k + F, b - k, F, F, '#3f9a82'); } }
+    R(x, y - 4, w, 6, '#2f8a74'); R(x, y - 4, w, 1, '#7fd8bd'); for (let i = 20; i < w; i += 21) { R(x + i, y - 3, F, 5, '#164a3f'); R(x + i + F, y - 3, F, 5, '#4aa88f'); } for (let i = 6; i < w - 4; i += 7) R(x + i, y - 1.5, 3, F, '#237060'); R(x, y + 1.5, w, F, '#164a3f');
+    R(x, y + 2, w, 4, P.w2); R(x, y + 2, w, F, P.w4); R(x, y + 5.5, w, F, P.w0); for (let i = 3; i < w; i += 8) R(x + i, y + 3.5, 1, 1, P.br2);
+    R(x - 2, y - 14, 3, 20, P.w4); R(x - 2, y - 14, F, 20, P.w6); R(x - 2, y - 14, 3, F, P.w7); R(x + w - 1, y - 14, 3, 20, P.w3); R(x + w - 1, y - 14, 3, F, P.w6);
   }
   function drawBoothTable(g, b) {
     const R = pen(g), x = b.x + 8, y = b.y + 16, w = b.w - 16;
@@ -492,9 +507,11 @@
   }
   function drawArmchair(g, c) {
     const R = pen(g), x = c.x, y = c.y;
-    ell(R, x, y, 15, 3, P.dark); R(x - 11, y - 26, 22, 24, '#7a4a24'); R(x - 11, y - 26, 22, 1.5, '#d09050'); R(x - 9, y - 23, 18, 14, '#96602f'); for (const [a, b] of [[-5, -20], [4, -20], [0, -16]]) R(x + a, y + b, 1, 1, '#5a3218');
-    R(x - 9, y - 12, 18, 6, '#b0743a'); R(x - 9, y - 12, 18, 1, '#e0a868'); R(x - 9, y - 6, 18, 5, '#6a3e1e');
-    for (const a of [-14, 8]) { R(x + a, y - 16, 6, 15, '#8a572a'); R(x + a, y - 16, 6, 1.5, '#e0a868'); R(x + a + 5, y - 15, 1, 14, '#5a3218'); } R(x - 12, y - 1, 2, 2, P.w0); R(x + 10, y - 1, 2, 2, P.w0);
+    ell(R, x, y, 15, 3, P.dark);
+    R(x - 10, y - 28, 20, 2, '#b0683a'); R(x - 11, y - 27, 22, 25, '#8a4c30'); R(x - 10, y - 28, 20, F, '#f0b878'); R(x - 11, y - 27, F, 14, '#d08a50'); R(x + 10.5, y - 27, F, 14, '#5a2c2c');
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 4 - (j & 1); i++) { const a = x - 8 + i * 5 + (j & 1) * 2.5, b = y - 24 + j * 4; R(a, b, 1, 1, '#4a2028'); R(a - F, b - F, 1, F, '#e0a060'); R(a - 1.5, b + 1, 1, F, '#6e3a2c'); R(a + 1.5, b + 1, 1, F, '#6e3a2c'); R(a - 1.5, b - 1.5, 1, F, '#a8643c'); R(a + 1.5, b - 1.5, 1, F, '#a8643c'); }
+    R(x - 9, y - 13, 18, 7, '#b86e3c'); R(x - 9, y - 13, 18, 1, '#f0b878'); R(x - 5, y - 10, 4, F, '#8a4c30'); R(x + 1, y - 9, 5, F, '#8a4c30'); R(x - 9, y - 6.5, 18, F, '#5a2c2c'); R(x - 9, y - 6, 18, 5, '#6e3a2c'); R(x - 9, y - 6, 18, F, '#a8643c');
+    for (const a of [-14, 8]) { R(x + a, y - 16, 6, 15, '#96562f'); R(x + a + F, y - 17, 5, 1, '#c8834a'); R(x + a, y - 16, 6, 1.5, '#e0a060'); R(x + a, y - 14.5, F, 13, '#c8834a'); R(x + a + 5, y - 14, 1, 13, '#5a2c2c'); R(x + a + 2, y - 12, 1.5, 1.5, P.br1); R(x + a + 2, y - 12, F, F, P.br3); } for (const a of [-12, 10]) R(x + a, y - 1, 2, 2, P.w0);
   }
   function drawLow(g) { // chess: one king is still here
     const R = pen(g), x = LOW.x, y = LOW.y;
@@ -541,7 +558,7 @@
   // ---------- light ----------
   // [x, y, rx, ry, colour, strength]
   const LIGHTS = [
-    [340, 96, 84, 86, '#ffd9a0', 0.8], [480, 96, 84, 86, '#ffd9a0', 0.8], [410, 112, 190, 76, '#ffc888', 0.8], [410, 60, 124, 42, '#ffc07a', 0.45],
+    [340, 96, 84, 86, '#ffd9a0', 0.8], [480, 96, 84, 86, '#ffd9a0', 0.8], [410, 112, 190, 76, '#ffc888', 0.8], [410, 60, 124, 42, '#ffc07a', 0.45], [410, 92, 136, 34, '#ffdca0', 0.75],
     [152, 244, 100, 76, '#ffe9b0', 1.0], [410, 290, 130, 84, '#ffcf90', 1.0], [114, 40, 56, 66, '#ffc680', 0.75], [239, 40, 56, 74, '#ffc680', 0.7], [543, 40, 56, 74, '#ffc680', 0.7], [174, 96, 84, 54, '#ffc680', 0.45],
     [716, 112, 96, 70, '#ffe2c0', 1.0], [34, 104, 54, 46, '#c8ffd8', 0.6], [72, 70, 44, 60, '#8fa8ff', 0.4], [623, 70, 40, 56, '#8fa8ff', 0.35],
     [53, 350, 62, 48, '#ffc07a', 0.8], [167, 350, 62, 48, '#ffc07a', 0.8], [111, 416, 100, 46, '#ffc07a', 0.8], [18, 374, 74, 58, '#ffc66a', 0.8], [203, 424, 74, 58, '#ffc66a', 0.8], [111, 340, 110, 50, '#ffc890', 0.35], [410, 404, 78, 48, '#ffc890', 0.6],
@@ -549,13 +566,13 @@
   ].concat(TABLES.map((t) => [t.x, t.y - 12, 58, 46, '#ffc07a', 0.8]), BARRELS.map((t) => [t.x, t.y - 12, 48, 38, '#ffc07a', 0.65]));
   // coloured spill of neon, screens and the dance floor (added on top of the light)
   const GLOWS = [
-    [410, 14, 104, 56, '#ff4fa8', 0.5], [410, 116, 170, 34, '#ff4fa8', 0.12], [214, 38, 40, 34, '#38b8ff', 0.42], [205, 112, 50, 24, '#38b8ff', 0.1], [34, 48, 30, 24, '#3dff7a', 0.28], [34, 106, 30, 14, '#3dff7a', 0.12], [255, 76, 34, 44, '#c86bff', 0.26], [255, 118, 42, 20, '#ff6fb5', 0.3],
+    [410, 14, 150, 84, '#ff4fa8', 0.55], [410, 180, 150, 30, '#ff4fa8', 0.1], [410, 116, 170, 34, '#ff4fa8', 0.12], [214, 38, 40, 34, '#38b8ff', 0.42], [205, 112, 50, 24, '#38b8ff', 0.1], [34, 48, 30, 24, '#3dff7a', 0.28], [34, 106, 30, 14, '#3dff7a', 0.12], [255, 76, 34, 44, '#c86bff', 0.26], [255, 118, 42, 20, '#ff6fb5', 0.3],
     [561, 112, 26, 16, '#5be1ff', 0.3], [587, 112, 26, 16, '#ff6fb5', 0.28], [722, 34, 64, 24, '#ffb04a', 0.2],
     [670, 332, 170, 122, '#8a5bff', 0.22], [554, 330, 44, 90, '#ff6fb5', 0.2], [786, 330, 40, 90, '#5be1ff', 0.18], [670, 426, 130, 26, '#ff6fb5', 0.2], [670, 240, 120, 24, '#5be1ff', 0.16]
   ].concat(BULBS.map(([x, y]) => [x + F, y + 1, 6, 6, '#ffb45a', 0.45]), TABLES.filter((t) => t.k === 0).map((t) => [t.x, t.y - 22, 16, 12, '#ffa040', 0.22]), [[405, 268, 16, 14, '#ffa040', 0.22]]);
   // lamp cones: [x, top, half width at the top, bottom, half width at the bottom, colour, strength]
   const CONES = [[340.5, 22, 5, 104, 32, '#ffe0a0', 0.26], [480.5, 22, 5, 104, 32, '#ffe0a0', 0.26], [716, 42, 3, 138, 25, '#fff0d0', 0.3]];
-  const STEPS = 9;                                          // few, clean steps; the only dither in the room is this one, on the art pixel
+  const STEPS = 6;                                          // few, clean steps; the only dither in the room is this one, on the art pixel
   function gather(list, into) { // sum of all lamps, one value per unit; every lamp only touches its own box
     const n = W * H, { t, r, g, b } = into || { t: new Float32Array(n), r: new Float32Array(n), g: new Float32Array(n), b: new Float32Array(n) };
     for (const [lx, ly, rx, ry, col, s] of list) {
@@ -569,7 +586,7 @@
   }
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
   // x, y in art pixels. Flat steps, and a dithered edge between two steps
-  function quant(v, x, y) { if (v >= 1) return 1; const f = v * STEPS, n = f | 0, e = (f - n - 0.45) / 0.55; return (e > BAYER[(y & 3) * 4 + (x & 3)] ? n + 1 : n) / STEPS; }
+  function quant(v, x, y) { if (v >= 1) return 1; const f = v * STEPS, n = f | 0, e = (f - n - 0.7) / 0.3; return (e > BAYER[(y & 3) * 4 + (x & 3)] ? n + 1 : n) / STEPS; }
   function pixels(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.id2 = c.getContext('2d').createImageData(w, h); c.px = c.id2.data; return c; }
   const PX = W * K, PY = H * K;
   // the maps are filled in bands of rows, so a slow phone never stops for long
@@ -642,6 +659,10 @@
         R(x, y, D.tw, D.th, '#0d0818'); R(x + F, y + F, D.tw - 1, D.th - 1, c); R(x + F, y + F, D.tw - 1, F, mix(c, '#ffffff', 0.28)); R(x + F, y + F, F, D.th - 1, mix(c, '#ffffff', 0.18)); R(x + F, y + D.th - 1, D.tw - 1, F, mix(c, P.ink, 0.5));
         if (on > 0.4) { R(x + 3, y + 2.5, D.tw - 6, D.th - 5, mix(c, '#ffffff', 0.14 * on)); R(x + 6, y + 4.5, D.tw - 12, D.th - 9, mix(c, '#ffffff', 0.34 * on)); } R(x + 2.5, y + 2, 4, F, mix(c, '#ffffff', 0.4)); R(x + 2.5, y + 2, F, 2, mix(c, '#ffffff', 0.4));
       }
+      const cx = D.w / 2, cy = D.h / 2, lit1 = f & 1;
+      for (let k = 0; k < 26; k += 1) { const w = Math.max(1, rf((26 - k) * (26 - k) / 26)); R(cx - w, cy - k, w * 2, 1, '#1a0f3a'); R(cx - w, cy + k - 1, w * 2, 1, '#1a0f3a'); }
+      for (let k = 0; k < 23; k += 1) { const w = Math.max(1, rf((23 - k) * (23 - k) / 23)); R(cx - w, cy - k, w * 2, 1, lit1 ? P.gold : P.pink); R(cx - w, cy + k - 1, w * 2, 1, lit1 ? '#f0a83a' : '#d04a94'); }
+      ell(R, cx, cy, 11, 8, '#1a0f3a'); ell(R, cx, cy, 10, 7, lit1 ? P.pinkD : '#3a2468'); textC(g, 'SH', cx, cy - 5, 2, P.br3);
     }));
     return out;
   }
@@ -693,7 +714,7 @@
     for (let y = 0; y < PY; y += 150) { shadeRows(light.shade, lamps, y, y + 150); yield; glowRows(light.glow, neon, y, y + 150); veilRows(veil, lamps, neon, y, y + 150); yield; }
     for (const c of [light.shade, light.glow, veil]) { const keep = c.px; seal(c); c.px = keep; yield; } veil.px = null;
     const raw = make(W, H, (g) => {
-      drawFloor(g); rug(g, 88, 216, 128, 70, ['#5a1f30', '#7d2c40', '#d08a6a', P.paperD]); roundRug(g, 410, 300, 92, 40); drawLounge(g); drawDanceFrame(g); drawLeftovers(g);
+      drawFloor(g); rug(g, 88, 216, 128, 70, ['#5a1f30', '#7d2c40', '#d08a6a', P.paperD]); roundRug(g, 410, 300, 92, 40); rug(g, 292, 362, 64, 36, ['#1d5a4c', '#267563', '#6cc9ae', P.paperD]); rug(g, 464, 362, 64, 36, ['#5a1f30', '#7d2c40', '#d08a6a', P.paperD]); rug(g, 578, 186, 56, 34, ['#3a2468', '#513391', '#a57bff', P.paperD]); drawLounge(g); drawDanceFrame(g); drawLeftovers(g);
     });
     yield;
     { const g = raw.getContext('2d');
@@ -830,16 +851,18 @@
     side2:   ['S', 1, 0, 0, 0],
     side3:   ['S', 2, 0, 0, 1],
     side4:   ['S', 3, 0, 0, 0],
-    sitBack: ['B', 'sit', 'short', 'short', 0],
+    sitBack: ['B', 'perch', 'elbow', 'elbow', 0],
     sitFront:['F', 'sit', 'lap', 'lap', 0],
-    dance1:  ['F', 'stand', 'up', 'hip', 0],
-    dance2:  ['F', 'bend', 'hip', 'up', 2],
-    dance3:  ['F', 'wide', 'out', 'out', 1],
-    cheer:   ['F', 'stand', 'up', 'up', 0],
+    dance1:  ['F', 'knee', 'upout', 'hip', 0, 3],
+    dance2:  ['F', 'bend', 'bent', 'bent', 3, -3],
+    dance3:  ['F', 'lunge', 'downout', 'upout', 1, -3],
+    cheer:   ['F', 'jump', 'upout', 'upout', 0, 0],
+    spin:    ['B', 'knee', 'upout', 'upout', 0, 2],
     drink:   ['F', 'stand', 'down', 'drink', 0],
     phone:   ['F', 'stand', 'down', 'phone', 0],
     wave:    ['F', 'stand', 'down', 'wave', 0],
-    pool:    ['F', 'stand', 'short', 'short', 0],
+    pool:    ['S', 5, 0, 2, 2],
+    front:   ['F', 'stand', 'short', 'short', 0],
     play:    ['B', 'stand', 'short', 'short', 0],
     sing:    ['F', 'stand', 'mic', 'out', 0],
     listen:  ['S', 4, 0, 0, 0],
@@ -896,10 +919,10 @@
     };
   }
 
-  function buildPerson(L, f, asGrid) {
-    const g = new Grid(PW, PH), [view, legs, armL, armR, b] = FRAMES[f];
+  function buildPerson(L, f, asGrid, light = 2) {
+    const g = new Grid(PW, PH), [view, legs, armL, armR, b, lean] = FRAMES[f];
     const R = (x, y, w, h, c) => g.rect(x, y, w, h, c), S = (x, y, c) => g.set(x, y, c), X = (x, y) => g.set(x, y, null), U = (y) => y + b;
-    const back = view === 'B', side = view === 'S', sit = legs === 'sit';
+    const back = view === 'B', side = view === 'S', sit = legs === 'sit' || legs === 'perch';
     // shadows lean to purple, lights to warm cream: the same light as in the room
     const dk = (c, t) => blend(c, '#24104a', t), lt = (c, t) => blend(c, '#ffe9c0', t);
     const skin = L.skin, skinS = dk(skin, 0.22), skinD = dk(skin, 0.4), skinL = lt(skin, 0.3), lip = dk(blend(skin, '#b03040', 0.35), 0.15);
@@ -916,9 +939,12 @@
     const shoeAt = (x, y, w) => { R(x - 1, y, w || 8, 3, shoe); R(x, y, 4, 1, shoeL); R(x - 1, y + 3, w || 8, 1, sole); };
     if (side) {
       // four real steps: reach, pass, reach with the other leg, pass. [near foot x, near lift, far foot x, far lift]
-      const [nx, nl, fx, fl] = [[22, 0, 8, 1], [14, 0, 11, 4], [8, 1, 22, 0], [11, 4, 15, 0], [13, 0, 16, 0]][legs];
+      const [nx, nl, fx, fl] = [[22, 0, 8, 1], [14, 0, 11, 4], [8, 1, 22, 0], [11, 4, 15, 0], [13, 0, 16, 0], [8, 0, 20, 0]][legs];
       const slant = (hip, foot, lift, c, l, s) => { for (let y = 41; y < 56 - lift; y++) { const t = (y - 41) / (14 - lift), x = Math.round(hip + (foot - hip) * t * t * 0.55 + (foot - hip) * t * 0.45); R(x, y, 6, 1, c); S(x, y, l); R(x + 4, y, 2, 1, s); } R(foot - 1, 56 - lift, 8, 3, shoe); R(foot + 1, 56 - lift, 4, 1, shoeL); R(foot - 1, 59 - lift, 8, 1, sole); };
       slant(14, fx, fl, dk(legC, 0.3), dk(legC, 0.3), dk(legS, 0.25)); slant(14, nx, nl, legC, legL, legS);
+    } else if (legs === 'perch') { // on a bar stool, from behind: wide hips, thighs to both sides, the red seat shows, feet on the ring
+      R(8, 40, 18, 4, legC); R(7, 41, 3, 4, legC); R(24, 41, 3, 4, legS); R(6, 42, 2, 4, legC); R(26, 42, 2, 4, legS); R(8, 40, 18, 1, legL); R(16, 41, 2, 3, legS); R(21, 41, 5, 3, legS);
+      R(6, 46, 4, 3, legC); R(24, 46, 4, 3, legS); R(7, 49, 4, 6, legC); R(7, 49, 1, 6, legL); R(23, 49, 4, 6, legS); R(8, 55, 6, 3, shoe); R(8, 55, 3, 1, shoeL); R(8, 58, 6, 1, sole); R(20, 55, 6, 3, shoe); R(20, 58, 6, 1, sole);
     } else if (sit) {
       R(10, 41, 14, 5, legC); R(10, 41, 14, 1, legL); R(22, 41, 2, 5, legS);
       R(11, 46, 5, 9, legC); R(18, 46, 5, 9, legC); R(11, 46, 1, 9, legL); R(15, 46, 1, 9, legS); R(22, 46, 1, 9, legS); shoeAt(11, 55); shoeAt(18, 55);
@@ -926,10 +952,13 @@
       R(10, 41, 14, 4, legC);
       if (legs === 'left') { leg(10, 41, 12); shoeAt(10, 53); leg(18, 41, 15); shoeAt(18, 56); }
       else if (legs === 'right') { leg(10, 41, 15); shoeAt(10, 56); leg(18, 41, 12); shoeAt(18, 53); }
+      else if (legs === 'knee') { leg(18, 41, 15); shoeAt(18, 56); R(5, 41, 10, 5, legC); R(5, 41, 10, 1, legL); R(4, 44, 5, 8, legC); R(4, 44, 1, 8, legL); R(8, 46, 1, 6, legS); shoeAt(3, 51, 7); }
+      else if (legs === 'lunge') { for (let y = 0; y < 14; y++) { R(10 - Math.round(y * 0.55), 42 + y, 6, 1, legC); S(10 - Math.round(y * 0.55), 42 + y, legL); } shoeAt(2, 56, 7); R(18, 42, 7, 6, legC); R(21, 46, 6, 10, legC); R(25, 46, 2, 10, legS); shoeAt(22, 56); }
+      else if (legs === 'jump') { R(7, 42, 7, 5, legC); R(20, 42, 7, 5, legS); R(5, 46, 5, 6, legC); R(5, 46, 1, 6, legL); R(24, 46, 5, 6, legS); shoeAt(4, 51, 7); shoeAt(24, 51, 7); }
       else if (legs === 'bend') { leg(9, 43, 13); shoeAt(9, 56); leg(19, 43, 13); shoeAt(19, 56); }
       else if (legs === 'wide') { leg(8, 43, 13); shoeAt(7, 56); leg(20, 43, 13); shoeAt(21, 56); }
       else { leg(10, 41, 15); shoeAt(10, 56); leg(18, 41, 15); shoeAt(18, 56); }
-      if (legs !== 'bend' && legs !== 'wide') R(16, 45, 2, 11, null); else R(15, 46, 4, 10, null);
+      if (legs === 'bend' || legs === 'wide' || legs === 'lunge' || legs === 'jump') R(15, 46, 4, 10, null); else if (legs === 'knee') R(15, 46, 3, 10, null); else R(16, 45, 2, 11, null);
     }
     if (skirt) {
       const w = side ? 13 : 17, x = side ? 11 : 9;
@@ -938,7 +967,7 @@
 
     if (side) {
       // ---- side view: looks right ----
-      const sw = [-5, 0, 5, 0, 0][legs], talk = armR === 1;                    // arm swing, opposite to the near leg
+      const sw = [-5, 0, 5, 0, 0, 0][legs], talk = armR === 1, cue = armR === 2;                    // arm swing, opposite to the near leg
       const armS = (hand, c, cs, sk) => { for (let y = 0; y < 13; y++) { const x = Math.round(15 + hand * (y / 12) * 1.1); R(x, U(26 + y), 4, 1, !L.longSleeve && y > 6 ? sk : c); S(x + 3, U(26 + y), !L.longSleeve && y > 6 ? dk(sk, 0.2) : cs); } R(Math.round(15 + hand * 1.1), U(39), 4, 3, sk); };
       armS(-sw, dk(slv, 0.45), dk(slv, 0.5), skinD);
       R(12, U(24), 11, 17, shirt); X(12, U(24)); X(22, U(24)); R(12, U(25), 1, 15, shirtL); R(20, U(25), 3, 16, shirtS);
@@ -971,7 +1000,8 @@
       else if (L.hat === 'beanie') { R(11, U(2), 12, 8, L.c1); X(11, U(2)); X(22, U(2)); for (let x = 12; x < 22; x += 2) R(x, U(3), 1, 6, dk(L.c1, 0.2)); R(10, U(9), 14, 3, lt(L.c1, 0.25)); R(14, U(0), 4, 3, L.c2); }
       else if (L.hat === 'phones') { R(12, U(5), 10, 2, '#4a4a5a'); R(14, U(7), 2, 5, '#4a4a5a'); R(13, U(12), 5, 7, L.c1); R(14, U(13), 1, 4, lt(L.c1, 0.5)); }
       if (L.glasses) { R(19, U(13), 5, 4, '#1a1622'); R(15, U(14), 4, 1, '#1a1622'); S(21, U(14), '#8a8ac0'); }
-      if (talk) { R(15, U(26), 4, 8, slv); R(15, U(26), 1, 8, slvL); R(18, U(31), 7, 3, L.longSleeve ? slv : skin); R(18, U(33), 7, 1, L.longSleeve ? slvS : skinS); R(25, U(29), 3, 4, skin); R(21, U(18), 3, 2, '#5a1430'); }     // a hand that explains
+      if (cue) { const fa = L.longSleeve ? slv : skin, fs2 = L.longSleeve ? slvS : skinS; R(14, U(26), 4, 6, slv); R(14, U(26), 1, 6, slvL); R(17, U(29), 10, 3, fa); R(17, U(31), 10, 1, fs2); R(27, U(28), 3, 4, skin); R(10, U(27), 4, 5, slvS); R(9, U(30), 3, 3, skin); }      // both hands on the cue
+      else if (talk) { R(15, U(26), 4, 8, slv); R(15, U(26), 1, 8, slvL); R(18, U(31), 7, 3, L.longSleeve ? slv : skin); R(18, U(33), 7, 1, L.longSleeve ? slvS : skinS); R(25, U(29), 3, 4, skin); R(21, U(18), 3, 2, '#5a1430'); }     // a hand that explains
       else { armS(sw, slv, slvS, skin); for (let y = 0; y < 5; y++) S(15, U(26 + y), slvL); }
     } else {
       // ---- body, front or back ----
@@ -993,6 +1023,10 @@
         const l = sd === 'L', x = l ? 7 : 24, c = l ? slv : blend(slv, slvS, 0.5), sk = l ? skin : skinS, bare = !L.longSleeve, o = l ? -1 : 1;
         const seg = (ax, ay, w, h, cc) => { R(ax, U(ay), w, h, cc); if (l) R(ax, U(ay), 1, h, lt(cc, 0.18)); else R(ax + w - 1, U(ay), 1, h, dk(cc, 0.2)); };
         if (m === 'up') { seg(x, 12, 3, 14, c); if (bare) seg(x, 12, 3, 6, sk); R(x, U(8), 3, 4, sk); }
+        else if (m === 'upout') { for (let k = 0; k < 18; k++) { const a = Math.round(x + o * k * 0.28), cc = bare && k > 8 ? sk : c; R(a, U(27 - k), 4, 1, cc); S(l ? a : a + 3, U(27 - k), l ? lt(cc, 0.18) : dk(cc, 0.2)); } const a = Math.round(x + o * 5); R(a, U(6), 4, 4, sk); S(l ? a - 1 : a + 4, U(7), sk); }       // arm thrown high and wide
+        else if (m === 'downout') { for (let k = 0; k < 10; k++) { const a = Math.round(x + o * k * 0.55), cc = bare && k > 4 ? sk : c; R(a, U(25 + k), 4, 1, cc); S(l ? a : a + 3, U(25 + k), l ? lt(cc, 0.18) : dk(cc, 0.2)); } R(Math.round(x + o * 5), U(34), 4, 3, sk); }
+        else if (m === 'bent') { seg(x - (l ? 3 : 0), 26, 6, 4, c); seg(l ? 2 : 28, 17, 3, 10, bare ? sk : c); R(l ? 2 : 28, U(13), 4, 4, sk); }                                                                                            // elbow out, fist up
+        else if (m === 'elbow') { seg(x, 25, 3, 6, c); seg(x + o * 2, 29, 4, 4, c); seg(x + o * 1, 32, 4, 3, bare ? sk : c); }                                                                                                        // elbows on the counter
         else if (m === 'out') { seg(x, 25, 3, 5, c); seg(x + o * 4 + (l ? 0 : -1), 27, 4, 3, bare ? sk : c); R(x + o * 6 + (l ? 0 : 1), U(24), 2, 4, sk); }
         else if (m === 'hip') { seg(x, 25, 3, 5, c); seg(x + o * 2, 29, 3, 4, c); seg(x + o, 33, 3, 3, bare ? sk : c); R(x + (l ? 1 : -1), U(35), 3, 3, sk); }
         else if (m === 'wave') { seg(x, 23, 3, 6, c); seg(x + 2, 14, 3, 10, bare ? sk : c); R(x + 2, U(10), 4, 4, sk); }
@@ -1022,8 +1056,8 @@
       // ---- hair ----
       const hs = L.hairStyle;
       if (back) {
-        if (hs !== 2) { R(10, U(7), 14, 14, hair); R(20, U(8), 4, 12, hairS); R(13, U(8), 4, 1, hairL); for (let x = 12; x < 22; x += 3) R(x, U(12), 1, 7, hairS); X(10, U(7)); X(23, U(7)); } else R(10, U(8), 14, 3, hairS);
-        if (hs === 1) { R(8, U(10), 18, 18, hair); R(21, U(10), 5, 18, hairS); for (let x = 10; x < 21; x += 3) R(x, U(14), 1, 12, hairS); R(9, U(12), 1, 12, hairL); }
+        if (hs !== 2) { R(10, U(7), 14, 14, hair); R(20, U(8), 4, 12, hairS); R(13, U(8), 4, 1, hairL); R(13, U(13), 1, 4, hairS); R(17, U(11), 1, 3, hairS); R(16, U(17), 4, 1, hairS); X(10, U(7)); X(23, U(7)); } else R(10, U(8), 14, 3, hairS);
+        if (hs === 1) { R(8, U(10), 18, 18, hair); R(21, U(10), 5, 18, hairS); R(13, U(16), 1, 7, hairS); R(17, U(13), 1, 5, hairS); R(16, U(22), 1, 5, hairS); R(9, U(12), 1, 12, hairL); R(11, U(26), 8, 2, hairS); }
         if (hs === 8) { R(8, U(9), 18, 11, hair); R(21, U(9), 5, 11, hairS); R(9, U(10), 1, 8, hairL); }
         if (hs === 6) { R(15, U(18), 4, 14, hair); R(18, U(18), 1, 14, hairS); R(15, U(19), 4, 1, L.c1); }
         if (hs === 5) { R(14, U(1), 6, 6, hair); R(15, U(1), 3, 1, hairL); R(18, U(2), 2, 4, hairS); }
@@ -1058,21 +1092,25 @@
     if (L.build === 1 && !sit) { for (let y = 47; y >= 3; y--) for (let x = 0; x < PW; x++) g.p[y * PW + x] = g.p[(y - 3) * PW + x]; for (let i = 0; i < 3 * PW; i++) g.p[i] = null; }
     if (L.build === 2) for (let y = 24 + b; y < 56; y++) { const r = g.p.slice(y * PW, y * PW + PW); for (let x = 0; x < PW; x++) g.p[y * PW + x] = x < 12 ? r[x + 1] || null : x > 21 ? r[x - 1] || null : r[x]; }
 
-    // ---- outline in the person's own dark colours + a light edge: readable on any floor ----
-    const p = g.p.slice(), at = (x, y) => (x >= 0 && y >= 0 && x < PW && y < PH ? p[y * PW + x] : null);
+    // ---- hips to one side: the body makes an S ----
+    if (lean) for (let y = 28; y < 52; y++) { const m = y >= 34 && y < 47 ? lean : Math.sign(lean) * (Math.abs(lean) >> 1), r = g.p.slice(y * PW, y * PW + PW); for (let x = 0; x < PW; x++) g.p[y * PW + x] = x - m >= 1 && x - m < PW - 1 ? r[x - m] : null; }
+
+    // ---- outline in the person's own dark colours + the light of the nearest lamp: a rim on the lit side, a soft tint, a violet far side ----
+    const p = g.p.slice(), at = (x, y) => (x >= 0 && y >= 0 && x < PW && y < PH ? p[y * PW + x] : null), lo = LOOKS[light >> 1], d = light & 1 ? 1 : -1;
     for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
       const c = at(x, y);
       if (!c) { const n = at(x, y + 1) || at(x + 1, y) || at(x - 1, y) || at(x, y - 1); if (n) g.p[y * PW + x] = edge(n); continue; }
-      if (y > 55) continue;
-      if (!at(x, y - 1) || (!at(x - 1, y) && y < 41)) g.p[y * PW + x] = rimL(c);      // lamp light: top and left
-      else if (!at(x + 1, y)) g.p[y * PW + x] = rimR(c);                             // neon from the right
+      g.p[y * PW + x] = !at(x + d, y) || !at(x, y - 1) ? lo.rim(c) : !at(x + d * 2, y) ? lo.near(c) : !at(x - d, y) ? lo.far(c) : lo.all(c);
     }
     // ---- soft shadow under the feet (two rings); it costs nothing while drawing because it is part of the picture ----
     if (!sit) for (let y = 55; y < PH; y++) for (let x = 2; x < 32; x++) if (!g.p[y * PW + x]) { const q = ((x - 16.5) / 13.5) ** 2 + ((y - 59) / 4) ** 2; if (q < 0.6 || (q < 1 && ((x + y) & 1))) g.p[y * PW + x] = SH1; }
     return asGrid ? g : g.canvas();
   }
   const tint = (to, t) => { const m = new Map(); return (c) => { let v = m.get(c); if (!v) { v = blend(c, to, t); if (m.size > 3000) m.clear(); m.set(c, v); } return v; }; };
-  const edge = tint(OUT, 0.8), rimL = tint('#ffe2a8', 0.34), rimR = tint('#b060ff', 0.26);
+  const edge = tint(OUT, 0.8);
+  // five kinds of light a person can stand in: 0 night, 1 amber lamp, 2 pink, 3 cyan, 4 violet disco. Number in use = kind * 2 + (1 if the lamp is on the right)
+  const LOOKS = [['#8a78e8', 0.42, '#2a1860', 0.3], ['#ffd58a', 0.55, '#ffb45a', 0.1], ['#ff8ac8', 0.62, '#ff5fae', 0.15], ['#7fe8ff', 0.6, '#3fb8f0', 0.14], ['#c49bff', 0.6, '#8a5bff', 0.17]]
+    .map(([rim, a, body, b]) => ({ rim: tint(rim, a), near: tint(rim, a * 0.45), far: tint('#1c0c44', 0.36), all: tint(body, b) }));
   const SH1 = 'rgba(18,8,40,0.55)';
   function blend(a, b, t) { // two '#rrggbb' colours
     const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
@@ -1086,12 +1124,15 @@
   let buildUntil = 0, painted = 0;
   function paintFrame(s, i) {
     const id = s.ctx.createImageData(PW, PH);
-    buildPerson(s.L, FN[i], true).blit(new Uint32Array(id.data.buffer), PW, 0);
-    s.ctx.putImageData(id, i * PW, s.sy); s.have[i] = 1; painted++;
+    buildPerson(s.L, FN[i], true, s.want).blit(new Uint32Array(id.data.buffer), PW, 0);
+    s.ctx.putImageData(id, i * PW, s.sy); s.have[i] = s.want + 1; painted++;
   }
   // returns a picture that is ready: the wanted one, or the last one when this frame's budget is used up (at least one is painted per frame)
   function frameReady(s, i) {
-    if (!s.have[i]) { if (painted && performance.now() > buildUntil) return s.last; paintFrame(s, i); }
+    if (s.have[i] !== s.want + 1) {
+      if (painted && performance.now() > buildUntil) return s.have[i] ? (s.last = i) : s.last;         // no time: show it in the old light, or the last pose
+      paintFrame(s, i);
+    }
     return (s.last = i);
   }
   function spritesFor(g) {
@@ -1108,7 +1149,7 @@
       if (!sh || sh.used >= ROWS) { const c = document.createElement('canvas'); c.width = PW * FN.length; c.height = PH * ROWS; sh = { c, ctx: c.getContext('2d'), used: 0 }; sheets.push(sh); }
       row = { c: sh.c, ctx: sh.ctx, sy: PH * sh.used++ };
     }
-    s = { c: row.c, ctx: row.ctx, sy: row.sy, L: makeLook(g.nick, g.look), have: new Uint8Array(FN.length), last: 0 };
+    s = { c: row.c, ctx: row.ctx, sy: row.sy, L: makeLook(g.nick, g.look), have: new Uint8Array(FN.length), last: 0, want: 2 };
     paintFrame(s, 0);
     SPR_CACHE.set(k, s);
     return s;
@@ -1229,21 +1270,40 @@
   // people talk in twos: first a place where somebody already waits for company
   function chatSpot() { const c = SPOTS.chat, half = c.filter((s, i) => !s.taken && c[i ^ 1].taken); return half.length ? half[Math.floor(Math.random() * half.length)] : freeSpot(c); }
   const useSpot = (a, s, dur) => goTo(a, s.ax != null ? s.ax : s.x, s.ay != null ? s.ay : s.y, s.pose, s, dur);
-  function randomFloor() {
-    for (let i = 0; i < 40; i++) { const x = rnd(10, W - 10), y = rnd(150, H - 8); if (isFree(x, y)) return [x, y]; }
-    return [400, 250];
+  // where a person is, or is going to be
+  const atX = (o) => (o.state === 'walk' && o.tx != null ? o.tx : o.x), atY = (o) => (o.state === 'walk' && o.ty != null ? o.ty : o.y);
+  // 0 = plenty of room; more = somebody close, or exactly above or below (people must not stack into columns)
+  function tight(x, y, me) {
+    let v = 0;
+    for (const o of agents.values()) { if (o === me) continue; const dx = Math.abs(atX(o) - x), dy = Math.abs(atY(o) - y); if (dx < 20 && dy < 20) v += 3 - (dx + dy) / 20; if (dx < 10 && dy < 46) v += 1; }
+    return v;
   }
-  function danceSpot(a) {
-    if (a.state === 'dance') return [Math.max(DANCE.x + 8, Math.min(DANCE.x + DANCE.w - 8, a.x + rnd(-18, 18))), Math.max(DANCE.y + 26, Math.min(DANCE.y + DANCE.h - 2, a.y + rnd(-12, 12)))];
-    return [rnd(DANCE.x + 8, DANCE.x + DANCE.w - 8), rnd(DANCE.y + 26, DANCE.y + DANCE.h - 2)];
+  function roomiest(n, make, me) { let best = null, bv = 1e9; for (let i = 0; i < n; i++) { const q = make(); if (!q) continue; const v = tight(q[0], q[1], me); if (v < bv) { bv = v; best = q; if (!v) break; } } return best; }
+  function randomFloor(me) { return roomiest(14, () => { const x = rnd(12, W - 12), y = rnd(150, H - 8), d = DANCE; return isFree(x, y) && !(x > d.x - 12 && x < d.x + d.w + 12 && y > d.y - 12) ? [x, y] : null; }, me) || [400, 250]; }
+  function danceSpot(a) { return roomiest(12, () => [rnd(DANCE.x + 10, DANCE.x + DANCE.w - 10), rnd(DANCE.y + 30, DANCE.y + DANCE.h - 3)], a); }
+  // neighbours who stand too close drift apart, slowly, a few people per frame
+  let nudgeAt = 0;
+  function nudge(dt) {
+    const all = [...agents.values()], n = all.length; if (n < 2) return;
+    for (let k = 0; k < Math.min(25, n); k++) {
+      const a = all[nudgeAt++ % n]; if (a.spot || (a.state !== 'idle' && a.state !== 'dance')) continue;
+      let px = 0, py = 0;
+      for (const o of all) { if (o === a || o.state === 'walk') continue; const dx = a.x - o.x, dy = a.y - o.y; if (Math.abs(dx) < 16 && Math.abs(dy) < 14) { px += dx < 0 || (dx === 0 && a.phase < o.phase) ? -1 : 1; py += dy < 0 ? -0.5 : 0.5; } else if (Math.abs(dx) < 8 && Math.abs(dy) < 40) px += dx < 0 || (dx === 0 && a.phase < o.phase) ? -0.6 : 0.6; }
+      if (!px && !py) continue;
+      const s = 7 * dt * Math.max(1, n / 25), x = a.x + Math.sign(px) * s, y = a.y + Math.sign(py) * s * 0.6;
+      const ok = (u, v) => isFree(u, v) && (a.state !== 'dance' || (u > DANCE.x + 8 && u < DANCE.x + DANCE.w - 8 && v > DANCE.y + 26 && v < DANCE.y + DANCE.h - 2));
+      if (ok(x, y)) { a.x = x; a.y = y; } else if (ok(x, a.y)) a.x = x; else if (ok(a.x, y)) a.y = y;
+    }
   }
   const danceCap = () => Math.min(Math.floor((DANCE.w * DANCE.h) / 700), Math.max(5, Math.round(agents.size * 0.22)));
   function dancersNow() { let n = 0; for (const x of agents.values()) if (x.state === 'dance' || (x.state === 'walk' && x.next === 'dance')) n++; return n; }
+  function walkers() { let n = 0; for (const o of agents.values()) if (o.state === 'walk') n++; return n; }
   function decide(a) {
+    if (!already && agents.size > 8 && a.state !== 'waitBeer' && walkers() >= agents.size * 0.26) { a.t = rnd(2, 6); return; }      // enough people on their feet: stay a little longer
     release(a);
     a.waiting = false;
     const crowded = dancersNow() >= danceCap();
-    if (a.state === 'dance' && !crowded && Math.random() < 0.55) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(12, 25)); }
+    if (a.state === 'dance' && !crowded && Math.random() < 0.55) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(18, 35)); }
     const p = Math.random();
     let s;
     if (!a.beer && p < 0.10 && (s = freeSpot(SPOTS.order))) return useSpot(a, s, 30);
@@ -1255,12 +1315,12 @@
     if (p < 0.50 && (s = freeSpot(SPOTS.pool))) return useSpot(a, s, rnd(22, 48));
     if (p < 0.56 && (s = freeSpot(SPOTS.games))) return useSpot(a, s, rnd(18, 40));
     if (p < 0.58 && (s = freeSpot(SPOTS.juke))) return useSpot(a, s, rnd(11, 24));
-    if (p < 0.72 && (s = chatSpot())) return useSpot(a, s, rnd(25, 52));
-    if (p < 0.745 && (s = freeSpot(SPOTS.stage))) return useSpot(a, s, rnd(22, 48));
-    if (p < 0.90 && !crowded) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(20, 45)); }
-    const [x, y] = randomFloor();
-    a.phoneOut = Math.random() < 0.3;
-    goTo(a, x, y, 'idle', null, rnd(5, 14));
+    if (p < 0.78 && (s = chatSpot())) return useSpot(a, s, rnd(40, 80));
+    if (p < 0.80 && (s = freeSpot(SPOTS.stage))) return useSpot(a, s, rnd(22, 48));
+    if (p < 0.95 && !crowded) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(20, 45)); }
+    const [x, y] = randomFloor(a);
+    a.phoneOut = Math.random() < 0.45;
+    goTo(a, x, y, 'idle', null, rnd(16, 40));
   }
   function makeAgent(g, atDoor) {
     const pos = atDoor ? [DOOR.x + rnd(-6, 6), DOOR.y + rnd(-3, 3)] : randomFloor();
@@ -1320,15 +1380,16 @@
     if (a.state === 'sitBack' || a.state === 'sitFront') { Q.f = a.state; return; }
     if (a.state === 'dance') {
       const st = (a.phase * 10 | 0) % 5;                   // five styles, one per person
-      if (st === 0) Q.f = n & 1 ? 'dance1' : 'dance2';
-      else if (st === 1) { Q.f = n & 1 ? 'breathe' : 'dance3'; Q.flip = !!(n & 2); }
-      else if (st === 2) { Q.f = n & 1 ? 'cheer' : 'breathe'; Q.dy = n & 1 ? -1.5 : 0; }
-      else if (st === 3) { Q.f = SIDE4[n & 3]; Q.flip = !!((n >> 2) & 1); }
-      else { Q.f = ['wave', 'dance2', 'dance3', 'dance2'][n & 3]; Q.flip = !!((n >> 2) & 1); }
+      const m = n + st, k = m & 3; Q.flip = !!((m >> 1) & 1);
+      if (st === 0) { Q.f = k & 1 ? 'dance2' : 'dance1'; }
+      else if (st === 1) { Q.f = k & 1 ? 'dance1' : 'dance3'; }
+      else if (st === 2) { Q.f = k & 1 ? 'cheer' : 'dance2'; Q.dy = k & 1 ? -2 : 0; }
+      else if (st === 3) { Q.f = ['dance3', 'side1', 'spin', 'side1'][k]; Q.flip = k === 3; }
+      else { Q.f = ['dance3', 'dance2', 'dance1', 'cheer'][k]; Q.dy = k === 3 ? -1.5 : 0; }
       return;
     }
     if (a.state === 'sing') { Q.f = 'sing'; Q.flip = !!((n >> 2) & 1); Q.dy = n & 1 ? -0.5 : 0; return; }
-    if (a.state === 'play') { Q.f = up ? 'play' : 'pool'; Q.flip = !!(Math.floor(t * 2.6) & 1); return; }
+    if (a.state === 'play') { Q.f = up ? 'play' : 'front'; Q.flip = !!(Math.floor(t * 2.6) & 1); return; }
     if (a.state === 'darts') { Q.f = t % 3.2 < 0.35 ? 'bwalk1' : 'bstand'; return; }
     if (a.state === 'pool') { Q.f = 'pool'; Q.flip = a.face < 0; return; }
     if (a.state === 'chat') { // they take turns; alone he looks at his phone
@@ -1351,10 +1412,19 @@
     const y = (a.state === 'sitBack' || a.state === 'sitFront') && s && s.hip != null ? s.hip - 41 / K : snap(a.y - FOOT / K);
     return { x, y, w: UW, h: UH };
   }
+  // which light falls on a place (16-unit cells, worked out once)
+  const LAMPS_ON = [ // x, y, half width, half height, kind
+    [340, 120, 90, 60, 1], [480, 120, 90, 60, 1], [152, 250, 92, 60, 1], [410, 296, 120, 66, 1], [53, 352, 60, 50, 1], [167, 352, 60, 50, 1], [111, 420, 100, 44, 1], [716, 120, 84, 60, 2], [174, 104, 70, 44, 3], [255, 112, 44, 40, 2], [561, 112, 20, 40, 3], [590, 112, 26, 40, 2], [34, 110, 50, 40, 1],
+    [592, 290, 46, 60, 2], [670, 290, 44, 60, 4], [748, 290, 46, 60, 3], [592, 380, 46, 60, 3], [670, 390, 44, 60, 2], [748, 380, 46, 60, 4]
+  ].concat(Scene.TABLES.map((t) => [t.x, t.y, 40, 34, 1]), Scene.BARRELS.map((t) => [t.x, t.y, 34, 28, 1]));
+  const LW = Math.ceil(W / 16), LIT = new Uint8Array(LW * Math.ceil(H / 16));
+  for (let i = 0; i < LIT.length; i++) { const x = (i % LW) * 16 + 8, y = Math.floor(i / LW) * 16 + 8; let b = 0.12, v = 0; for (const [lx, ly, rx, ry, k] of LAMPS_ON) { const q = 1 - ((x - lx) / rx) ** 2 - ((y - ly) / ry) ** 2; if (q > b) { b = q; v = k * 2 + (lx > x ? 1 : 0); } } LIT[i] = v; }
+  const lightOn = (a) => LIT[Math.min(LIT.length - 1, Math.max(0, (a.y >> 4) * LW + (a.x >> 4)))];
   const MUG_X = { stand: 12.5, breathe: 12.5, blink: 12.5, walk1: 12.5, walk2: 12.5, side1: 9, side2: 10, side3: 11, side4: 10, listen: 10 };   // where the hand is; no mug in other poses
   // draws one person (and the mug) in one or two blits; the left-looking picture is the same one, mirrored
   function drawPerson(g, a) {
     poseOf(a);
+    if (a.state !== "walk" || !(time < a.liT)) { a.li = lightOn(a); a.liT = time + 3; } const li = a.li; a.spr.want = li > 1 && Q.flip && a.state !== "dance" && a.state !== "play" && a.state !== "sing" ? li ^ 1 : li;       // dancers turn too often to repaint them
     const b = box(a), i = frameReady(a.spr, FI[Q.f]), y = Q.dy ? snap(b.y + Q.dy) : b.y, f = Q.f, flip = Q.flip;
     if (flip) g.setTransform(-SC, 0, 0, SC, Math.round((2 * b.x + UW) * SC) - OX, -OY);
     g.drawImage(a.spr.c, i * PW, a.spr.sy, PW, PH, b.x, y, UW, UH);
@@ -1493,9 +1563,17 @@
   function drawWeed(g) { const t = ev.t, x = snap(-14 + t * 50), h = Math.abs(Math.sin(t * 3.4)) * 6; g.fillStyle = 'rgba(18,8,40,0.5)'; g.fillRect(x - 5, 185.5, 10, 1.5); g.drawImage(scene.weed[Math.floor(t * 9) & 3], x - 7, snap(172 - h), 14, 14); }
 
   // an arm with an elbow: outline first, then fur, in half-unit steps
-  function limb(g, x0, y0, x1, y1, out, c) {
-    const mx = (x0 + x1) / 2 + out, my = (y0 + y1) / 2 + 1.5;
-    for (const [w, col, o] of [[4.5, OUT, 0], [3.5, c, 0.5]]) { line(g, x0 - 2 + o, y0 - 2 + o, mx - 2 + o, my - 2 + o, w, col); line(g, mx - 2 + o, my - 2 + o, x1 - 2 + o, y1 - 2 + o, w, col); }
+  function limb(g, x0, y0, x1, y1, out, c, l) { // outline, fur, then tufts on both edges; the forearm is lighter
+    const mx = (x0 + x1) / 2 + out, my = (y0 + y1) / 2 + 1.5, parts = [[x0, y0, mx, my], [mx, my, x1, y1]];
+    for (const [w, col, o] of [[5, OUT, 0], [4, c, 0.5]]) for (const q of parts) line(g, q[0] - 2.5 + o, q[1] - 2.5 + o, q[2] - 2.5 + o, q[3] - 2.5 + o, w, col);
+    parts.forEach((q, k) => {
+      const n = Math.max(2, Math.round(Math.hypot(q[2] - q[0], q[3] - q[1]) / 2.5));
+      for (let i = 0; i <= n; i++) {
+        const x = half(q[0] + (q[2] - q[0]) * i / n), y = half(q[1] + (q[3] - q[1]) * i / n), d = i & 1;
+        g.fillStyle = OUT; g.fillRect(x - 3.5, y - 0.5 + d, 1.5, 1.5); g.fillRect(x + 2, y - 1 + d, 1.5, 1.5); g.fillStyle = c; g.fillRect(x - 3, y - 0.5 + d, 1, 1); g.fillRect(x + 2, y - 1 + d, 1, 1);
+        g.fillStyle = k ? l : '#a9a6b4'; g.fillRect(x - 1.5, y - 1 + d, 1, 1.5); if (k) g.fillRect(x, y - 0.5, 1, 1); g.fillStyle = '#5d5a6a'; g.fillRect(x + 1, y + d * 0.5, 0.5, 1.5);
+      }
+    });
   }
   function paw(g, x, y) {
     g.fillStyle = OUT; g.fillRect(x - 3, y - 2.5, 6, 5); g.fillStyle = '#2e2b36'; g.fillRect(x - 2.5, y - 2, 5, 4);
@@ -1512,9 +1590,9 @@
     else if (walking) lx = keep.tx;
     else { const n = Math.floor(time / 2.7) % 5; lx = n === 1 ? cx - 60 : n === 3 ? cx + 60 : null; }
     const look = lx == null || Math.abs(lx - cx) < 12 ? 0 : lx < cx ? -1 : 1;
-    const mood = act === 'catch' ? (ev.t < 1.4 ? 'wow' : 'happy') : keep.sayT > 0.6 && Math.floor(time * 7) & 1 ? 'talk' : act === 'wave' || act === 'hand' || act === 'serve' ? 'happy' : time % 4.3 < 0.14 ? 'blink' : 'open';
+    const mood = act === 'catch' ? (ev.t < 1.4 ? 'wow' : 'happy') : keep.sayT > 0.6 && Math.floor(time * 7) & 1 ? 'talk' : act === 'wave' || act === 'hand' || act === 'serve' ? (keep.t < 0.45 ? 'wink' : 'happy') : act === 'phone' || (keep.lookT > 0 && keep.sayT <= 0) ? (time % 4.3 < 0.14 ? 'blink' : 'think') : act === 'juggle' || act === 'shake' ? 'happy' : act === 'idle' && time % 19 < 1.1 ? 'wink' : time % 4.3 < 0.14 ? 'blink' : 'open';
     const breath = Math.floor(time * 0.9) & 1, tail = Math.floor(time * (walking ? 7 : act === 'wave' ? 5 : 2)) & 3, ear = time % 5.7 < 0.16 || (time + 0.3) % 5.7 < 0.16 ? 1 : 0;
-    g.drawImage(R.body(tail, breath), cx - 16, top, 40, 46);
+    g.drawImage(R.body(tail, breath), cx - 16, top, 46, 46);
     const s = Math.sin(time * 9), ly = top + 24;
     let hl = [cx - 12, 102], hr = [cx + 12, 102];            // paws rest on the counter
     const pouring = act === 'pourFor' || act === 'pourServe', toLeft = keep.target && keep.target.spot && keep.target.x < cx;
@@ -1533,9 +1611,9 @@
       if (sn > -0.1) drawBottle(g, x, y, Math.floor(a * 2) % 3 === 2 ? 2 : Math.floor(a * 2) & 1);
     }
     const armsBehind = act !== 'catch' && act !== 'wave';
-    const arms = () => { limb(g, cx - 9, ly, hl[0], hl[1], -2.5, '#8f8d98'); limb(g, cx + 9, ly, hr[0], hr[1], 2.5, '#787682'); };
+    const arms = () => { limb(g, cx - 9, ly, hl[0], hl[1], -2.5, '#8f8d98', '#d0cdd8'); limb(g, cx + 9, ly, hr[0], hr[1], 2.5, '#787682', '#b4b1bf'); };
     if (armsBehind) arms();
-    g.drawImage(R.head(look, mood, ear), cx - 16 + look, top + breath * 0.5, 40, 22);
+    g.drawImage(R.bigHead(look, mood, ear), cx - 16 + look, top + breath * 0.5, 46, 22);
     if (!armsBehind) arms();
     paw(g, hl[0], hl[1]); paw(g, hr[0], hr[1]);
     // ---- what he holds ----
@@ -1616,7 +1694,7 @@
     const warming = sprQueue.length > 0 || time < 3;      // loading frames say nothing about the device
     if (sprQueue.length) buildSomeSprites(6);
     for (const a of agents.values()) update(a, dt);
-    updateKeep(dt); updateEmotes(dt); updateEvents(dt);
+    updateKeep(dt); nudge(dt); updateEmotes(dt); updateEvents(dt);
 
     const bob = Math.floor(time * 4) % 2;
     const me = mySeat != null ? agents.get(mySeat) : null;
@@ -1653,12 +1731,12 @@
       if (it.fx) { drawWeed(g); continue; }
       const a = it, b = drawPerson(g, a);
       if (a.state === 'pool' && a.spot) {
-        const cx = a.spot.face, cy = 0, hx = b.x + UW / 2, hy = b.y + 18, pull = Math.sin(time * 3 + a.phase) * 2;
-        cues.push([hx - cx * (9 + pull), hy - cy * (9 + pull), hx + cx * (16 - pull), hy + cy * (11 - pull)]);
+        const cx = a.spot.face, cy = 0, hx = b.x + UW / 2, hy = b.y + 16, pull = Math.sin(time * 3 + a.phase) * 2;
+        cues.push([hx - cx * (9 + pull), hy - cy * (9 + pull), hx + cx * (16 - pull), hy + cy * (11 - pull), hx + cx * 6, a.spr.L.skin]);
       }
     }
     // cues are drawn last, so they always lie over the pool table, never under it
-    for (const c of cues) { line(g, c[0], c[1] + 0.5, c[2], c[3] + 0.5, 1, 'rgba(0,0,0,0.35)'); line(g, c[0], c[1], c[2], c[3], 1, '#d9b27a'); g.fillStyle = '#f4f1d0'; g.fillRect(c[2] - 0.5, c[3] - 0.5, 1, 1); }
+    for (const c of cues) { line(g, c[0], c[1] + 0.5, c[2], c[3] + 0.5, 1, 'rgba(0,0,0,0.35)'); line(g, c[0], c[1], c[2], c[3], 1, '#d9b27a'); g.fillStyle = '#f4f1d0'; g.fillRect(c[2] - 0.5, c[3] - 0.5, 1, 1); g.fillStyle = OUT; g.fillRect(c[4] - 1.5, c[1] - 1, 3, 3); g.fillStyle = c[5]; g.fillRect(c[4] - 1, c[1] - 0.5, 2, 2); }
     if (!slowMode) g.drawImage(scene.veil, 0, 0, W, H);
     drawAir(g);
     drawEmotes(g);
@@ -1997,7 +2075,7 @@
   Bar.PER_FLOOR = 100;
   Bar._cam = () => ({ x: cam.x, y: cam.y, z: cam.z, s: SC, density, w: view.width, h: view.height, slowMode, budgetScale });
   Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };
-  Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); updateEmotes(0.05); updateEvents(0.05); } };
+  Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); nudge(0.05); updateEmotes(0.05); updateEvents(0.05); } };
   Bar._event = (k) => { ev.k = null; ev.next = 0; if (k) { ev.k = k; ev.t = 0; if (k === 'bottle') { ev.x = keep.x + 25; keep.act = 'catch'; keep.t = 99; } } };
   Bar._kx = () => keep.x;
   Bar._keep = (act, t) => { keep.act = act; keep.t = t || 5; };

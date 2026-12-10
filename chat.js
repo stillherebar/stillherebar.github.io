@@ -195,6 +195,13 @@ window.Chat = (function () {
     box.replaceChildren(...kids);
   }
   function fmtTime(s) { return new Date(s).toLocaleTimeString(ru() ? 'ru-RU' : 'en-US', { hour: '2-digit', minute: '2-digit' }); }
+  function keeperFace(text) {
+    const mood = /\?\s*$/.test(text) ? 'think' : /🍺|ха|haha|шут|joke|—/i.test(text) ? 'happy' : 'plain';
+    const head = window.Raccoons && Raccoons.head ? Raccoons.head(mood) : null;
+    if (!head) { const f = PX.el('raccoon'); f.className = 'ico x2 face'; return f; }
+    const c = document.createElement('canvas'); c.width = head.width; c.height = head.height; c.className = 'face real'; c.getContext('2d').drawImage(head, 0, 0);
+    return c;
+  }
   function renderMsgs() {
     const box = $('chatMsgs');
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
@@ -206,7 +213,7 @@ window.Chat = (function () {
       const d = mk('div', 'msg' + (m.mine || (me && m.seat === me.seat) ? ' mine' : '') + (m.typing ? ' typing' : ''));
       const who = mk('div', 'who', m.nick); who.append(mk('span', 'when', fmtTime(m.created_at)));
       d.append(who, PX.rich(mk('div'), m.body));
-      if (room && room.kind === 'bot' && !m.mine) { d.classList.add('has-face'); const f = PX.el('raccoon'); f.className = 'ico x2 face'; d.prepend(f); }
+      if (room && room.kind === 'bot' && !m.mine) { d.classList.add('has-face'); d.prepend(keeperFace(m.body)); }
       return d;
     }));
     if (atBottom || msgs.length < 3) box.scrollTop = box.scrollHeight;

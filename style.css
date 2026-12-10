@@ -541,3 +541,79 @@ body.bar-full .modal { z-index: 90; }
 @media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 641px) and (max-width: 860px) { .top .brand small { display: none; } }
 html { overflow-x: clip; }
+
+/* ========== 26. design round 2: nothing lies on the picture ========== */
+/* zoom, music and full screen: on the brick on wide screens, otherwise on a wooden shelf under the picture */
+@media (max-width: 1215px) {
+  .bar-stage:not(.full) .zoom { position: static; flex-direction: row; justify-content: flex-end; gap: 12px; padding: 10px 12px; background: var(--wood-lo); box-shadow: inset 0 2px 0 var(--wood-hi), inset 0 4px 0 var(--wood); }
+}
+@media (hover: none) and (pointer: coarse) {
+  .bar-stage:not(.full) .zoom { display: none; }
+  .bar-stage:not(.full) { background: var(--wood-lo); padding-bottom: 14px; }
+  .bar-stage:not(.full) .enter-pill { position: static; display: flex; width: calc(100% - 28px); margin: 14px 14px 0; transform: none; min-height: 48px; }
+  .bar-stage:not(.full) .enter-pill:active { transform: translateY(2px); }
+}
+/* in the room the zoom keys live in the wooden bar */
+.bar-stage.full .zoom { grid-row: 3; align-self: center; justify-self: end; top: auto; bottom: calc(10px + var(--sab)); right: calc(12px + var(--sar)); gap: 10px; }
+.bar-stage.full .zoom .chip { width: 40px; height: 44px; --b: var(--wood-mid); --hi: var(--wood); --lo: var(--wood-ink); }
+.bar-stage.full .room-bar { padding-left: calc(112px + var(--sal)); padding-right: calc(112px + var(--sar)); }
+@media (max-width: 700px) {
+  .bar-stage.full .zoom .room-only:not([hidden]) { display: none; }
+  .bar-stage.full .zoom { right: calc(8px + var(--sar)); gap: 8px; }
+  .bar-stage.full .room-bar { justify-content: flex-start; padding-left: calc(2px + var(--sal)); padding-right: calc(100px + var(--sar)); }
+  .bar-stage.full .rtab { margin-left: 2px; margin-right: 2px; }
+}
+@media (max-width: 359px) { .rtab { font-size: 0; } .rtab #rBadge { font-size: 16px; } }
+
+/* one yellow key at a time */
+@media (min-width: 641px) { body.cta-in-view:not(.seated) .top #seatBtn { visibility: hidden; } }
+
+/* phone headline: balanced lines, the raccoon whole beside them */
+@media (max-width: 640px) {
+  .hero h1 span { display: block; max-width: 250px; text-wrap: balance; }
+  .peek { right: 0; width: 144px; height: 112px; }
+  .peek canvas { margin-left: -8px; }
+}
+@media (max-width: 374px) { .peek { right: -14px; } }
+
+/* registration: everything in one view, the last key always in reach */
+.sheet:has(#stepNick:not([hidden])) .shot { height: 60px; align-items: flex-start; }
+.sheet:has(#stepNick:not([hidden])) .shot canvas { margin-top: -28px; }
+.sheet:has(#stepNick:not([hidden])) h3 { margin-bottom: 4px; }
+#stepNick { gap: 10px; }
+#stepNick .look-btn { padding: 4px 8px 8px; }
+#takeSeat { position: sticky; bottom: 12px; z-index: 2; }
+.look-btn:not(.on) canvas, .my-look-btn:not(.on) canvas { opacity: 1; }
+.look-btn, .my-look-btn { position: relative; }
+.look-btn.on::after, .my-look-btn.on::after { content: ""; position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; background: var(--i-check) 0 0 / 24px 24px no-repeat; }
+
+/* waiting and errors are visible states, not just text */
+.btn.wait:disabled { opacity: 1; --b: var(--line); --hi: var(--line-hi); --lo: #1d1440; color: var(--text); }
+.btn.wait::before { background-image: var(--ico) !important; opacity: 1 !important; animation: fill 1.2s steps(6) infinite; }
+@keyframes fill { from { clip-path: inset(100% 0 0 0); } 70%, to { clip-path: inset(0); } }
+.sheet p.err { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; color: var(--text); background: #3a1426; box-shadow: 0 -2px 0 var(--red), 0 2px 0 var(--red), -2px 0 0 var(--red), 2px 0 0 var(--red); }
+.sheet p.err:empty { display: none; }
+.sheet p.err.info { background: #16253f; box-shadow: 0 -2px 0 var(--cyan), 0 2px 0 var(--cyan), -2px 0 0 var(--cyan), 2px 0 0 var(--cyan); }
+
+/* calmer rhythm: smaller empty bands */
+.block { padding-top: 40px; }
+footer { margin-top: 40px; }
+.board p, .tab-paper p { line-height: 24px; }
+
+/* the barkeep's real portrait */
+.msg .face.real { width: 48px; height: auto; image-rendering: pixelated; background: var(--ink); }
+.bar-stage.full { grid-template-columns: minmax(0, 1fr); }
+.bar-stage.full .room-bar { min-width: 0; } .rtab { min-width: 0; }
+@media (max-width: 640px) and (orientation: portrait) { .bar-stage:not(.full) #bar { max-height: 50vh; max-height: 50svh; } }
+.sheet, .modal { min-width: 0; }
+.msg .face.real { width: 52px; height: 48px; left: -64px; }
+/* tablets: words left, the raccoon with his ticket right, no empty sky between them and the bar */
+@media (min-width: 641px) and (max-width: 860px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) 264px; gap: 12px 32px; padding-bottom: 32px; }
+  .hero .seat-big { grid-column: 1; grid-row: 2; justify-self: start; align-self: end; }
+  .hero .sub { grid-column: 1; grid-row: 3; align-self: start; }
+  .ticket { grid-column: 2; grid-row: 2 / span 2; width: auto; justify-self: stretch; }
+}
+.ca-label { white-space: nowrap; }
+@media (min-width: 641px) { .top #seatBtn { order: -1; } }                       /* when it hides, nothing moves and no hole stays */
+@media (hover: hover) and (min-width: 701px) { body.bar-full .chat-panel { bottom: calc(var(--room-bar-h) + 14px); height: min(560px, calc(100dvh - var(--room-bar-h) - 90px)); } }
