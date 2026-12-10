@@ -534,3 +534,10 @@ body.bar-full .modal { z-index: 90; }
 @keyframes dots { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-6px); } }
 /* the scene has its own light now: no vignette on top */
 .bar-stage::after { content: none; }
+/* the three street scenes may be cut at the sides, never push the page wider */
+.steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.steps li { min-width: 0; }
+.steps .scene { flex: none; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 641px) and (max-width: 860px) { .top .brand small { display: none; } }
+html { overflow-x: clip; }
