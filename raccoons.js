@@ -243,8 +243,50 @@
     });
   }
 
+  // ===================== the barkeep at the bar: one whole figure (tail, body, shoulders, arms, paws) with one outline =====================
+  // Size of a guest, 2 px per unit. The sheet is 80 x 84 px, he stands at x = 40. l, r: paws in px. up: an arm is raised.
+  const FW = 80, FH = 84, FX = 40;
+  const figs = new Map();
+  function figure(tail, breath, l, r, mood, look) {
+    const key = [tail, breath, l, r, mood, look].join();
+    let c = figs.get(key);
+    if (c) { figs.delete(key); figs.set(key, c); return c; }
+    const g = new Grid(FW, FH), P = (x, y, col) => g.set(x, y, col), E = (...a) => g.ell(...a), dy = breath;
+    // ringed tail beside his hip and shoulder
+    const sway = [-1.2, 0, 1.2, 0][tail], N = 48;
+    const at = (t) => [FX + 11 + 21 * Math.sin(t * 2) - t * t * 8 + sway * t * t * 2, 82 - 43 * t, 3.2 + 3 * Math.sin(Math.min(1, t * 1.25) * 2.2)];
+    for (let i = 0; i <= N; i++) { const t = i / N, [x, y, q] = at(t), dark = !(Math.floor(t * 6.99) & 1); E(x, y, q, 2.4, dark ? '#24222b' : FUR); }
+    for (let i = 0; i <= N; i++) { const t = i / N, [x, y, q] = at(t), dark = !(Math.floor(t * 6.99) & 1); E(x - 1, y, q - 2.2, 1, dark ? '#3a3745' : '#cfccd8'); }
+    // body: shoulders flow into the belly
+    for (let y = 37 + dy; y < FH; y++) {
+      const t = (y - 37 - dy) / 46, w = Math.round(6 + 6 * Math.sqrt(Math.min(1, t * 3.2)) + 3 * t);
+      for (let x = -w; x < w; x++) P(FX + x, y, x > w * 0.5 ? FUR_S : FUR);
+    }
+    E(FX - 0.5, 50 + dy, 5.5, 10, CHEST); E(FX - 0.5, 69, 7.5, 13, '#b8b6c0');
+    for (let k = 0; k < 5; k++) for (let m = 0; m < 3 - Math.abs(k - 2) * 0.7; m++) P(FX - 5 + k * 2, 39 + dy + m, m ? '#d9d6de' : '#f3f1f6');
+    // arms: the same fur grows out of the shoulder, the curve bends at the elbow; no line where it joins the body
+    const arm = (s, h) => {
+      const x0 = FX + s * 8, y0 = 43 + dy, x1 = h[0], y1 = h[1], far = Math.hypot(x1 - x0, y1 - y0), bend = Math.max(0, 22 - far) * 0.45 + 2;
+      const mx = (x0 + x1) / 2 + s * bend, my = (y0 + y1) / 2 + (y1 < y0 ? 3 : 1), col = s < 0 ? FUR : FUR_S, lit = s < 0 ? FUR_L : FUR, n = Math.max(12, Math.round(far * 1.4));
+      const pt = (t) => [(1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * mx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * my + t * t * y1];
+      for (let i = Math.round(n * 0.3); i <= n; i++) { const [x, y] = pt(i / n); E(x + 0.5, y + 1, 3.1, 3.1, FUR_D); }      // a soft shade under the forearm, not an outline
+      for (let i = 0; i <= n; i++) { const [x, y] = pt(i / n); E(x, y, 3.5 - i / n, 3.5 - i / n, col); }
+      for (let i = 2; i <= n - 2; i += 1) { const [x, y] = pt(i / n); P(Math.round(x - 1), Math.round(y - 1), i % 3 ? lit : col); }
+      E(x1, y1, 3, 2.6, '#2e2b36'); P(Math.round(x1) - 2, Math.round(y1) - 1, '#5a5666'); P(Math.round(x1), Math.round(y1) - 2, '#5a5666'); P(Math.round(x1) + 2, Math.round(y1) - 1, '#5a5666');
+    };
+    arm(-1, l); arm(1, r);
+    for (let y = 44, n = 0; y < FH; y += 5, n++) for (let x = FX - 12 + (n % 2) * 3; x < FX + 13; x += 6) { const q = g.get(x, y); if (q === FUR || q === FUR_S) P(x, y, FUR_D); }
+    for (let y = 38; y < FH; y++) for (let x = 0; x < FX - 4; x++) if (g.get(x, y)) { if (g.get(x, y) === FUR) P(x, y, '#d8c6b4'); break; }     // warm lamp light on his left side
+    g.outline(OUT);
+    c = g.canvas();
+    c.getContext('2d').drawImage(head(mood), FX - 13 + look, 16 + dy);
+    figs.set(key, c);
+    if (figs.size > 90) figs.delete(figs.keys().next().value);
+    return c;
+  }
+
   window.Raccoons = {
-    build, body, bigHead, head, BW, BH,
+    build, body, bigHead, head, figure, BW, BH, FW, FH, FX,
     list: [
       { id: 'plain', name: 'Просто енот', about: 'Без одежды и аксессуаров: маска-«капли» вокруг глаз, белые брови, белая мордочка, пушистые щёки, полосатый хвост.' },
       { id: 'party', name: 'Енот с колпаком', about: 'Тот же енот, но с маленьким праздничным колпаком набок: вечеринка кончилась, а колпак остался. Связь с идеей «все ушли».' }

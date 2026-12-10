@@ -1532,7 +1532,7 @@
     }
     ev.t += dt;
     if (ev.k === 'bottle') {                                // wobble 0.9 s, fall 0.5 s, caught, proud until 3.2 s
-      const d = ev.x - 14 - keep.x; if (ev.t > 0.25 && Math.abs(d) > 0.5) keep.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt);
+      const d = ev.x - 10 - keep.x; if (ev.t > 0.25 && Math.abs(d) > 0.5) keep.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt);
       if (ev.t > 3.2) { keep.act = 'idle'; keep.t = 0.5; }
     }
     if (ev.t > { mouse: 9, star: 1.1, weed: 17, bottle: 3.2 }[ev.k]) { ev.k = null; ev.next = rnd(14, 30); }
@@ -1592,47 +1592,44 @@
     const look = lx == null || Math.abs(lx - cx) < 12 ? 0 : lx < cx ? -1 : 1;
     const mood = act === 'catch' ? (ev.t < 1.4 ? 'wow' : 'happy') : keep.sayT > 0.6 && Math.floor(time * 7) & 1 ? 'talk' : act === 'wave' || act === 'hand' || act === 'serve' ? (keep.t < 0.45 ? 'wink' : 'happy') : act === 'phone' || (keep.lookT > 0 && keep.sayT <= 0) ? (time % 4.3 < 0.14 ? 'blink' : 'think') : act === 'juggle' || act === 'shake' ? 'happy' : act === 'idle' && time % 19 < 1.1 ? 'wink' : time % 4.3 < 0.14 ? 'blink' : 'open';
     const breath = Math.floor(time * 0.9) & 1, tail = Math.floor(time * (walking ? 7 : act === 'wave' ? 5 : 2)) & 3, ear = time % 5.7 < 0.16 || (time + 0.3) % 5.7 < 0.16 ? 1 : 0;
-    g.drawImage(R.body(tail, breath), cx - 16, top, 46, 46);
     const s = Math.sin(time * 9), ly = top + 24;
     let hl = [cx - 12, 102], hr = [cx + 12, 102];            // paws rest on the counter
     const pouring = act === 'pourFor' || act === 'pourServe', toLeft = keep.target && keep.target.spot && keep.target.x < cx;
     if (act === 'wipe') hr = [snap(cx + 14 + Math.sin(time * 5) * 6), 103];
     if (act === 'polish') { hl = [cx - 4, 93]; hr = [snap(cx + 3 + Math.sin(time * 10) * 1.5), 91]; }
-    if (act === 'shake') { hl = [cx - 4, snap(top + 25 + s * 4)]; hr = [cx + 4, snap(top + 23 + s * 4)]; }
+    if (act === 'shake') { hl = [cx - 4, snap(top + 32 + s * 3)]; hr = [cx + 4, snap(top + 30 + s * 3)]; }
     if (pouring) { hl = [cx - 15, top + 18]; hr = [cx - 4, 101]; }
-    if (act === 'phone') hr = [cx + 6, top + 27];
+    if (act === 'phone') hr = [cx + 13, top + 26];
     if (act === 'serve') { hl = [cx - 4, 102]; hr = [cx + 4, 102]; }
     if (act === 'hand') { if (toLeft) hl = [cx - 17, 94]; else hr = [cx + 17, 94]; }
     if (act === 'wave') hr = [snap(cx + 17 + s * 2), top + 8];
     if (act === 'juggle') { hl = [cx - 14, snap(top + 24 + Math.sin(time * 7) * 2)]; hr = [cx + 14, snap(top + 24 - Math.sin(time * 7) * 2)]; }
     if (act === 'catch' && ev.t > 0.7) hr = [cx + 15, ev.t < 1.4 ? top + 4 : top + 9];
+    const Z = 0.66, FY = 71, small = (h) => [snap(cx + (h[0] - cx) * Z), snap(104 - (104 - h[1]) * Z)];
+    hl = small(hl); hr = small(hr);
     if (act === 'juggle') for (let i = 0; i < 3; i++) { // three bottles fly a loop over his head
-      const a = time * 4.2 + i * 2.094, sn = Math.sin(a), x = snap(cx + Math.cos(a) * 15), y = snap(sn > 0 ? top + 20 - sn * 24 : top + 20 - sn * 3);
+      const a = time * 4.2 + i * 2.094, sn = Math.sin(a), x = snap(cx + Math.cos(a) * 11), y = snap(sn > 0 ? 93 - sn * 22 : 93 - sn * 2);
       if (sn > -0.1) drawBottle(g, x, y, Math.floor(a * 2) % 3 === 2 ? 2 : Math.floor(a * 2) & 1);
     }
-    const armsBehind = act !== 'catch' && act !== 'wave';
-    const arms = () => { limb(g, cx - 9, ly, hl[0], hl[1], -2.5, '#8f8d98', '#d0cdd8'); limb(g, cx + 9, ly, hr[0], hr[1], 2.5, '#787682', '#b4b1bf'); };
-    if (armsBehind) arms();
-    g.drawImage(R.bigHead(look, mood, ear), cx - 16 + look, top + breath * 0.5, 46, 22);
-    if (!armsBehind) arms();
-    paw(g, hl[0], hl[1]); paw(g, hr[0], hr[1]);
+    const px = (h) => [Math.round((h[0] - cx) * 2) + R.FX, Math.round((h[1] - FY) * 2)];
+    g.drawImage(R.figure(tail, breath, px(hl), px(hr), mood === 'open' || mood === 'wow' ? 'plain' : mood, look), cx - R.FX / 2, FY - lift, R.FW / 2, R.FH / 2);
     // ---- what he holds ----
     const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     if (act === 'wipe') { F(hr[0] - 5, 102, 10, 3, OUT); F(hr[0] - 4.5, 102.5, 9, 2, '#f0ece2'); F(hr[0] - 4.5, 104, 9, 0.5, '#b9b2a4'); F(hr[0] - 2, 102.5, 0.5, 2, P_PINK); F(hr[0] + 2, 102.5, 0.5, 2, P_PINK); }
-    if (act === 'polish') { F(cx - 6.5, 85, 6, 8, OUT); F(cx - 6, 85.5, 5, 7, 'rgba(200,230,255,0.85)'); F(cx - 5.5, 86, 0.5, 5, '#ffffff'); F(hr[0] - 3, 88, 5, 4, '#f0ece2'); F(hr[0] - 3, 91.5, 5, 0.5, '#b9b2a4'); if (time % 1.6 < 0.2) { F(cx - 2, 83, 0.5, 2.5, '#ffffff'); F(cx - 3, 84, 2.5, 0.5, '#ffffff'); } }
-    if (act === 'shake') { const y = hl[1] - 13; F(cx - 4, y - 1, 8, 13, OUT); F(cx - 3.5, y + 2, 7, 9.5, '#c8ccd6'); F(cx - 2.5, y - 0.5, 5, 3, '#8f949f'); F(cx - 3, y + 2, 1, 9, '#ffffff'); F(cx + 2.5, y + 2, 1, 9.5, '#8f949f'); paw(g, hl[0], hl[1]); }
+    if (act === 'polish') { const x = hl[0] - 2.5, y = hl[1] - 6; F(x, y, 5, 7, OUT); F(x + 0.5, y + 0.5, 4, 6, '#c8e6ff'); F(x + 1, y + 1, 0.5, 4, '#ffffff'); F(hr[0] - 2, hr[1] - 2, 4, 3, '#f0ece2'); F(hr[0] - 2, hr[1] + 0.5, 4, 0.5, '#b9b2a4'); if (time % 1.6 < 0.2) { F(x + 4, y - 2, 0.5, 2.5, '#ffffff'); F(x + 3, y - 1, 2.5, 0.5, '#ffffff'); } }
+    if (act === 'shake') { const y = hl[1] - 4; F(cx - 2.5, y - 1, 5, 9, OUT); F(cx - 2, y + 1, 4, 6.5, '#c8ccd6'); F(cx - 1.5, y - 0.5, 3, 2, '#8f949f'); F(cx - 1.5, y + 1.5, 0.5, 5.5, '#ffffff'); F(cx + 1.5, y + 1, 0.5, 6.5, '#8f949f'); }
     if (pouring) {
       const tilt = Math.min(1, (2.6 - keep.t) / 0.6), x = hl[0], y = hl[1];
       F(x - 2.5, y - 10, 5, 10, OUT); F(x - 2, y - 9.5, 4, 9, '#35b56a'); F(x - 2, y - 6, 4, 3, '#e9dcc0'); F(x + 2, y - 11, 4 * tilt, 3, OUT); F(x + 2, y - 10.5, 4 * tilt, 2, '#35b56a');
       if (tilt === 1) { F(x + 6, y - 9, 1, 104 - y + 2, 'rgba(241,184,42,0.95)'); F(x + 6, y - 9, 0.5, 104 - y + 2, '#ffe9a0'); }
       F(x + 4, 95, 6, 9, OUT); F(x + 4.5, 95.5, 5, 8, 'rgba(200,230,255,0.8)'); const fill = Math.max(0, Math.min(6, (2 - keep.t) * 4)); F(x + 4.5, 103.5 - fill, 5, fill, '#f1b82a'); if (fill > 2) F(x + 4.5, 103 - fill, 5, 1.5, '#ffffff');
     }
-    if (act === 'hand') g.drawImage(mugImg, (toLeft ? hl[0] - 5 : hr[0] + 0.5), 85, 5, 6);
-    if (act === 'phone') { const x = hr[0] - 3.5, y = hr[1] - 10; F(x - 0.5, y - 0.5, 7, 10, OUT); F(x, y, 6, 9, '#25222e'); F(x + 2, y + 1.5, 2, 2, '#8d90a3'); F(x + 0.5, y + 8, 5, 0.5, '#5a5666'); F(cx - 5, top + 13, 10, 0.5, 'rgba(159,224,255,0.5)'); }
+    if (act === 'hand') g.drawImage(mugImg, (toLeft ? hl[0] - 5 : hr[0] + 0.5), (toLeft ? hl[1] : hr[1]) - 5, 5, 6);
+    if (act === 'phone') { const x = hr[0] - 1.5, y = hr[1] - 6; F(x - 0.5, y - 0.5, 5, 7.5, OUT); F(x, y, 4, 6.5, '#25222e'); F(x + 1.5, y + 1, 1, 1, '#8d90a3'); F(x + 0.5, y + 5.5, 3, 0.5, '#5a5666'); }
     if (ev.k === 'bottle') {
       const t = ev.t, bx = snap(ev.x);
       if (t < 0.9) drawBottle(g, snap(bx + Math.sin(t * 26) * 0.8), 72, Math.sin(t * 26) > 0 ? 1 : 0);
-      else if (t < 1.4) { const q = (t - 0.9) / 0.5; drawBottle(g, bx, snap(72 - 2 * q - 12 * Math.sin(q * 3.14)), q > 0.3 && q < 0.8 ? 2 : 1); }
+      else if (t < 1.4) { const q = (t - 0.9) / 0.5; drawBottle(g, bx, snap(72 + (hr[1] - 73) * q - 10 * Math.sin(q * 3.14)), q > 0.3 && q < 0.8 ? 2 : 1); }
       else { drawBottle(g, hr[0], hr[1] - 1, 0); if (Math.floor(t * 5) & 1) { F(hr[0] + 5, hr[1] - 12, 0.5, 2, '#fff0a8'); F(hr[0] - 5, hr[1] - 12, 0.5, 2, '#fff0a8'); F(hr[0], hr[1] - 17, 0.5, 2, '#fff0a8'); } }
     }
   }
@@ -1842,7 +1839,7 @@
     if (keep.sayT > 0 && keep.say) bubble(keep.say);
     function bubble(raw) {
       const u = Math.max(1, Math.round(size / 8)), lh = size + 4 * u, pad = 5 * u;      // u = one font pixel
-      const [hx, hy] = toS(keep.x, 70), gap = 13 * v.s;
+      const [hx, hy] = toS(keep.x, 84), gap = 9 * v.s;
       if (hx < -60 || hx > v.w + 60 || hy < -60 || hy > v.h) return;
       const right = v.w - hx - gap > hx - gap || v.w - hx - gap > 170 * u;
       const room = Math.min(132 * u, (right ? v.w - hx : hx) - gap - 2 * pad - 4 * u);
@@ -1880,7 +1877,7 @@
       const b = box(a);
       if (wx >= b.x + 2 && wx <= b.x + b.w - 2 && wy >= b.y && wy <= b.y + b.h - 1) if (!best || a.y > best.y) best = a;
     }
-    if (!best && Math.abs(wx - keep.x) < 14 && wy >= 66 && wy <= 112) return 'barkeep';
+    if (!best && Math.abs(wx - keep.x) < 11 && wy >= 76 && wy <= 112) return 'barkeep';
     return best;
   }
   const touches = new Map();
@@ -2078,6 +2075,7 @@
   Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); nudge(0.05); updateEmotes(0.05); updateEvents(0.05); } };
   Bar._event = (k) => { ev.k = null; ev.next = 0; if (k) { ev.k = k; ev.t = 0; if (k === 'bottle') { ev.x = keep.x + 25; keep.act = 'catch'; keep.t = 99; } } };
   Bar._kx = () => keep.x;
+  Bar._act = (a, x) => { keep.act = a; keep.t = 2; keep.sayT = 0; keep.queue.length = 0; keep.target = null; if (x) keep.x = x; };
   Bar._keep = (act, t) => { keep.act = act; keep.t = t || 5; };
   Bar._grid = () => ({ blocked, GW, GH, CELL, isFree, findPath });
   Bar._debug = () => ({ agents: [...agents.values()].map((a) => ({ s: a.state, x: Math.round(a.x), y: Math.round(a.y), next: a.next, beer: a.beer, path: a.path && a.path.map((p) => p.map(Math.round)), tx: Math.round(a.tx), ty: Math.round(a.ty), from: a.from })), keep: { act: keep.act, orders: keep.orders.length }, mugs: mugs.length });
