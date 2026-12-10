@@ -1,5 +1,6 @@
 // Still Here: page logic. Everything you may need to change is in CONFIG.
 const CONFIG = {
+  aiBarkeep: false,          // true after the "raccoon" server function has its API key (see supabase/functions/raccoon)
   xLink: '',   // new X link (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
@@ -128,8 +129,9 @@ const T = {
   }
 };
 Object.assign(T.en, {
-  bk_name: 'Barkeep raccoon', bk_short: 'Raccoon', bk_note: 'The raccoon is a bot with prepared answers. Ask about the launch, the coin, getting a seat, chats, safety… or order a beer. He has a few secrets too.',
-  bk_hello: 'gm! I\'m the barkeep. Everyone left, I stayed. Ask me anything: launch, address, how to get a seat… or just order a beer 🍺',
+  bk_note_ai: 'The raccoon is an AI bot: he can be wrong, and he never asks for keys or gives financial advice.',
+  bk_name: 'Barkeep raccoon', bk_short: 'Raccoon', bk_note: 'The raccoon is a bot with prepared answers. Jokes, riddles, games, and everything about the bar.',
+  bk_hello: 'gm! Barkeep here. Everyone left, I stayed. Want a joke, a riddle, a game of rock-paper-scissors? Or ask about the bar. The beer is on me 🍺',
   bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'Soon. No date yet. It will be announced here on the site and on our X. No rush, we\'re still here.',
   bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
   bk_buy: 'Not yet. When it launches: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site.',
@@ -147,8 +149,9 @@ Object.assign(T.en, {
   you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off'
 });
 Object.assign(T.ru, {
-  bk_name: 'Бармен-енот', bk_short: 'Енот', bk_note: 'Енот — бот с заготовленными ответами. Спроси про запуск, монету, как занять место, чаты, безопасность… или закажи пиво. У него есть и пара секретов.',
-  bk_hello: 'gm! Я бармен. Все ушли, а я остался. Спрашивай: про запуск, адрес монеты, как занять место… или просто закажи пиво 🍺',
+  bk_note_ai: 'Енот — бот на ИИ: он может ошибаться, никогда не просит ключи и не даёт финансовых советов.',
+  bk_name: 'Бармен-енот', bk_short: 'Енот', bk_note: 'Енот — бот с заготовленными ответами. Анекдоты, загадки, игры и всё про бар.',
+  bk_hello: 'gm! Я бармен. Все ушли, а я остался. Хочешь анекдот, загадку или партию в камень-ножницы? Можно и просто спросить про бар. Пиво с меня 🍺',
   bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Скоро. Даты пока нет, объявим здесь, на сайте, и в X. Не торопимся, мы всё ещё здесь.',
   bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
   bk_buy: 'Пока нельзя. После запуска: Phantom или Solflare, немного SOL, потом pump.fun и адрес с этого сайта.',
@@ -173,6 +176,7 @@ Object.assign(T.en, {
   mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', c_exists: 'You already have a chat with this person: open "Chats".', toast_req: '{nick} wants to chat with you', toast_msg: 'New message from {nick}', toast_open: 'Open', l_terms: 'Terms of use', l_privacy: 'Privacy', l_rules: 'Bar rules', agree_html: 'By taking a seat you agree to the <a href="terms.html" target="_blank">Terms of use</a>, <a href="rules.html" target="_blank">Bar rules</a> and <a href="privacy.html" target="_blank">Privacy policy</a>. 18+.', ch_transfer: '{nick} sent {to} {n} bar coins', tr_btn: 'Send coins', tr_amount: 'Amount', tr_send: 'Send', tr_have: 'You have {n} bar coins', tr_note: 'Think twice about who you send to: transfers can\'t be undone, and the team never asks for coins.', tr_confirm: 'Send {n} bar coins to {nick}? This can\'t be undone.', c_no_points: 'Not enough bar coins.', c_bad_amount: 'Enter an amount above zero.', snd_on: 'Message sound on', snd_off: 'Message sound off', ph_transfer_in: 'from {nick}', ph_transfer_out: 'to {nick}', ph_bonus: 'bonus from the bar', my_points: 'bar coins', ca_label: 'Token address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are in-bar points. They can\'t be bought or sold and have no money value. They are not the $STILLHERE token. Later they may be used for things inside the bar — we\'ll announce it here.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? (your look is picked at random, once)', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   enter_bar: 'Enter the bar', r_me: 'Me', r_keep: 'Barkeep', r_sound: 'Music',
+  names: 'All names', r_sit: 'Sit down', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
   c_send_fail: 'Not sent: no connection. Press Send again — it will not be posted twice.',
   e_lost: 'Sign-in was interrupted: the wallet sent you back to a different browser or tab. Open the site in Safari or Chrome and try again, or use the Phantom browser.',
   e_wallet_fail: 'The wallet could not finish sign-in. Try again.',
@@ -192,6 +196,7 @@ Object.assign(T.ru, {
   mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', c_exists: 'У вас уже есть чат: открой «Чаты».', toast_req: '{nick} хочет с тобой пообщаться', toast_msg: 'Новое сообщение от {nick}', toast_open: 'Открыть', l_terms: 'Условия использования', l_privacy: 'Конфиденциальность', l_rules: 'Правила бара', agree_html: 'Занимая место, ты соглашаешься с <a href="terms.html" target="_blank">Условиями использования</a>, <a href="rules.html" target="_blank">Правилами бара</a> и <a href="privacy.html" target="_blank">Политикой конфиденциальности</a>. 18+.', ch_transfer: '{nick} перевёл {to} {n} монет бара', tr_btn: 'Перевести', tr_amount: 'Сколько', tr_send: 'Перевести', tr_have: 'У тебя {n} монет бара', tr_note: 'Думай, кому переводишь: перевод не отменить, а команда никогда не просит монеты.', tr_confirm: 'Перевести {n} монет бара игроку {nick}? Отменить будет нельзя.', c_no_points: 'Не хватает монет бара.', c_bad_amount: 'Введи сумму больше нуля.', snd_on: 'Звук сообщений включён', snd_off: 'Звук сообщений выключен', ph_transfer_in: 'перевод от {nick}', ph_transfer_out: 'перевод для {nick}', ph_bonus: 'бонус от бара', my_points: 'монет бара', ca_label: 'Адрес монеты:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренние очки бара. Их нельзя купить или продать, у них нет денежной стоимости. Это не токен $STILLHERE. Позже их можно будет использовать внутри бара — объявим здесь.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? (внешность выпадет случайно, выбор один раз)', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   enter_bar: 'Зайти в бар', r_me: 'Я', r_keep: 'Бармен', r_sound: 'Музыка',
+  names: 'Все ники', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
   c_send_fail: 'Не отправлено: нет связи. Нажми «Отправить» ещё раз — дважды не уйдёт.',
   e_lost: 'Вход прервался: кошелёк вернул тебя в другой браузер или вкладку. Открой сайт в Safari или Chrome и попробуй ещё раз, или зайди через браузер Phantom.',
   e_wallet_fail: 'Кошелёк не смог завершить вход. Попробуй ещё раз.',
@@ -225,6 +230,7 @@ function applyLang() {
     rl.minSol ? t('rule_sol', { n: rl.minSol }) : '', rl.minTxs ? t('rule_txs', { n: rl.minTxs }) : '', rl.minDays ? t('rule_days', { n: rl.minDays }) : ''
   ].filter(Boolean)).map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
   if (rulesOff) document.querySelectorAll('[data-i="how2"],[data-i="why1"],[data-i="why1_t"]').forEach((n) => { n.textContent = t(n.dataset.i + '_test'); });
+  if (window.matchMedia && matchMedia('(hover: none)').matches) document.querySelectorAll('[data-i="hint"]').forEach((n) => { n.textContent = t('hint_touch'); });
   Bar.setEmptyText(t('empty'));
   $('agreeNote').innerHTML = t('agree_html');
   renderFloor(); renderMe();
@@ -248,7 +254,7 @@ Bar.init($('bar'), $('tip'), {
   barkeepLines: () => [t('barkeep1'), t('barkeep2'), t('barkeep3')],
   barkeepSay: () => { const s = t('say'); return s[Math.floor(Math.random() * s.length)]; },
   welcome: (nick) => t('welcome', { nick }),
-  cheers: () => (lang === 'ru' ? 'держи! 🍺' : 'here you go! 🍺'),
+  cheers: () => (lang === 'ru' ? 'держи!' : 'here you go!'),
   onSelect: showPerson,
   onBarkeep: () => window.Chat && window.Chat.openBarkeep(),
   onPreviewTap: (g, barkeep) => { enterRoom(); if (g) setTimeout(() => { Bar.focus(g.seat); showPerson(g, innerWidth / 2, innerHeight / 2); }, 120); else if (barkeep && window.Chat) setTimeout(() => window.Chat.openBarkeep(), 120); },
@@ -258,8 +264,8 @@ $('zoomIn').addEventListener('click', () => Bar.zoomBy(1));
 $('zoomOut').addEventListener('click', () => Bar.zoomBy(-1));
 function renderSound() {
   const on = window.Music && Music.isOn();
-  $('soundBtn').textContent = on ? '\u266B' : '\u266A'; $('soundBtn').classList.toggle('on', !!on); $('soundBtn').title = on ? t('sound_on') : t('sound_off');
-  $('tSound').classList.toggle('on', !!on); $('tSoundIcon').textContent = on ? '\u266B' : '\u266A';
+  $('soundBtn').dataset.ico = on ? 'note' : 'note-off'; $('soundBtn').classList.toggle('on', !!on); $('soundBtn').title = on ? t('sound_on') : t('sound_off');
+  $('tSound').classList.toggle('on', !!on); $('tSound').dataset.ico = on ? 'note' : 'note-off';
 }
 $('tSound').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
 $('soundBtn').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
@@ -307,8 +313,8 @@ function syncRoom() {
   if (!$('rFloor')) return;
   $('rFloor').textContent = floor + ' / ' + floorsCount();
   $('rPrev').disabled = floor <= 1; $('rNext').disabled = floor >= floorsCount();
-  $('rCount').textContent = t('guests', { n: fmt(total) }) + (DEMO ? ' · DEMO' : '');
-  $('tMeLabel').textContent = me ? t('r_me') : t('seat_btn');
+  $('rCount').textContent = fmt(total) + (DEMO ? ' DEMO' : ''); $('rCount').title = t('guests', { n: fmt(total) });
+  $('tMeLabel').textContent = me ? t('r_me') : t('r_sit'); $('tMe').dataset.ico = me ? 'user' : 'stool';
   $('tMe').classList.toggle('cta', !me);
   $('rMe').hidden = !me || !Bar.isFull();
 }
@@ -336,33 +342,37 @@ function showPerson(g, cx, cy) {
   const card = $('personCard');
   if (!g) { card.hidden = true; return; }
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const close = mk('button', 'close', '×'); close.type = 'button'; close.addEventListener('click', () => { card.hidden = true; });
+  const close = mk('button', 'close'); close.dataset.ico = 'close'; close.setAttribute('aria-label', 'Close'); close.type = 'button'; close.addEventListener('click', () => { card.hidden = true; });
   const msg = mk('div', 'p-msg', '');
-  const kids = [close, mk('div', 'p-nick', g.nick),
-    mk('div', 'p-meta', t('tip_seat', { n: g.seat }) + ' · ' + t('tip_bal', { v: g.balance == null ? t('soon_short') : fmt(g.balance) }))];
+  const face = document.createElement('canvas'); face.width = 34; face.height = 61; Bar.preview(face, g.nick, g.look);
+  const pic = mk('div', 'p-pic'), who = mk('div'), top = mk('div', 'p-top');
+  pic.append(face);
+  who.append(mk('div', 'p-nick', g.nick), mk('div', 'p-meta', t('tip_seat', { n: g.seat })), mk('div', 'p-meta', t('tip_bal', { v: g.balance == null ? t('soon_short') : fmt(g.balance) })));
+  top.append(pic, who);
+  const kids = [close, top];
   const stack = mk('div', 'stack');
   const say = (text, bad) => { msg.textContent = text; msg.className = 'p-msg' + (bad ? ' bad' : ''); };
   if (DEMO) {
-    const b = mk('button', 'btn', t('p_demo_invite')); b.type = 'button';
+    const b = mk('button', 'btn', t('p_demo_invite')); b.dataset.ico = 'chat'; b.type = 'button';
     b.addEventListener('click', () => { card.hidden = true; window.Chat.demoInvite(g); });
     stack.append(b); say(t('demo', { n: fmt(DEMO) }), true);
   } else if (!me) {
-    const b = mk('button', 'btn', t('seat_btn')); b.type = 'button'; b.addEventListener('click', () => { card.hidden = true; openReg(); });
+    const b = mk('button', 'btn', t('seat_btn')); b.dataset.ico = 'stool'; b.type = 'button'; b.addEventListener('click', () => { card.hidden = true; openReg(); });
     stack.append(b); say(t('p_need_seat'));
   } else if (g.seat === me.seat) {
     say(t('p_you'));
   } else {
     const act = async (fn) => { stack.querySelectorAll('button').forEach((b) => { b.disabled = true; }); const err = await fn(); stack.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return err; };
-    const inv = mk('button', 'btn', t('p_new_chat')); inv.type = 'button';
+    const inv = mk('button', 'btn', t('p_new_chat')); inv.dataset.ico = 'chat'; inv.type = 'button';
     inv.addEventListener('click', async () => { const e = await act(() => window.Chat.invite(g.seat, null)); if (e === 'opened') { card.hidden = true; return; } if (e === 'exists') { say(t('c_exists')); return; } say(e ? t('c_' + e) : t('p_sent'), !!e); });
     stack.append(inv);
     for (const room of (window.Chat ? window.Chat.rooms() : [])) {
       if (room.members.length >= 10 || room.members.some((m) => m.seat === g.seat)) continue;
-      const b = mk('button', 'btn ghost', t('p_to_group', { name: window.Chat.name(room) })); b.type = 'button';
+      const b = mk('button', 'btn ghost', t('p_to_group', { name: window.Chat.name(room) })); b.dataset.ico = 'plus'; b.type = 'button';
       b.addEventListener('click', async () => { const e = await act(() => window.Chat.invite(g.seat, room.id)); say(e ? t('c_' + e) : t('p_sent'), !!e); });
       stack.append(b);
     }
-    const blk = mk('button', 'btn ghost', t('p_block')); blk.type = 'button';
+    const blk = mk('button', 'btn ghost', t('p_block')); blk.dataset.ico = 'block'; blk.type = 'button';
     blk.addEventListener('click', async () => { const e = await act(() => window.Chat.block(g.seat)); say(e ? t('c_' + e) : t('p_blocked'), !!e); });
     stack.append(blk);
   }
@@ -425,7 +435,7 @@ $('findForm').addEventListener('submit', async (e) => {
     const { data } = await sb.rpc('find_guest', { p_nick: q });
     hit = data;
   }
-  if (!hit) { $('findInput').select(); $('findInput').setCustomValidity(t('not_found')); $('findInput').reportValidity(); setTimeout(() => $('findInput').setCustomValidity(''), 2500); return; }
+  if (!hit) { const f = $('findInput'); f.value = ''; f.classList.add('bad'); f.placeholder = t('not_found'); setTimeout(() => { f.classList.remove('bad'); f.placeholder = t('find_ph'); f.value = f.value || q; }, 2500); return; }
   goFloor(hit.floor, hit.seat);
   if (!Bar.isFull()) $('bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
@@ -453,7 +463,8 @@ async function loadPointsHistory() {
 let lastPointsKey = '';
 function renderMe() {
   $('seatBtn').textContent = me ? t('my_seat_btn') : t('seat_btn');
-  $('myCard').hidden = !me;
+  $('myCard').hidden = !me; document.body.classList.toggle('seated', !!me);
+  if (me) Bar.preview($('myFace'), me.nick, me.look);
   Bar.setMe(me ? me.seat : null);
   syncRoom();
   window.dispatchEvent(new CustomEvent('sh:me'));
@@ -637,6 +648,17 @@ let regLook = null;
 function renderRegLook() {
   document.querySelectorAll('.look-btn').forEach((b) => b.classList.toggle('on', b.dataset.look === regLook));
 }
+// the windows on the "who are you" buttons: the chosen character tries on looks, because the real one is drawn by lot
+const lookT = {};
+function dressUp(btn, spin) {
+  const c = btn.querySelector('canvas'), list = Bar.PRESETS[btn.dataset.look]; if (!c || !list) return;
+  let i = 0; const draw = () => Bar.preview(c, 'guest', list[i % list.length]);
+  draw(); clearInterval(lookT[btn.dataset.look]);
+  if (spin && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) lookT[btn.dataset.look] = setInterval(() => { if (!btn.offsetParent || !btn.classList.contains('on')) return; i++; draw(); }, 600);
+}
+document.querySelectorAll('.look-btn').forEach((b) => dressUp(b, true));
+document.querySelectorAll('.my-look-btn').forEach((b) => dressUp(b, false));
+document.querySelectorAll('[data-click]').forEach((b) => b.addEventListener('click', () => $(b.dataset.click).click()));
 document.querySelectorAll('.look-btn').forEach((b) => b.addEventListener('click', () => { regLook = b.dataset.look; renderRegLook(); }));
 document.querySelectorAll('.my-look-btn').forEach((b) => b.addEventListener('click', async () => {
   if (!me || !sb || me.look) return;

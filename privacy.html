@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy · Конфиденциальность — Still Here</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="legal.css?v=1">
+<meta name="theme-color" content="#0b0717">
+<link rel="stylesheet" href="style.css?v=19">
+<script src="icons.js?v=1"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./">STILL HERE<small>$STILLHERE</small></a>
-  <nav><button class="chip" id="langBtn" type="button">EN</button><a class="chip" href="./" data-lang="ru">← В бар</a><a class="chip" href="./" data-lang="en" hidden>← Back to the bar</a></nav>
+  <a class="brand" data-ico="raccoon" href="./">STILL HERE<small>$STILLHERE</small></a>
+  <nav><button class="chip" id="langBtn" type="button">EN</button><a class="chip" data-ico="back" href="./" data-lang="ru">В бар</a><a class="chip" data-ico="back" href="./" data-lang="en" hidden>Back to the bar</a></nav>
 </div></header>
 <main class="wrap legal">
 
@@ -51,7 +51,7 @@
 <ul>
   <li><b>Supabase</b> — база данных и вход: там лежат данные выше.</li>
   <li><b>GitHub Pages</b> — хостинг страниц сайта.</li>
-  <li><b>jsDelivr</b> и <b>Google Fonts</b> — загрузка библиотек и шрифта.</li>
+  <li><b>jsDelivr</b> — загрузка библиотек.</li>
   <li><b>Публичные узлы Solana (RPC)</b> — проверка кошелька и балансов.</li>
   <li>Кошельки <b>Phantom</b> / <b>Solflare</b> — подпись при входе.</li>
 </ul>
@@ -103,7 +103,7 @@
 <ul>
   <li><b>Supabase</b> — database and sign-in: the data above lives there.</li>
   <li><b>GitHub Pages</b> — hosting of the site pages.</li>
-  <li><b>jsDelivr</b> and <b>Google Fonts</b> — libraries and the font.</li>
+  <li><b>jsDelivr</b> — libraries.</li>
   <li><b>Public Solana RPC nodes</b> — wallet and balance checks.</li>
   <li><b>Phantom</b> / <b>Solflare</b> wallets — the sign-in signature.</li>
 </ul>
@@ -120,7 +120,7 @@
 </article>
 
 </main>
-<footer><div class="wrap legal-links"><a href="terms.html">Условия · Terms</a> · <a href="privacy.html">Конфиденциальность · Privacy</a> · <a href="rules.html">Правила бара · Bar rules</a></div></footer>
+<footer><div class="wrap foot"><div class="legal-links"><a href="terms.html">Условия · Terms</a><a href="privacy.html">Конфиденциальность · Privacy</a><a href="rules.html">Правила бара · Bar rules</a></div></div></footer>
 <script src="legal.js?v=1"></script>
 </body>
 </html>

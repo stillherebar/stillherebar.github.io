@@ -3,199 +3,230 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0717">
 <title>Still Here ($STILLHERE)</title>
 <meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="legal.css?v=1">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="lastcall-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css?v=19">
+<script src="icons.js?v=1"></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap">
-    <div class="brand">STILL HERE<small>$STILLHERE</small></div>
+    <div class="brand" data-ico="raccoon">STILL HERE<small>$STILLHERE</small></div>
     <nav>
-      <a class="chip hide-sm" id="xLink" href="#" target="_blank" rel="noopener" hidden>X</a>
+      <a class="chip sq" id="xLink" data-ico="x" href="#" target="_blank" rel="noopener" aria-label="X" hidden></a>
       <button class="chip" id="langBtn" type="button">RU</button>
-      <button class="btn" id="seatBtn" type="button" data-i="seat_btn">Take a seat</button>
+      <button class="btn chat-btn" id="chatBtn" data-ico="chat" type="button"><span data-i="chats">Chats</span><b id="chatBadge"></b></button>
+      <button class="btn" id="seatBtn" data-ico="stool" type="button" data-i="seat_btn">Take a seat</button>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
-    <p data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
-    <div class="soon" data-i="soon">COMING SOON</div>
-    <div class="ca-box">
-      <span class="ca-label" data-i="ca_label">Token address:</span>
-      <span class="ca-value" id="caValue" data-i="soon_short">soon</span>
+    <div class="wrap">
+      <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
+      <button class="btn big seat-big" data-ico="stool" type="button" data-click="seatBtn" data-i="seat_btn">Take a seat</button>
+      <p class="sub" data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
+      <div class="ticket">
+        <div class="holder" aria-hidden="true"><canvas data-raccoon="plain"></canvas></div>
+        <div class="soon" data-i="soon">COMING SOON</div>
+        <div class="ca-box">
+          <span class="ca-label" data-i="ca_label">Token address:</span>
+          <span class="ca-value" id="caValue" data-i="soon_short">soon</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="bar-box">
-    <div class="bar-controls">
-      <div class="floors">
-        <button class="chip" id="prevFloor" type="button" aria-label="Previous floor">&#9664;</button>
-        <div class="floor-label" id="floorLabel">Floor 1 / 1</div>
-        <button class="chip" id="nextFloor" type="button" aria-label="Next floor">&#9654;</button>
-      </div>
-      <div class="count" id="count"></div>
-      <label class="toggle"><input type="checkbox" id="namesToggle"> <span data-i="names">Show all names</span></label>
-      <form class="find" id="findForm">
-        <input id="findInput" maxlength="16" autocomplete="off" data-ph="find_ph" placeholder="Find a nick">
-        <button class="chip" type="submit" data-i="find">Find</button>
-      </form>
-    </div>
-    <div class="bar-scroll">
-      <div class="bar-stage" id="barStage">
-        <canvas id="bar" role="img" aria-label="Still Here bar"></canvas>
-        <div class="room-hud">
-          <button class="rbtn" id="roomExit" type="button" aria-label="Leave the bar">&#x2715;</button>
-          <div class="room-floor">
-            <button class="rbtn sm" id="rPrev" type="button" aria-label="Previous floor">&#9664;</button>
-            <span id="rFloor"></span>
-            <button class="rbtn sm" id="rNext" type="button" aria-label="Next floor">&#9654;</button>
+    <div class="peek" aria-hidden="true"><canvas data-raccoon="plain"></canvas></div>
+    <div class="wrap">
+      <div class="awning" aria-hidden="true"></div>
+      <div class="bar-scroll">
+        <div class="bar-stage" id="barStage">
+          <canvas id="bar" role="img" aria-label="Still Here bar"></canvas>
+          <div class="room-hud">
+            <button class="rbtn" id="roomExit" data-ico="close" type="button" aria-label="Leave the bar"></button>
+            <div class="room-floor">
+              <button class="rbtn sm" id="rPrev" data-ico="left" type="button" aria-label="Previous floor"></button>
+              <span id="rFloor"></span>
+              <button class="rbtn sm" id="rNext" data-ico="right" type="button" aria-label="Next floor"></button>
+            </div>
+            <span class="room-count"><i class="ico" data-ico="user" aria-hidden="true"></i><span id="rCount"></span></span>
           </div>
-          <span class="room-count" id="rCount"></span>
+          <div class="zoom">
+            <button class="chip sq" id="zoomIn" data-ico="plus" type="button" aria-label="Zoom in"></button>
+            <button class="chip sq" id="zoomOut" data-ico="minus" type="button" aria-label="Zoom out"></button>
+            <button class="chip sq room-only" id="rMe" data-ico="target" type="button" aria-label="Find me" hidden></button>
+            <button class="chip sq sound inline-only" id="soundBtn" data-ico="note-off" type="button" aria-label="Music"></button>
+            <button class="chip sq inline-only" id="fullBtn" data-ico="expand" type="button" aria-label="Enter the bar"></button>
+          </div>
+          <button class="btn enter-pill" id="enterPill" data-ico="door" type="button" data-i="enter_bar">Enter the bar</button>
+          <nav class="room-bar">
+            <button class="rtab" id="tChats" data-ico="chat" type="button"><span data-i="chats">Chats</span><b id="rBadge"></b></button>
+            <button class="rtab" id="tMe" data-ico="stool" type="button"><span id="tMeLabel"></span></button>
+            <button class="rtab" id="tKeep" data-ico="raccoon" type="button"><span data-i="r_keep">Barkeep</span></button>
+            <button class="rtab" id="tSound" data-ico="note-off" type="button"><i id="tSoundIcon" hidden></i><span data-i="r_sound">Music</span></button>
+          </nav>
+          <div id="tip" hidden></div>
+          <div id="personCard" class="person" hidden></div>
         </div>
-        <div class="zoom">
-          <button class="chip" id="zoomIn" type="button" aria-label="Zoom in">+</button>
-          <button class="chip" id="zoomOut" type="button" aria-label="Zoom out">&minus;</button>
-          <button class="chip room-only" id="rMe" type="button" aria-label="Find me" hidden>&#9678;</button>
-          <button class="chip sound inline-only" id="soundBtn" type="button" aria-label="Music">&#9834;</button>
-          <button class="chip inline-only" id="fullBtn" type="button" aria-label="Enter the bar">&#x2922;</button>
+      </div>
+      <div class="bar-controls">
+        <div class="floors">
+          <button class="chip sq" id="prevFloor" data-ico="left" type="button" aria-label="Previous floor"></button>
+          <div class="floor-label" id="floorLabel">Floor 1 / 1</div>
+          <button class="chip sq" id="nextFloor" data-ico="right" type="button" aria-label="Next floor"></button>
         </div>
-        <button class="enter-pill" id="enterPill" type="button" data-i="enter_bar">Enter the bar</button>
-        <nav class="room-bar">
-          <button class="rtab" id="tChats" type="button"><i>&#x1F4AC;</i><span data-i="chats">Chats</span><b id="rBadge"></b></button>
-          <button class="rtab" id="tMe" type="button"><i>&#x1FA91;</i><span id="tMeLabel"></span></button>
-          <button class="rtab" id="tKeep" type="button"><i>&#x1F99D;</i><span data-i="r_keep">Barkeep</span></button>
-          <button class="rtab" id="tSound" type="button"><i id="tSoundIcon">&#9834;</i><span data-i="r_sound">Music</span></button>
-        </nav>
-        <div id="tip" hidden></div>
-        <div id="personCard" class="person" hidden></div>
+        <div class="count" id="count"></div>
+        <label class="toggle"><input type="checkbox" id="namesToggle"><span data-i="names">All names</span></label>
+        <form class="find" id="findForm">
+          <input id="findInput" maxlength="16" autocomplete="off" data-ph="find_ph" placeholder="Find a nick" aria-label="Find a nick">
+          <button class="chip" data-ico="search" type="submit" data-i="find">Find</button>
+        </form>
+      </div>
+      <div class="bar-notes">
+        <div class="demo-note" id="demoNote" data-ico="warn" hidden></div>
+        <p class="hint" data-ico="eye" data-i="hint">Hover over anyone to see who they are. Click a person to invite them to a chat. Zoom with + / − and drag to look around.</p>
       </div>
     </div>
-    <div class="demo-note" id="demoNote" hidden></div>
-    <p class="hint" data-i="hint">Hover over anyone to see who they are. Click a person to invite them to a chat. Zoom with + / − and drag to look around.</p>
   </section>
+  <div class="pave" aria-hidden="true"></div>
 
   <section class="me" id="myCard" hidden>
-    <h2 data-i="my_t">Your seat</h2>
-    <div class="stats">
-      <div class="stat"><b id="mySeat">#0</b><span data-i="my_seat">seat</span></div>
-      <div class="stat"><b id="myFloor">1</b><span data-i="my_floor">floor</span></div>
-      <div class="stat"><b id="myRefs">0</b><span data-i="my_refs">friends you brought</span></div>
-      <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
-      <div class="stat"><b id="myPoints">0</b><span data-i="my_points">bar coins</span></div>
-    </div>
-    <p class="ok" id="myWallet"></p>
-    <div class="stack look-choice my-look" id="myLookBox" hidden>
-      <span class="look-label" data-i="look_once">Choose once: who are you?</span>
-      <div class="gender-row">
-        <button type="button" class="chip my-look-btn" data-look="m" data-i="look_m">Man</button>
-        <button type="button" class="chip my-look-btn" data-look="f" data-i="look_f">Woman</button>
+    <div class="wrap"><div class="tab-paper">
+      <h2 data-i="my_t">Your seat</h2>
+      <canvas class="face" id="myFace" width="34" height="61" aria-hidden="true"></canvas>
+      <div>
+        <div class="stats">
+          <div class="stat"><b id="mySeat">#0</b><span data-i="my_seat">seat</span></div>
+          <div class="stat"><b id="myFloor">1</b><span data-i="my_floor">floor</span></div>
+          <div class="stat"><b id="myRefs">0</b><span data-i="my_refs">friends you brought</span></div>
+          <div class="stat"><b id="myBal">-</b><span>$STILLHERE</span></div>
+          <div class="stat"><b id="myPoints">0</b><span data-i="my_points">bar coins</span></div>
+        </div>
+        <p class="ok" id="myWallet"></p>
+        <div class="stack look-choice my-look" id="myLookBox" hidden>
+          <span class="look-label" data-i="look_once">Choose once: who are you?</span>
+          <div class="gender-row">
+            <button type="button" class="chip my-look-btn" data-look="m"><canvas width="34" height="61" aria-hidden="true"></canvas><span data-i="look_m">Man</span></button>
+            <button type="button" class="chip my-look-btn" data-look="f"><canvas width="34" height="61" aria-hidden="true"></canvas><span data-i="look_f">Woman</span></button>
+          </div>
+        </div>
+        <p class="hint" id="refHint">Bring a friend to the bar with your link.</p>
+        <p class="hint small" data-i="points_note">Bar coins are the bar's own currency.</p>
+        <details class="points-history" id="pointsBox">
+          <summary data-i="points_hist">Bar coins history</summary>
+          <ul id="pointsList"></ul>
+        </details>
+        <div class="ref">
+          <input id="refLink" readonly aria-label="Link">
+          <button class="btn" id="copyRef" data-ico="copy" type="button" data-i="copy">Copy</button>
+          <button class="btn ghost" id="findMe" data-ico="target" type="button" data-i="find_me">Find me</button>
+          <button class="btn ghost" id="logout" data-ico="exit" type="button" data-i="logout">Log out</button>
+        </div>
       </div>
-    </div>
-    <p class="hint" id="refHint">Bring a friend to the bar with your link.</p>
-    <p class="hint small" data-i="points_note">Bar coins are the bar's own currency.</p>
-    <details class="points-history" id="pointsBox">
-      <summary data-i="points_hist">Bar coins history</summary>
-      <ul id="pointsList"></ul>
-    </details>
-    <div class="ref">
-      <input id="refLink" readonly>
-      <button class="btn" id="copyRef" type="button" data-i="copy">Copy</button>
-      <button class="btn ghost" id="findMe" type="button" data-i="find_me">Find me</button>
-      <button class="btn ghost" id="logout" type="button" data-i="logout">Log out</button>
+    </div></div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2 data-i="how_t">How to get a seat</h2>
+      <ol class="steps">
+        <li><div class="shot"><canvas class="scene" data-scene="wallet" aria-hidden="true"></canvas></div><b data-i="how1_t">1. Connect a wallet</b><p data-i="how1">Phantom or Solflare. You sign a free message. No funds move, nothing is approved.</p></li>
+        <li><div class="shot"><canvas class="scene" data-scene="door" aria-hidden="true"></canvas></div><b data-i="how2_t">2. Pass the door check</b><p data-i="how2">Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.</p></li>
+        <li><div class="shot"><canvas class="scene" data-scene="seat" aria-hidden="true"></canvas></div><b data-i="how3_t">3. Pick a nick</b><p data-i="how3">Your pixel character walks into the bar with your nick. Bring friends with your link.</p></li>
+      </ol>
     </div>
   </section>
 
   <section class="block">
-    <h2 data-i="how_t">How to get a seat</h2>
-    <div class="cards">
-      <div class="card"><b data-i="how1_t">1. Connect a wallet</b><p data-i="how1">Phantom or Solflare. You sign a free message. No funds move, nothing is approved.</p></div>
-      <div class="card"><b data-i="how2_t">2. Pass the door check</b><p data-i="how2">Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.</p></div>
-      <div class="card"><b data-i="how3_t">3. Pick a nick</b><p data-i="how3">Your pixel character walks into the bar with your nick. Bring friends with your link.</p></div>
-    </div>
-  </section>
-
-  <section class="block">
-    <h2 data-i="why_t">Why the door check?</h2>
-    <div class="cards">
-      <div class="card"><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></div>
-      <div class="card"><b data-i="why2_t">Your wallet stays private</b><p data-i="why2">Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.</p></div>
-      <div class="card"><b data-i="why3_t">The barkeep</b><p data-i="why3">The raccoon behind the bar is ours. He's not a guest and never counts as one. He just stays.</p></div>
+    <div class="wrap why">
+      <canvas class="keeper" data-raccoon="plain" aria-hidden="true"></canvas>
+      <div class="board">
+        <h2 data-i="why_t">Why the door check?</h2>
+        <ul>
+          <li><i class="ico x2" data-ico="shield" aria-hidden="true"></i><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></li>
+          <li><i class="ico x2" data-ico="lock" aria-hidden="true"></i><b data-i="why2_t">Your wallet stays private</b><p data-i="why2">Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.</p></li>
+          <li><i class="ico x2" data-ico="raccoon" aria-hidden="true"></i><b data-i="why3_t">The barkeep</b><p data-i="why3">The raccoon behind the bar is ours. He's not a guest and never counts as one. He just stays.</p></li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap links-row">
-    <span class="chip link-soon" aria-disabled="true">X <small data-i="soon_short">soon</small></span>
-    <span class="chip link-soon" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
+  <div class="wrap foot">
+    <div class="links-row">
+      <span class="chip link-soon" data-ico="x" aria-disabled="true">X <small data-i="soon_short">soon</small></span>
+      <span class="chip link-soon" data-ico="pill" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
+    </div>
+    <div class="legal-links">
+      <a href="terms.html" data-i="l_terms">Terms of use</a><a href="privacy.html" data-i="l_privacy">Privacy</a><a href="rules.html" data-i="l_rules">Bar rules</a>
+    </div>
+    <div class="disclaimer" data-ico="warn" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
   </div>
-  <div class="wrap legal-links">
-    <a href="terms.html" data-i="l_terms">Terms of use</a> · <a href="privacy.html" data-i="l_privacy">Privacy</a> · <a href="rules.html" data-i="l_rules">Bar rules</a>
-  </div>
-  <div class="wrap" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
 </footer>
 
 <div class="modal" id="regModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="regTitle">
-    <button class="close" id="closeReg" type="button" aria-label="Close">&times;</button>
-    <h3 id="regTitle" data-i="reg_t">Take a seat</h3>
-    <div id="stepConnect" class="stack">
-      <p data-i="reg_intro">The door checks that your wallet is real:</p>
-      <ul id="rulesList"></ul>
-      <p class="note" data-i="reg_sign">Signing is free and only proves the wallet is yours. No funds move.</p>
-      <button class="btn" id="connectPhantom" type="button" data-i="connect_phantom">Connect Phantom</button>
-      <button class="btn ghost" id="connectSolflare" type="button" data-i="connect_solflare">Connect Solflare</button>
-      <div id="linkStep" class="stack" hidden>
-        <p class="ok big-ok" id="linkOk"></p>
-        <p class="note" id="linkHint"></p>
-        <button class="btn" id="signBtn" type="button">Confirm sign-in</button>
-        <button class="btn ghost" id="linkReset" type="button" data-i="other_wallet">Another wallet</button>
-      </div>
-      <div id="mobileBox" class="mobile-box" hidden>
-        <a class="small-link" id="openPhantom" href="#" data-i="mob_alt">Or open the site inside the Phantom browser</a>
-        <a id="openSolflare" href="#" hidden></a>
-      </div>
-    </div>
-    <form id="stepNick" class="stack" hidden>
-      <p class="ok" id="walletOk"></p>
-      <div class="field">
-        <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
-        <input id="nickInput" maxlength="16" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-      </div>
-      <div class="stack look-choice">
-        <span class="look-label" data-i="look_label">Who are you?</span>
-        <div class="gender-row">
-          <button type="button" class="chip look-btn" data-look="m" data-i="look_m">Man</button>
-          <button type="button" class="chip look-btn" data-look="f" data-i="look_f">Woman</button>
+    <button class="close" id="closeReg" data-ico="close" type="button" aria-label="Close"></button>
+    <div class="shot" aria-hidden="true"><canvas class="scene" data-scene="door" data-w="208" data-empty></canvas></div>
+    <div class="in">
+      <h3 id="regTitle" data-i="reg_t">Take a seat</h3>
+      <div id="stepConnect" class="stack">
+        <p data-i="reg_intro">The door checks that your wallet is real:</p>
+        <ul id="rulesList"></ul>
+        <p class="note" data-ico="info" data-i="reg_sign">Signing is free and only proves the wallet is yours. No funds move.</p>
+        <button class="btn" id="connectPhantom" data-ico="wallet" type="button" data-i="connect_phantom">Connect Phantom</button>
+        <button class="btn ghost" id="connectSolflare" data-ico="wallet" type="button" data-i="connect_solflare">Connect Solflare</button>
+        <div id="linkStep" class="stack" hidden>
+          <p class="ok big-ok" id="linkOk"></p>
+          <p class="note" id="linkHint"></p>
+          <button class="btn" id="signBtn" data-ico="check" type="button">Confirm sign-in</button>
+          <button class="btn ghost" id="linkReset" type="button" data-i="other_wallet">Another wallet</button>
+        </div>
+        <div id="mobileBox" class="stack" hidden>
+          <a class="small-link" id="openPhantom" href="#" data-i="mob_alt">Or open the site inside the Phantom browser</a>
+          <a id="openSolflare" href="#" hidden></a>
         </div>
       </div>
-      <p class="note" id="invitedBy" hidden></p>
-      <p class="note" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
-      <p class="note agree" id="agreeNote"></p>
-      <button class="btn" id="takeSeat" type="submit" data-i="take">Take my seat</button>
-    </form>
-    <p class="err" id="regErr" role="alert" aria-live="assertive"></p>
+      <form id="stepNick" class="stack" hidden>
+        <p class="ok" id="walletOk"></p>
+        <div class="field">
+          <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
+          <input id="nickInput" maxlength="16" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="look-choice">
+          <span class="look-label" data-i="look_label">Who are you?</span>
+          <div class="gender-row">
+            <button type="button" class="chip look-btn" data-look="m"><canvas width="34" height="61" aria-hidden="true"></canvas><span data-i="look_m">Man</span></button>
+            <button type="button" class="chip look-btn" data-look="f"><canvas width="34" height="61" aria-hidden="true"></canvas><span data-i="look_f">Woman</span></button>
+          </div>
+        </div>
+        <p class="note" id="invitedBy" data-ico="user" hidden></p>
+        <p class="note" data-ico="eye" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
+        <p class="note agree" id="agreeNote"></p>
+        <button class="btn" id="takeSeat" data-ico="stool" type="submit" data-i="take">Take my seat</button>
+      </form>
+      <p class="err" id="regErr" role="alert" aria-live="assertive"></p>
+    </div>
   </div>
 </div>
 
-<button class="chat-btn" id="chatBtn" type="button" hidden><span data-i="chats">Chats</span> <b id="chatBadge"></b></button>
 <div class="chat-toast" id="chatToast" hidden></div>
 <aside class="chat-panel" id="chatPanel" hidden>
   <header class="chat-head">
-    <button class="chip" id="chatBack" type="button" hidden>&#9664;</button>
+    <button class="chip sq" id="chatBack" data-ico="back" type="button" aria-label="Back" hidden></button>
     <div class="chat-title" id="chatTitle">Chats</div>
-    <button class="chip snd-btn" id="chatSnd" type="button" aria-label="Sound">&#x1F514;</button>
-    <button class="close" id="chatClose" type="button" aria-label="Close">&times;</button>
+    <button class="chip sq snd-btn" id="chatSnd" data-ico="bell" type="button" aria-label="Sound"></button>
+    <button class="close" id="chatClose" data-ico="close" type="button" aria-label="Close"></button>
   </header>
-  <div class="chat-safety" data-i="ch_safety">Never share your seed phrase. Links and wallet addresses are blocked in chats.</div>
+  <details class="chat-safety"><summary data-ico="shield" data-i="ch_safety_s">Never share your seed phrase</summary><p data-i="ch_safety">Never share your seed phrase. Links and wallet addresses are blocked in chats.</p></details>
   <div id="chatList" class="chat-list"></div>
   <div id="chatRoom" class="chat-room" hidden>
     <div class="chat-members" id="chatMembers"></div>
@@ -203,7 +234,7 @@
     <div class="chat-msgs" id="chatMsgs"></div>
     <form class="chat-form" id="chatForm">
       <input id="chatInput" maxlength="500" autocomplete="off" data-ph="ch_ph" placeholder="Message">
-      <button class="btn" type="submit" data-i="send">Send</button>
+      <button class="btn" data-ico="send" type="submit" data-i="send">Send</button>
     </form>
     <div class="err" id="chatErr"></div>
   </div>
@@ -212,11 +243,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js" integrity="sha384-05+sicyRJQ56XpL4U9HJ8YbtSzFDvAg7apPKOGV6A0JsAJKFM68jp5oLnUjG5mEp" crossorigin="anonymous"></script>
 <script src="wallet-link.js?v=3"></script>
-<script src="raccoons.js?v=2"></script>
+<script src="raccoons.js?v=3"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=19"></script>
-<script src="app.js?v=26"></script>
-<script src="barkeep-brain.js?v=6"></script>
-<script src="chat.js?v=13"></script>
+<script src="bar.js?v=21"></script>
+<script src="app.js?v=28"></script>
+<script src="chat.js?v=15"></script>
+<script src="art.js?v=1"></script>
 </body>
 </html>

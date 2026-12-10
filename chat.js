@@ -31,7 +31,7 @@ window.Chat = (function () {
       o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.15);
     });
   }
-  function renderSnd() { $('chatSnd').textContent = soundOn() ? '\u{1F514}' : '\u{1F515}'; $('chatSnd').title = soundOn() ? t('snd_on') : t('snd_off'); }
+  function renderSnd() { $('chatSnd').dataset.ico = soundOn() ? 'bell' : 'bell-off'; $('chatSnd').title = soundOn() ? t('snd_on') : t('snd_off'); }
   $('chatSnd').addEventListener('click', () => { localStorage.setItem('sh_chat_snd', soundOn() ? 'off' : 'on'); renderSnd(); if (soundOn()) ping(); });
   renderSnd();
   const baseTitle = document.title;
@@ -40,10 +40,10 @@ window.Chat = (function () {
   function toast(text, onOpen) {
     const box = $('chatToast');
     box.replaceChildren();
-    const span = document.createElement('span'); span.textContent = text;
+    box.dataset.ico = 'chat'; const span = document.createElement('span'); span.textContent = text;
     const open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.textContent = t('toast_open');
     open.addEventListener('click', () => { box.hidden = true; onOpen(); });
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'close'; x.textContent = '\u00d7';
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'close'; x.dataset.ico = 'close'; x.setAttribute('aria-label', 'Close');
     x.addEventListener('click', () => { box.hidden = true; });
     box.append(span, open, x);
     box.hidden = false;
@@ -127,7 +127,7 @@ window.Chat = (function () {
         box.append(mk('p', '', r.group ? t('ch_wants_group', { nick: r.from_nick, n: r.size }) : t('ch_wants', { nick: r.from_nick })));
         const row = mk('div', 'row');
         const yes = mk('button', 'btn', t('accept')), no = mk('button', 'btn ghost', t('decline')), blk = mk('button', 'btn ghost', t('p_block'));
-        [yes, no, blk].forEach((b) => { b.type = 'button'; });
+        [yes, no, blk].forEach((b) => { b.type = 'button'; }); blk.dataset.ico = 'block';
         yes.addEventListener('click', () => answer(r.id, true));
         no.addEventListener('click', () => answer(r.id, false));
         blk.addEventListener('click', async () => { blk.disabled = true; await blockSeat(r.from_seat); refresh(); });
@@ -136,7 +136,7 @@ window.Chat = (function () {
     }
     kids.push(mk('h4', '', t('ch_your')));
     for (const g of allRooms()) {
-      const b = mk('button', 'room-item'); b.type = 'button';
+      const b = mk('button', 'room-item'); b.type = 'button'; b.dataset.ico = g.kind === 'bot' ? 'raccoon' : 'chat';
       b.append(mk('span', '', g.local ? name(g) : name(g) + ' (' + g.members.length + '/10)'));
       if (unread(g)) b.append(mk('b', '', '•'));
       b.addEventListener('click', () => openRoom(g));
@@ -170,7 +170,7 @@ window.Chat = (function () {
     if (!room) return;
     $('chatTitle').textContent = name(room);
     const box = $('chatMembers');
-    if (room.local) { box.replaceChildren(mk('span', '', room.kind === 'bot' ? t('bk_note') : t('demo_note'))); return; }
+    if (room.local) { box.replaceChildren(mk('span', '', room.kind === 'bot' ? t(CONFIG.aiBarkeep ? 'bk_note_ai' : 'bk_note') : t('demo_note'))); return; }
     const kids = [mk('span', '', t('ch_members', { n: room.members.length }))];
     for (const m of room.members) {
       const s = mk('span', 'm', m.nick);
@@ -183,11 +183,11 @@ window.Chat = (function () {
     }
     const leave = mk('button', 'leave', t('ch_leave')); leave.type = 'button';
     leave.addEventListener('click', async () => {
-      if (!confirm(t('ch_leave_q'))) return;
+      if (!await PX.ask(t('ch_leave_q'), { yes: t('ch_leave'), no: t('stay'), danger: true })) return;
       await sb.rpc('chat_leave', { p_group: room.id }); closeRoom(); refresh();
     });
     if (others(room).length) {
-      const tr = mk('button', 'chip tr-btn', '\u{1FA99} ' + t('tr_btn')); tr.type = 'button';
+      const tr = mk('button', 'chip tr-btn', t('tr_btn')); tr.dataset.ico = 'coin'; tr.type = 'button';
       tr.addEventListener('click', () => ($('transferBox').hidden ? showTransfer() : hideTransfer()));
       kids.push(tr);
     }
@@ -205,7 +205,8 @@ window.Chat = (function () {
       }
       const d = mk('div', 'msg' + (m.mine || (me && m.seat === me.seat) ? ' mine' : '') + (m.typing ? ' typing' : ''));
       const who = mk('div', 'who', m.nick); who.append(mk('span', 'when', fmtTime(m.created_at)));
-      d.append(who, mk('div', '', m.body));
+      d.append(who, PX.rich(mk('div'), m.body));
+      if (room && room.kind === 'bot' && !m.mine) { d.classList.add('has-face'); const f = PX.el('raccoon'); f.className = 'ico x2 face'; d.prepend(f); }
       return d;
     }));
     if (atBottom || msgs.length < 3) box.scrollTop = box.scrollHeight;
@@ -295,6 +296,7 @@ window.Chat = (function () {
     room = g; msgs = []; seen = new Set();
     $('chatList').hidden = true; $('chatRoom').hidden = false; $('chatBack').hidden = false; $('chatErr').textContent = '';
     renderMembers();
+    if (g.kind === 'bot') loadBrain();
     if (g.local) {
       if (g.kind === 'bot' && !g.msgs.length) localPush(g, { nick: t('bk_short'), body: t('bk_hello') });
       addMsgs(g.msgs);
@@ -338,7 +340,7 @@ window.Chat = (function () {
       const n = Math.floor(Number(amt.value));
       if (!(n > 0)) { $('chatErr').textContent = t('c_bad_amount'); return; }
       const nick = sel.options[sel.selectedIndex].textContent;
-      if (!confirm(t('tr_confirm', { n: fmt(n), nick }))) return;
+      if (!await PX.ask(t('tr_confirm', { n: fmt(n), nick }), { yes: t('tr_send'), no: t('stay') })) return;
       send.disabled = true;
       const { data: r, error } = await sb.rpc('transfer_points', { p_group: room.id, p_to: Number(sel.value), p_amount: n });
       send.disabled = false;
@@ -375,16 +377,55 @@ window.Chat = (function () {
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function demoAnswer() { const pool = t('demo_lines'); return pool[Math.floor(Math.random() * pool.length)]; }
+  // ---------- what the barkeep says ----------
+  // The built-in brain always answers first: safety, money and legal questions and the chat games stay with it.
+  // Everything else goes to the real AI when it is switched on (CONFIG.aiBarkeep) and the guest has a seat.
+  // His memory (jokes, games, site facts) is a big file, so it loads only when someone opens his chat.
+  let aiPause = 0, brainLoad = null;
+  function loadBrain() {
+    if (window.BarkeepBrain) return Promise.resolve();
+    brainLoad = brainLoad || new Promise((done) => {
+      const s = document.createElement('script'); s.src = 'barkeep-brain.js?v=7';
+      s.onload = done; s.onerror = () => { brainLoad = null; s.remove(); done(); };
+      document.head.append(s);
+    });
+    return brainLoad;
+  }
+  async function barkeepReply(g, text) {
+    await loadBrain();
+    const own = window.BarkeepBrain ? BarkeepBrain.answer(text, lang, { nick: me ? me.nick : '', guests: total, music: !!(window.Music && Music.isOn()), hour: new Date().getHours() })
+      : { text: botAnswer(text), pour: /пив|beer/i.test(text) };
+    if (!CONFIG.aiBarkeep || !sb || !me || own.safe || Date.now() < aiPause) return own;
+    const history = g.msgs.slice(-11, -1).map((m) => ({ role: m.mine ? 'user' : 'assistant', text: m.body }));
+    try {
+      const { data, error } = await Promise.race([
+        sb.functions.invoke('raccoon', { body: { text, lang, history } }),
+        new Promise((r) => setTimeout(() => r({ error: 'slow' }), 13000))
+      ]);
+      if (!error && data && data.text) return { text: data.text, pour: own.pour };
+      aiPause = Date.now() + (data && data.skip ? 0 : 10 * 60000);   // off, over the limit or not answering: the built-in brain takes over for a while
+    } catch (e) { aiPause = Date.now() + 60000; }
+    return own;
+  }
+  function typingDots(g) {
+    const d = mk('div', 'msg typing'); d.append(mk('i'), mk('i'), mk('i')); d.setAttribute('aria-hidden', 'true');
+    if (room === g) { const box = $('chatMsgs'); box.append(d); box.scrollTop = box.scrollHeight; }
+    return d;
+  }
   function localSend(text) {
     const g = room;
     localPush(g, { nick: me ? me.nick : t('you'), body: text, mine: true });
     const delay = 700 + Math.random() * 900;
-    setTimeout(() => {
+    const dots = typingDots(g);
+    const ask = g.kind === 'bot' ? barkeepReply(g, text) : null;
+    setTimeout(async () => {
+      const r = await ask;
+      dots.remove();
       if (g.kind === 'bot') {
-        const r = window.BarkeepBrain ? BarkeepBrain.answer(text, lang) : { text: botAnswer(text), pour: /пив|beer/i.test(text) };
         const a = r.text;
         localPush(g, { nick: t('bk_short'), body: a });
-        if (window.Bar && Bar.say) Bar.say(a.length > 34 ? a.slice(0, 32) + '…' : a, r.pour);
+        const said = a.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/\s+/g, ' ').trim();
+        if (window.Bar && Bar.say) Bar.say(said.length > 34 ? said.slice(0, 32) + '…' : said, r.pour);
       } else localPush(g, { nick: g.nick, body: demoAnswer() });
     }, delay);
   }

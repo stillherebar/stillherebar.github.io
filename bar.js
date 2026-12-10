@@ -1,3 +1,743 @@
+/* Still Here: the room. Every static thing is drawn ONCE here (units, 0.5 = one fine pixel), lit once, and then only blitted.
+   Load order: raccoons.js, scene.js, bar.js. window.Scene.build() returns ready canvases; bar.js keeps the engine. */
+(function () {
+  'use strict';
+  const W = 800, H = 450, K = 2, WALL = 96, F = 0.5;
+  function rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  const hx = (c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mix = (a, b, t) => { const p = hx(a), q = hx(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const pen = (g) => (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const rf = (v) => Math.round(v * 2) / 2;                       // round to one fine pixel
+  // filled ellipse made of pixel rows
+  function ell(R, cx, cy, rx, ry, c) {
+    for (let y = -ry; y < ry; y += F) { const w = rf(rx * Math.sqrt(Math.max(0, 1 - ((y + F / 2) / ry) ** 2))); if (w) R(rf(cx) - w, rf(cy + y), w * 2, F, c); }
+  }
+
+  // one palette for the whole room: warm wood, purple shadows, four neon colours
+  const P = {
+    w0: '#1f1030', w1: '#341b34', w2: '#4a2820', w3: '#633628', w4: '#7a4526', w5: '#b8703a', w6: '#eaa25c', w7: '#f9d08f',
+    red0: '#4a1638', red1: '#6f2246', red2: '#a03650', red3: '#d14f60', red4: '#f08a88',
+    br0: '#7a4c1a', br1: '#c9821e', br2: '#ffd23f', br3: '#fff0a3',
+    ink: '#0b0717', night: '#0d1030', steel: '#8f8bb4', steelL: '#dcd8f2', steelD: '#4b4670',
+    pink: '#ff6fb5', pinkL: '#ffb3da', pinkD: '#b03a83', cyan: '#5be1ff', cyanD: '#2a86c8', gold: '#ffd23f', mint: '#6df09a', violet: '#a57bff', paper: '#f3e3c3', paperD: '#d8bf93',
+    beer: '#ffc23a', beerL: '#fff0a3', beerD: '#c9821e', glass: '#249a63', glassD: '#1b7550', dark: 'rgba(18,8,40,0.5)'
+  };
+
+  // ---------- 5-row pixel font (all signs, posters, labels) ----------
+  const FONT = {
+    A: '010 101 111 101 101', B: '110 101 110 101 110', C: '011 100 100 100 011', D: '110 101 101 101 110', E: '111 100 110 100 111', F: '111 100 110 100 100', G: '011 100 101 101 011',
+    H: '101 101 111 101 101', I: '1 1 1 1 1', J: '001 001 001 101 010', K: '101 101 110 101 101', L: '100 100 100 100 111', M: '10001 11011 10101 10001 10001', N: '1001 1101 1011 1001 1001',
+    O: '010 101 101 101 010', P: '110 101 110 100 100', Q: '010 101 101 110 011', R: '110 101 110 101 101', S: '011 100 010 001 110', T: '111 010 010 010 010', U: '101 101 101 101 111',
+    V: '101 101 101 101 010', W: '10001 10001 10101 11011 10001', X: '101 101 010 101 101', Y: '101 101 010 010 010', Z: '111 001 010 100 111', ' ': '00 00 00 00 00',
+    0: '111 101 101 101 111', 1: '01 11 01 01 01', 2: '110 001 010 100 111', 3: '110 001 010 001 110', 4: '101 101 111 001 001', 5: '111 100 110 001 110', 6: '011 100 111 101 111', 7: '111 001 010 010 010', 8: '111 101 111 101 111', 9: '111 101 111 001 110',
+    ':': '0 1 0 1 0', '.': '0 0 0 0 1', '!': '1 1 1 0 1', '?': '110 001 010 000 010', '-': '00 00 11 00 00', '%': '101 001 010 100 101', '+': '000 010 111 010 000', '/': '001 001 010 100 100'
+  };
+  for (const k in FONT) FONT[k] = FONT[k].split(' ');
+  const textW = (t, s) => { let w = 0; for (const ch of t) w += (FONT[ch] || FONT[' '])[0].length + 1; return (w - 1) * s; };
+  const GL = new Map();
+  function glyph(ch, s) { // rows of 0/1 at the 0.5 unit grid
+    const key = ch + s; let a = GL.get(key); if (a) return a;
+    a = (FONT[ch] || FONT[' ']).map((r) => [...r].map(Number));
+    for (let k = s * 2; k > 1; k /= 2) {
+      const h = a.length, w = a[0].length, at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? a[y][x] : 0), o = [];
+      for (let y = 0; y < h; y++) { const r0 = [], r1 = []; for (let x = 0; x < w; x++) { const p = a[y][x], A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1); r0.push(C === A && C !== D && A !== B ? A : p, A === B && A !== C && B !== D ? B : p); r1.push(D === C && D !== B && C !== A ? C : p, B === D && B !== A && D !== C ? D : p); } o.push(r0, r1); }
+      a = o;
+    }
+    GL.set(key, a); return a;
+  }
+  function text(g, t, x, y, s, c) {
+    g.fillStyle = c;
+    for (const ch of t) { const a = glyph(ch, s); for (let r = 0; r < a.length; r++) for (let i = 0; i < a[r].length; i++) if (a[r][i]) g.fillRect(x + i * F, y + r * F, F, F); x += ((FONT[ch] || FONT[' '])[0].length + 1) * s; }
+  }
+  const textC = (g, t, cx, y, s, c) => text(g, t, rf(cx - textW(t, s) / 2), y, s, c);
+
+  // ---------- map of the room (bar.js reads these for paths and spots) ----------
+  const DANCE = { x: 560, y: 252, cols: 10, rows: 10, tw: 22, th: 16, w: 220, h: 160 };
+  const POOL = { x: 110, y: 232, w: 84, h: 34 };
+  const PARTY = { x: 362, y: 284, w: 96, h: 20 };          // the abandoned party table, centre of the room
+  const FOOS = { x: 244, y: 214, w: 46, h: 20 };
+  const TABLES = [{ x: 346, y: 216, k: 0 }, { x: 474, y: 216, k: 1 }, { x: 262, y: 322, k: 2 }, { x: 606, y: 208, k: 1 }, { x: 764, y: 200, k: 0 }];
+  const BARRELS = [{ x: 324, y: 384 }, { x: 496, y: 384 }, { x: 686, y: 206 }, { x: 46, y: 196 }, { x: 252, y: 412 }];
+  const PLANTS = [{ x: 636, y: 166, k: 0 }, { x: 788, y: 238, k: 1 }, { x: 18, y: 440, k: 0 }, { x: 14, y: 142, k: 1 }, { x: 538, y: 440, k: 1 }];
+  const SPEAKERS = [{ x: 546, y: 264 }, { x: 791, y: 268 }];
+  const CHAIRS = { x: 410, y: 420 };                       // chairs already put up on a table: closing time
+  const BOOTHS = [{ x: 22, y: 352, w: 62 }, { x: 136, y: 352, w: 62 }];
+  const ARMCHAIRS = [{ x: 66, y: 424 }, { x: 156, y: 424 }];
+  const LOW = { x: 111, y: 428 }, LAMPS = [{ x: 18, y: 388 }, { x: 203, y: 438 }];
+  const RAILS = [{ x0: 6, x1: 92, y: 310 }, { x0: 128, x1: 214, y: 310 }];
+  const RAILV = [{ x: 214, y0: 310, y1: 366 }, { x: 214, y0: 402, y1: 446 }];
+  const ARCADES = [550, 576], JUKE = 242, WIN = [68, 612];
+  const BLOCKS = [
+    [0, 0, W, 99], [0, 0, 6, H], [W - 6, 0, W, H], [0, H - 4, W, H],
+    [278, 0, 541, 145],                                    // counter + stools
+    [116, 0, 236, 114],                                    // sofa
+    [JUKE - 2, 0, JUKE + 28, 104], [548, 0, 600, 106],      // jukebox, two arcade machines
+    [644, 0, W, 153],                                      // stage
+    [POOL.x - 4, POOL.y - 2, POOL.x + POOL.w + 4, POOL.y + POOL.h + 9],
+    [PARTY.x - 4, PARTY.y, PARTY.x + PARTY.w + 4, PARTY.y + PARTY.h + 2],
+    [FOOS.x - 2, FOOS.y, FOOS.x + FOOS.w + 2, FOOS.y + FOOS.h + 6],
+    [CHAIRS.x - 18, CHAIRS.y - 8, CHAIRS.x + 18, CHAIRS.y + 2],
+    [LOW.x - 12, LOW.y - 6, LOW.x + 12, LOW.y + 2], ...LAMPS.map((l) => [l.x - 4, l.y - 3, l.x + 4, l.y + 1])
+  ].concat(
+    TABLES.map((t) => [t.x - 13, t.y - 7, t.x + 13, t.y + 3]), BARRELS.map((t) => [t.x - 8, t.y - 7, t.x + 8, t.y + 2]),
+    PLANTS.map((p) => [p.x - 8, p.y - 5, p.x + 8, p.y + 2]), SPEAKERS.map((p) => [p.x - 7, p.y - 9, p.x + 7, p.y + 1]),
+    BOOTHS.map((b) => [b.x - 1, b.y - 18, b.x + b.w + 1, b.y + 17]), ARMCHAIRS.map((c) => [c.x - 13, c.y - 14, c.x + 13, c.y]),
+    RAILS.map((r) => [r.x0, r.y - 1, r.x1, r.y]), RAILV.map((r) => [r.x - 1, r.y0, r.x + 1, r.y1]));
+
+  // Spots. pose = what the person does there, up = seen from the back, face = looks left (-1) or right (1).
+  // Seats: hip = seat height (sprite row 41 sits on it), y = drawing order while seated, ax/ay = free point next to it (the path goes there first).
+  const seat = (x, hip, y, ax, ay, pose) => ({ x, y, hip, ax, ay, pose, taken: null });
+  const stand = (x, y, pose, up, face) => ({ x, y, pose, up: !!up, face: face || 0, taken: null });
+  const SPOTS = {
+    stools: Array.from({ length: 11 }, (_, i) => seat(310 + i * 20, 130, 143, 310 + i * 20, 149, 'sitBack')),
+    sofa: [0, 1, 2, 3].map((i) => seat(139 + i * 25, 99, 112, 139 + i * 25, 119, 'sitFront')),
+    booths: [].concat(...BOOTHS.map((b) => [13, 31, 49].map((dx) => seat(b.x + dx, b.y - 2, b.y + 2, b.x < 100 ? 92 : 128, b.y + 4, 'sitFront')))),
+    chairs: ARMCHAIRS.map((c) => seat(c.x, c.y - 10, c.y + 1, c.x, c.y + 8, 'sitFront')),
+    tables: [].concat(
+      ...TABLES.map((t) => [stand(t.x - 18, t.y + 1, 'drink', 0, 1), stand(t.x + 18, t.y + 1, 'drink', 0, -1), stand(t.x + 3, t.y + 12, 'drink', 1)]),
+      ...BARRELS.map((t) => [stand(t.x - 14, t.y + 1, 'drink', 0, 1), stand(t.x + 14, t.y + 1, 'drink', 0, -1)]),
+      [-32, 0, 32].map((dx) => stand(410 + dx, 281, 'drink')), [-22, 22].map((dx) => stand(410 + dx, 316, 'drink', 1))),
+    pool: [stand(POOL.x - 9, POOL.y + 18, 'pool', 0, 1), stand(POOL.x + POOL.w + 9, POOL.y + 20, 'pool', 0, -1)],
+    games: [stand(561, 113, 'play', 1), stand(587, 113, 'play', 1), stand(FOOS.x + 12, FOOS.y - 3, 'play'), stand(FOOS.x + 34, FOOS.y - 3, 'play'),
+      stand(FOOS.x + 12, FOOS.y + 32, 'play', 1), stand(FOOS.x + 34, FOOS.y + 32, 'play', 1), stand(104, 152, 'darts', 1)],
+    juke: [stand(250, 116, 'vibe', 1), stand(264, 116, 'vibe', 1)],
+    chat: [].concat(...[[64, 150], [170, 176], [316, 244], [512, 250], [520, 330], [410, 246], [300, 350], [560, 178], [716, 182], [446, 350], [366, 360], [232, 384], [704, 236], [78, 262]].map(([x, y]) => [stand(x - 8, y, 'chat', 0, 1), stand(x + 8, y, 'chat', 0, -1)])),
+    stage: [seat(674, 113, 124, 674, 158, 'sitBack'), seat(716, null, 136, 716, 158, 'sing')],
+    order: [Object.assign(stand(274, 124, 'waitBeer', 0, 1), { keepX: 322 }), Object.assign(stand(546, 126, 'waitBeer', 0, -1), { keepX: 506 })]
+  };
+
+  // ---------- floor ----------
+  function drawFloor(g) {
+    const R = pen(g), r = rng(42), T = ['#7c4c42', '#83524a', '#8a584c', '#774940', '#90604f'];
+    // boards run towards the viewer (so they never read as bricks); calm tones, so people stand out
+    for (let x = 0; x < W; x += 10) {
+      let y = WALL - Math.floor(r() * 70);
+      while (y < H) {
+        const len = 64 + Math.floor(r() * 60), c = T[Math.floor(r() * T.length)], dk = mix(c, '#3c2036', 0.35);
+        R(x, y, 10, len, c); R(x, y, F, len, mix(c, '#f9d08f', 0.14)); R(x + 9.5, y, F, len, '#4d2c38'); R(x, y + len - F, 10, F, '#46263a');
+        for (const nx of [2, 7]) { R(x + nx, y + 2, F, F, '#3c2036'); R(x + nx, y + len - 3, F, F, '#3c2036'); }
+        for (let k = 0; k < 4; k++) R(x + 1.5 + Math.floor(r() * 14) / 2, y + 4 + Math.floor(r() * (len - 24)), F, 6 + Math.floor(r() * 14), dk);
+        if (r() < 0.16) { // knot with the grain bending around it
+          const kx = x + 3 + Math.floor(r() * 3), ky = y + 10 + Math.floor(r() * (len - 20));
+          R(kx, ky, 2, 3, mix(c, '#3c2036', 0.55)); R(kx + F, ky + F, 1, 2, '#4d2c38'); R(kx - F, ky - 2, F, 7, dk); R(kx + 2, ky - 2, F, 7, dk);
+        }
+        y += len;
+      }
+    }
+    // worn paths: the varnish is scratched off where everybody walks
+    const path = (pts, rx) => {
+      for (let k = 0; k + 1 < pts.length; k++) {
+        const a = pts[k], b = pts[k + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
+        for (let i = 0; i < n; i++) { const q = r() * 6.283, d = Math.sqrt(r()), x = rf(a[0] + (b[0] - a[0]) * i / n + Math.cos(q) * d * rx), y = rf(a[1] + (b[1] - a[1]) * i / n + Math.sin(q) * d * rx * 0.5); if (r() < 0.6) R(x, y, F, F + Math.floor(r() * 4) / 2, r() < 0.8 ? '#95665a' : '#a3735f'); }
+      }
+    };
+    path([[34, 112], [90, 134], [250, 180], [410, 186], [560, 196], [660, 236]], 20);
+    path([[300, 180], [226, 250], [224, 384], [150, 384]], 16); path([[520, 180], [530, 300], [520, 420]], 15);
+    // tiles at the bar: easy to wash, spilled on since forever
+    for (let y = 96, j = 0; y < 168; y += 8, j++) for (let x = 240, i = 0; x < 640; x += 12, i++) {
+      const c = (i + j) % 2 ? '#9488b4' : '#4a3a70', w = Math.min(12, 640 - x), dk = mix(c, P.ink, 0.35);
+      R(x, y, w, 8, c); R(x, y, w, F, mix(c, '#ffffff', 0.16)); R(x, y, F, 8, mix(c, '#ffffff', 0.1)); R(x, y + 7.5, w, F, dk); R(x + w - F, y, F, 8, dk);
+      if (r() < 0.07) { let a = x + 2 + Math.floor(r() * 6), b = y + 1; const s = r() < 0.5 ? F : -F, n = 5 + Math.floor(r() * 6); for (let k = 0; k < n; k++) { R(a, b, F, F, mix(c, P.ink, 0.45)); if (r() < 0.6) a += s; if (r() < 0.8) b += F; } }
+    }
+    R(237, 96, 3, 75, P.w2); R(237, 96, F, 75, P.w4); R(237, 168, 406, 3, P.w3); R(237, 168, 406, F, P.br2); R(237, 170.5, 406, F, P.w0);
+    R(0, WALL, W, 5, 'rgba(18,8,24,0.45)'); R(0, WALL + 5, W, 3, 'rgba(18,8,24,0.22)');
+    // door mat
+    R(20, 101, 28, 12, '#57452f'); R(20, 101, 28, F, '#8a7048');
+    for (let x = 20; x < 48; x += 1.5) R(x, 113, F, 1.5, '#57452f');
+    textC(g, 'STAY', 34, 104.5, 1, '#d8c79a');
+  }
+  // woven rug with a border, fringe and diamonds; c = [edge, ground, motif, fringe]
+  function rug(g, x, y, w, h, c) {
+    const R = pen(g);
+    R(x + 1, y + h, w, 1.5, 'rgba(18,8,24,0.35)');
+    for (let yy = y + 1; yy < y + h; yy += 1.5) { R(x - 2, yy, 2, F, c[3]); R(x + w, yy, 2, F, c[3]); }
+    R(x, y, w, h, c[0]); R(x + 2, y + 2, w - 4, h - 4, c[1]); R(x + 3, y + 3, w - 6, h - 6, c[3]); R(x + 4, y + 4, w - 8, h - 8, c[1]); R(x + 8, y + 8, w - 16, h - 16, c[0]);
+    for (let xx = x + 6; xx < x + w - 7; xx += 5) { R(xx, y + 5.5, 2, 1, c[2]); R(xx, y + h - 6.5, 2, 1, c[2]); }
+    for (let yy = y + 11; yy < y + h - 9; yy += 5) { R(x + 5.5, yy, 1, 2, c[2]); R(x + w - 6.5, yy, 1, 2, c[2]); }
+    for (let yy = y + 14, j = 0; yy <= y + h - 13; yy += 12, j++) for (let xx = x + 15 + (j % 2) * 8; xx <= x + w - 14; xx += 16) {
+      for (let k = 0; k < 4; k++) { R(xx - k, yy - 4 + k, F + k * 2, F, c[2]); R(xx - k, yy + 4 - k, F + k * 2, F, c[2]); }
+      R(xx - 1, yy - F, 2.5, 1.5, c[3]);
+    }
+  }
+  function roundRug(g, cx, cy, rx, ry) {
+    const R = pen(g);
+    ell(R, cx, cy + 1.5, rx + 1, ry, 'rgba(18,8,24,0.35)');
+    for (const [d, c] of [[0, P.red0], [2, P.gold], [3, P.red1], [9, '#2b3a66'], [10, P.gold], [11, '#23305a'], [24, P.red2], [25, P.red1]]) ell(R, cx, cy, rx - d, ry - d * 0.62, c);
+    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; R(rf(cx + Math.cos(a) * (rx - 6)) - 1, rf(cy + Math.sin(a) * (ry - 3.7)) - F, 2, 1, P.gold); }
+    for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, x = rf(cx + Math.cos(a) * (rx - 17.5)), y = rf(cy + Math.sin(a) * (ry - 10.8)); R(x - 1.5, y - F, 3, 1, '#7f93d6'); R(x - F, y - 1, 1, 2, P.paper); }
+  }
+  // raised lounge, bottom left: other wood, darker, with an edge you can see
+  function drawLounge(g) {
+    const R = pen(g), r = rng(9), x0 = 6, x1 = 214, y0 = 310, y1 = 446;
+    R(x1, y0 + 4, 8, y1 - y0, 'rgba(18,8,24,0.28)');
+    for (let y = y0, j = 0; y < y1; y += 8, j++) for (let x = x0 - (j % 2) * 30; x < x1; x += 60) {
+      const c = ['#573026', '#5f352a', '#51302a', '#643a2c'][Math.floor(r() * 4)], a = Math.max(x, x0), w = Math.min(x + 60, x1) - a;
+      R(a, y, w, 8, c); R(a, y, w, F, mix(c, '#f9d08f', 0.18)); R(a, y + 7.5, w, F, '#341b34'); R(a + w - F, y, F, 8, '#341b34');
+      if (w > 50) { R(a + 4 + Math.floor(r() * 14), y + 3, 12 + Math.floor(r() * 14), F, mix(c, '#341b34', 0.4)); R(a + 10 + Math.floor(r() * 20), y + 5, 8 + Math.floor(r() * 10), F, mix(c, '#341b34', 0.4)); }
+    }
+    R(x0, y0, x1 - x0, 1, P.w5); R(x0, y0 + 1, x1 - x0, F, P.w1);
+    R(x1 - 1, y0, 1, y1 - y0, P.w5); R(x1, y0, 2, y1 - y0, P.w2); R(x1 + 2, y0 + 2, F, y1 - y0, P.ink);
+    R(x0, y1 - 1, x1 - x0, 1, P.w5); R(x0, y1, x1 - x0 + 2, 4, P.w1);
+    R(94, y0 - 5, 32, 5, P.w3); R(94, y0 - 5, 32, F, P.w6); R(94, y0 - F, 32, F, P.w0);                         // step, top
+    R(x1 + 1, 368, 7, 32, P.w3); R(x1 + 7.5, 368, F, 32, P.w6); R(x1 + 1, 399.5, 7, F, P.w0); R(x1 + 1, 368, 7, F, P.w6);   // step, right
+    rug(g, 26, 390, 168, 50, ['#23305a', '#2f4070', '#6d82c4', P.paperD]);
+  }
+
+  // ---------- wall ----------
+  function drawWall(g) {
+    const R = pen(g), r = rng(77), B = ['#2c2048', '#31234f', '#291d43', '#352757', '#2e214b'];
+    R(0, 0, W, WALL, '#17102a');
+    for (let y = 0, j = 0; y < 74; y += 6, j++) for (let x = (j % 2) * -7; x < W; x += 14) {
+      const c = B[Math.floor(r() * 5)];
+      R(x + F, y + F, 13, 5, c); R(x + F, y + F, 13, F, mix(c, '#8f7bd0', 0.22)); R(x + F, y + 5, 13, F, mix(c, P.ink, 0.45));
+      if (r() < 0.12) R(x + 3 + Math.floor(r() * 6), y + 2, 2, 1, mix(c, P.ink, 0.4));
+    }
+    // wainscot
+    for (let x = 0, i = 0; x < W; x += 8, i++) { const c = ['#4a2e28', '#51332b', '#462b27'][i % 3]; R(x, 74, 8, 22, c); R(x, 74, F, 22, mix(c, '#f9d08f', 0.16)); R(x + 7.5, 74, F, 22, P.w0); }
+    R(0, 72, W, 3, P.w3); R(0, 72, W, F, P.w5); R(0, 75, W, F, P.w0); R(0, 92, W, 4, P.w2); R(0, 92, W, F, P.w4);
+    // ceiling beam and posts
+    R(0, 0, W, 6, P.w2); R(0, 5, W, 1, P.w0); R(0, 4, W, F, P.w4);
+    for (let x = 9; x < W; x += 23) R(x, 1 + (x % 3), 9, F, P.w1);
+    for (const x of [0, 111, 236, 541, 640, 794]) {
+      R(x, 5, 6, 91, P.w3); R(x, 5, 1, 91, P.w5); R(x + 5, 5, 1, 91, P.w1); R(x + 2.5, 12, F, 30, P.w2); R(x + 3.5, 50, F, 24, P.w2);
+      R(x - 2, 5, 10, 3, P.w4); R(x - 2, 5, 10, F, P.w6); R(x - 1, 8, 8, 1, P.w1); R(x - 1, 91, 8, 5, P.w4); R(x - 1, 91, 8, F, P.w6);
+    }
+  }
+  function drawWindow(g, wx, moon) {
+    const R = pen(g), r = rng(wx);
+    R(wx - 3, 25, 28, 31, P.w2); R(wx - 3, 25, 28, 1, P.w5); R(wx - 1, 27, 24, 27, P.w1); R(wx, 28, 22, 26, P.night); R(wx, 40, 22, 14, '#141b40');
+    for (let i = 0; i < 16; i++) R(wx + Math.floor(r() * 44) / 2, 28 + Math.floor(r() * 24) / 2, F, F, r() < 0.3 ? '#ffffff' : '#8fa4e8');
+    if (moon) { ell(R, wx + 5, 34, 3, 3, '#f4f1d0'); ell(R, wx + 6.5, 33, 2.5, 2.5, P.night); }
+    for (let bx = wx; bx < wx + 22;) {
+      const bw = 4 + Math.floor(r() * 4), bh = 6 + Math.floor(r() * 11), w = Math.min(bw, wx + 22 - bx);
+      R(bx, 54 - bh, w, bh, '#1f2852'); R(bx, 54 - bh, w, F, '#35427a');
+      for (let yy = 55 - bh; yy < 53; yy += 1.5) for (let xx = bx + F; xx < bx + w - F; xx += 1.5) if (r() < 0.34) R(xx, yy, F, 1, r() < 0.8 ? P.gold : P.cyan);
+      bx += bw;
+    }
+    R(wx + 10, 27, 2, 27, P.w3); R(wx + 10, 27, F, 27, P.w5); R(wx - 1, 40, 24, 2, P.w3); R(wx - 1, 40, 24, F, P.w5);
+    R(wx - 4, 56, 30, 3, P.w4); R(wx - 4, 56, 30, F, P.w6); R(wx - 3, 59, 28, 1, P.w0);
+    // cactus on the sill
+    R(wx + 15, 51, 4, 5, '#b8653a'); R(wx + 15, 51, 4, F, P.w6); R(wx + 16, 45, 1.5, 6, '#3cb371'); R(wx + 14.5, 47, 1, 2, '#2e8b57'); R(wx + 18, 46, 1, 2, '#2e8b57'); R(wx + 16, 44.5, 1, F, P.pink);
+  }
+  function drawDoor(g) {
+    const R = pen(g);
+    R(19, 54, 30, 42, P.w1); R(20, 55, 28, 41, P.w4); R(20, 55, 28, F, P.w6); R(22, 58, 24, 38, P.w1); R(23, 59, 22, 37, P.w3);
+    for (let x = 23; x < 45; x += 4) { R(x, 59, F, 37, P.w2); R(x + F, 59, F, 37, P.w4); }
+    R(26, 63, 16, 13, P.w1); R(27, 64, 14, 11, '#1b2448'); R(27, 64, 14, 4, '#26336a'); R(28, 65, 1, 6, '#5a6cb8');
+    R(26, 81, 16, 11, P.w2); R(26, 81, 16, F, P.w1); R(26, 91.5, 16, F, P.w5); R(40, 78, 3, 1.5, P.br2); R(40, 78, 3, F, P.br3); R(23, 66, 2, 2, P.br1); R(23, 86, 2, 2, P.br1);
+    R(28, 69, 12, 5, P.paper); textC(g, 'OPEN?', 34, 70, F, P.red1);
+    R(23, 43, 22, 9, '#0c2416'); R(23, 43, 22, F, '#2c7a48'); textC(g, 'EXIT', 34, 45, 1, '#6fe39a');
+  }
+  function frameAt(g, x, y, w, h, c) {
+    const R = pen(g); R(x + 1, y + 1.5, w, h, 'rgba(10,5,18,0.45)'); R(x, y, w, h, c); R(x, y, w, F, P.w6); R(x, y + h - F, w, F, P.w1); R(x + 1.5, y + 1.5, w - 3, h - 3, P.ink);
+  }
+  function miniRaccoon(R, x, y) { // 10 x 10 units portrait
+    R(x + 1, y, 2, 2, P.steelL); R(x + 7, y, 2, 2, P.steelL); R(x + 1, y + 1.5, 8, 6, '#8f8d98'); R(x + 4.5, y + 1, 1, 3, '#4b4a57'); R(x + 1, y + 4, 8, 1.5, '#1a1920');
+    R(x + 1, y + 3, 2.5, F, '#ffffff'); R(x + 6.5, y + 3, 2.5, F, '#ffffff'); R(x + 2.5, y + 4, 1, 1, '#ffffff'); R(x + 6.5, y + 4, 1, 1, '#ffffff');
+    R(x + 3.5, y + 5.5, 3, 2, '#f3f1f6'); R(x + 4.5, y + 5.5, 1, F, '#111111'); R(x, y + 8, 10, 2, '#77757f'); R(x + 3, y + 8, 4, 2, '#c7c5ce');
+  }
+  function poster(g, x, y, w, h, bg, rows) { // rows: [text, dy, size, colour]
+    const R = pen(g); R(x + 1, y + 1, w, h, 'rgba(10,5,18,0.4)'); R(x, y, w, h, bg); R(x, y, w, F, mix(bg, '#ffffff', 0.35)); R(x + w - 2, y + h - 2, 2, 2, mix(bg, P.ink, 0.4)); R(x + w / 2 - 1, y - F, 2, 1.5, '#d8c98a');
+    for (const [t, dy, s, c] of rows) textC(g, t, x + w / 2, y + dy, s, c);
+  }
+  function drawWallThings(g) {
+    const R = pen(g);
+    // coats nobody came back for
+    R(50, 60, 13, 2, P.w4); R(50, 60, 13, F, P.w6);
+    for (const [x, c, h] of [[50.5, '#3f5f8a', 20], [55, '#8a3446', 24], [59.5, '#5b6b3e', 17]]) { R(x + 1, 62, F, 1.5, P.br2); R(x, 64, 4, h, c); R(x, 64, F, h, mix(c, '#ffffff', 0.25)); R(x + 3.5, 64, F, h, mix(c, P.ink, 0.4)); R(x + 2, 65, F, h - 2, mix(c, P.ink, 0.3)); }
+    // dartboard and the holes around it
+    R(95, 34, 16, 18, P.w2); R(95, 34, 16, F, P.w5); ell(R, 103, 43, 7, 7, P.ink); ell(R, 103, 43, 6, 6, '#d9cba4');
+    for (let i = 1; i < 10; i += 2) { const a = i / 10 * 6.283; for (let k = 2; k < 6; k += F) R(rf(103 + Math.cos(a) * k) - F, rf(43 + Math.sin(a) * k) - F, 1, 1, '#2a2233'); }
+    ell(R, 103, 43, 3.5, 3.5, P.mint); ell(R, 103, 43, 3, 3, '#d9cba4'); ell(R, 103, 43, 1.5, 1.5, P.red3);
+    for (const [x, y] of [[93, 31], [98, 54], [105, 55], [108, 31], [92, 47]]) R(x, y, 1, F, P.ink);
+    R(105, 39, 3, F, P.gold); R(107.5, 38.5, 1, 1.5, P.cyan);
+    // employee of the month, every month
+    for (let i = 0; i < 4; i++) { const x = 123 + i * 18, y = 18 + (i % 2) * 3; frameAt(g, x, y, 15, 17, i === 3 ? P.br1 : P.w4); R(x + 1.5, y + 1.5, 12, 14, ['#3d5a6e', '#6e4a3d', '#4a5f3f', '#5a3d6e'][i]); miniRaccoon(R, x + 2.5, y + 4.5); }
+    R(132, 41, 52, 8, P.br0); R(132, 41, 52, F, P.br2); textC(g, 'EMPLOYEE OF THE MONTH', 158, 43, F, P.br3);
+    R(127, 54, 62, 12, '#3c2a63'); R(127, 54, 62, F, '#6a52a8'); R(129, 56, 8, 8, P.ink); textC(g, '0', 133, 57.5, 1, P.red4); text(g, 'DAYS SINCE', 141, 56.5, F, '#e6dcff'); text(g, 'SOMEONE LEFT', 141, 60.5, F, '#e6dcff');
+    // chalkboard
+    frameAt(g, 268, 18, 26, 48, P.w4); R(269.5, 19.5, 23, 45, '#22332e'); R(271, 22, 8, F, 'rgba(255,255,255,0.12)'); R(280, 61, 9, F, 'rgba(255,255,255,0.1)');
+    for (const [t, y, c] of [['TODAY', 24, P.gold], ['EVERYONE', 30, '#e8efe6'], ['LEFT', 34, '#e8efe6'], ['BEER: YES', 42, P.mint], ['EXIT: NO', 47, P.pink], ['GM: 24/7', 52, P.cyan]]) textC(g, t, 281, y, F, c);
+    R(272, 39, 18, F, '#6f8579'); R(271, 64.5, 4, 1, '#ffffff'); R(277, 64.5, 2, 1, P.pink);
+    // clock, stopped at 4:04 (nobody found)
+    ell(R, 533, 40, 7.5, 7.5, P.br0); ell(R, 533, 39.5, 7, 7, P.br2); ell(R, 533, 40, 6, 6, P.paper);
+    for (let i = 0; i < 12; i++) R(rf(533 + Math.sin(i / 12 * 6.283) * 5), rf(40 - Math.cos(i / 12 * 6.283) * 5), F, F, P.ink);
+    for (let k = 0; k < 3.5; k += F) R(rf(533 + k * 0.87), rf(40 + k * 0.5), 1, 1, P.ink);
+    for (let k = 0; k < 5; k += F) R(rf(533 + k * 0.42), rf(40 - k * 0.9), F, F, P.ink);
+    R(532.5, 39.5, 1, 1, P.red3); R(525, 49, 15, 7, P.ink); R(525, 49, 15, F, P.steelD); textC(g, '4:04', 532.5, 50, 1, P.red4);
+    // posters over the arcade machines, then a pipe
+    poster(g, 549, 9, 23, 33, P.paper, [['MISSING', 3, F, P.red1], ['EVERYONE', 22, F, P.ink], ['LAST SEEN', 26, F, '#6e5a44'], ['4:04', 29.5, F, '#6e5a44']]);
+    R(553, 16, 15, 13, P.paperD); for (const dx of [0, 5, 10]) { ell(R, 555.5 + dx, 20, 1.5, 2, '#8f7f62'); R(553.5 + dx, 23, 4, 5, '#8f7f62'); textC(g, '?', 555.5 + dx, 24, F, P.paper); }
+    poster(g, 576, 9, 22, 33, '#23305a', [['LIVE', 3, 1, P.pink], ['THE', 22, F, P.paper], ['LEFTOVERS', 26, F, P.gold]]);
+    for (const [x, h, c] of [[581, 7, P.cyan], [586, 9, P.gold], [591, 6, P.mint]]) { R(x - 1, 29 - h, 3, 3, c); R(x - 2, 32 - h, 5, h - 3, c); R(x - 2, 29, 1, 1, c); R(x + 2, 29, 1, 1, c); }
+    R(603, 6, 4, 90, '#8a4a32'); R(603, 6, 1, 90, '#d07a52'); R(606, 6, 1, 90, '#57291f');
+    for (const y of [18, 46, 80]) { R(602, y, 6, 3, '#a85c3e'); R(602, y, 6, F, '#f0a070'); }
+    ell(R, 605, 64, 3.5, 3.5, P.red1); ell(R, 605, 64, 2.5, 2.5, P.red3); R(604, 63.5, 2, 1, P.red0);
+    ell(R, 632, 95, 3, 4, P.ink); R(629, 95.5, 6, F, P.w4); // mouse hole
+    // lamps on posts
+    for (const x of [114, 239, 543.5]) { R(x - 2.5, 24, 5, 6, '#ffe7a0'); R(x - 1.5, 25, 2, 4, '#fffbe0'); R(x - 3, 23, 6, 1, P.br2); R(x - 2, 30, 4, 2, P.br1); R(x - 1, 32, 2, 4, P.br1); }
+  }
+  function drawSofa(g) {
+    const R = pen(g);
+    R(118, 110, 116, 4, 'rgba(18,8,24,0.4)'); R(124, 78, 104, 22, P.red1); R(124, 78, 104, 1.5, P.red3); R(124, 79.5, 104, F, P.red2);
+    for (let i = 0; i < 4; i++) {
+      const x = 126 + i * 25; R(x, 81, 24.5, 17, P.red2); R(x, 81, 24.5, F, P.red3); R(x + 24.5, 81, F, 17, P.red0);
+      for (const [a, b] of [[6, 5], [17, 5], [11.5, 11]]) { R(x + a, 81 + b, 1, 1, P.red0); R(x + a - 1, 82 + b, 1, F, P.red1); }
+      R(x, 98, 24.5, 9, P.red3); R(x, 98, 24.5, 1, P.red4); R(x + 24.5, 98, F, 9, P.red1);
+    }
+    R(124, 106, 104, 4, P.red1); R(124, 109.5, 104, F, P.red0);
+    for (const x of [118, 226]) { R(x, 86, 8, 24, P.red2); R(x, 86, 8, 1.5, P.red4); R(x + 7.5, 86, F, 24, P.red0); R(x + 2, 110, 3, 3, P.w0); }
+    R(148, 88, 8, 10, P.gold); R(148, 88, 8, F, P.br3); R(151, 91, 2, 3, P.w5);                                     // forgotten pillow
+  }
+  function drawBackBar(g) {
+    const R = pen(g), r = rng(42);
+    R(294, 20, 232, 76, P.w2); R(294, 20, 232, 1, P.w5); R(294, 20, 2, 76, P.w4); R(524, 20, 2, 76, P.w1); R(298, 24, 224, 51, '#2b2150'); R(298, 24, 224, 2, P.ink);
+    for (let i = 0; i < 8; i++) { R(302 + i * 28, 26, 3, 48, 'rgba(190,170,255,0.07)'); R(307 + i * 28, 26, 1, 48, 'rgba(190,170,255,0.06)'); }
+    for (const x of [371, 448]) { R(x, 24, 2, 51, P.w3); R(x, 24, F, 51, P.w5); }
+    const BOT = ['#35b56a', '#b5402f', '#e0902a', '#8750b0', '#1f9c88', '#cc6224', '#b9c0cc', '#3f9e5a', '#d9ab34', '#4a86d0'], LAB = [P.paper, '#f4d58d', '#ffffff', '#d7c4a3'];
+    for (const sy of [47, 72]) {
+      R(298, sy - 1, 224, 1, 'rgba(255,200,120,0.25)'); R(298, sy - 14, 224, 13, 'rgba(255,190,110,0.07)');          // warm light strip behind the bottles
+      for (let x = 301; x < 517; x += 4.5 + Math.floor(r() * 4) / 2) {
+        if (r() < 0.1 || (x > 367 && x < 374) || (x > 444 && x < 451)) continue;
+        const kd = r(), c = BOT[Math.floor(r() * BOT.length)], lab = LAB[Math.floor(r() * 4)];
+        if (kd < 0.58) {
+          const h = 10 + Math.floor(r() * 10) / 2;
+          R(x, sy - h + 4, 3, h - 4, c); R(x + F, sy - h + 3, 2, 1, c); R(x + 1, sy - h, 1, 3, mix(c, P.ink, 0.25)); R(x + 1, sy - h - F, 1, F, P.br2);
+          R(x, sy - h + 6.5, 3, 2.5, lab); R(x + F, sy - h + 7.5, 2, F, mix(c, P.ink, 0.3)); R(x + F, sy - h + 4.5, F, 1.5, '#ffffff'); R(x + 2.5, sy - h + 4.5, F, h - 4.5, mix(c, P.ink, 0.35));
+        } else if (kd < 0.82) {
+          R(x, sy - 6, 4, 6, c); R(x + 1, sy - 8, 2, 2, mix(c, P.ink, 0.25)); R(x + 1, sy - 8.5, 2, F, P.br2); R(x, sy - 4, 4, 2, lab); R(x + F, sy - 5.5, F, 1.5, '#ffffff'); R(x + 3.5, sy - 6, F, 6, mix(c, P.ink, 0.35));
+        } else { R(x, sy - 4, 3, 4, 'rgba(200,230,255,0.4)'); R(x, sy - 4, 3, F, '#e8f4ff'); R(x + F, sy - 3.5, F, 3, '#ffffff'); }
+      }
+      R(298, sy, 224, 3, P.w4); R(298, sy, 224, F, P.w7); R(298, sy + 2.5, 224, F, P.w1);
+    }
+    R(298, 75, 224, 21, P.w2);
+    for (let x = 299; x < 520; x += 37) { R(x + 1, 78, 35, 17, P.w3); R(x + 1, 78, 35, F, P.w5); R(x + 3, 80, 31, 13, P.w2); R(x + 3, 80, 31, F, P.w1); R(x + 3, 92.5, 31, F, P.w4); R(x + 17, 84, 3, 1.5, P.br2); R(x + 17, 84, 3, F, P.br3); }
+    // neon board and the two bankers' lamps
+    R(360, 1, 100, 22, P.w1); R(360, 1, 100, F, P.w4); R(362, 3, 96, 18, '#160d28'); R(362, 3, 96, F, '#4a3678');
+    for (const lx of [340, 480]) { R(lx, 5, F, 12, P.steelD); R(lx - 4, 15, 9, 2, '#3f9e6a'); R(lx - 6, 17, 13, 4, P.mint); R(lx - 6, 17, 13, F, '#c8ffdc'); R(lx - 6, 20.5, 13, F, '#2a7048'); R(lx - 4, 21, 9, 1, '#fff3c8'); }
+    // stools
+    for (let i = 0; i < 11; i++) {
+      const x = 310 + i * 20; ell(R, x, 145, 6, 2, 'rgba(18,8,40,0.5)'); ell(R, x, 143.5, 4.5, 1.5, P.steelD); ell(R, x, 143, 4, 1, P.steel); R(x - 1, 134, 2, 9, P.steel); R(x - 1, 134, F, 9, P.steelL); R(x + F, 134, F, 9, P.steelD); ell(R, x, 139.5, 4, 1.5, P.steelL); ell(R, x, 139.5, 3, 1, P.steelD); R(x - 1, 134, 2, 5, P.steel); R(x - 1, 134, F, 5, P.steelL);
+      ell(R, x, 132.5, 6.5, 2.5, P.red0); ell(R, x, 132, 6.5, 2.5, P.br1); ell(R, x, 130.5, 6.5, 3, P.red2); ell(R, x, 130, 6, 2.5, P.red3); R(x - 3.5, 128.5, 4, F, P.red4); R(x - 4.5, 129, 1.5, F, P.red4); R(x - F, 130, 1, F, P.red1);
+    }
+  }
+  function drawJukebox(g, x) {
+    const R = pen(g);
+    R(x - 2, 98, 30, 4, 'rgba(18,8,24,0.45)');
+    R(x, 56, 26, 44, '#5a2470'); R(x + 2, 51, 22, 5, '#5a2470'); R(x + 5, 48, 16, 3, '#5a2470');
+    R(x + 1, 57, 2, 42, P.pink); R(x + 23, 57, 2, 42, P.cyan); R(x + 3, 53, 20, 1.5, P.gold); R(x + 6, 50, 14, 1, P.gold); R(x + 1, 57, F, 42, '#ffd0e8'); R(x + 24.5, 57, F, 42, '#2f7aa0');
+    R(x + 5, 57, 16, 15, '#1a0f30'); R(x + 5, 57, 16, F, P.violet); R(x + 4, 73, 18, 3, P.steelL); R(x + 4, 73, 18, F, '#ffffff'); for (let i = 0; i < 6; i++) R(x + 4.5 + i * 3, 74.5, 2, 1, i % 2 ? P.red3 : '#3f5f8a');
+    R(x + 5, 78, 16, 18, '#2a0f3a'); for (let i = 0; i < 8; i++) R(x + 5.5 + i * 2, 79, 1, 16, i % 2 ? '#7a3a94' : '#57256e');
+    R(x + 10, 84, 6, 6, P.br2); R(x + 11, 85, 4, 4, '#5a2470'); R(x + 12, 85.5, F, 2.5, P.br3); R(x, 97, 26, 3, '#341244'); R(x, 97, 26, F, '#8a4aa8');
+  }
+  function drawArcade(g, x, c, name) {
+    const R = pen(g), d = mix(c, P.ink, 0.45), l = mix(c, '#ffffff', 0.3);
+    R(x - 1, 100, 24, 4, 'rgba(18,8,24,0.45)'); R(x, 46, 22, 56, c); R(x, 46, 1, 56, l); R(x + 21, 46, 1, 56, d); R(x + 1, 47, 20, 7, P.ink); textC(g, name, x + 11, 48, 1, P.gold);
+    R(x + 2, 55, 18, 17, P.ink); R(x + 3, 56, 16, 14, '#0d1a2e'); R(x - 1, 73, 24, 5, d); R(x - 1, 73, 24, F, l); R(x + 4, 72, 1, 2, P.steelL); R(x + 3.5, 70.5, 2, 2, P.red3);
+    R(x + 12, 74, 2, 1.5, P.gold); R(x + 15.5, 74, 2, 1.5, P.cyan); R(x + 18.5, 75.5, 2, 1.5, P.pink);
+    R(x + 2, 79, 18, 21, d); R(x + 4, 82, 6, 8, P.ink); R(x + 12, 82, 6, 8, P.ink); R(x + 5, 85, 4, F, P.red3); R(x + 13, 85, 4, F, P.red3); for (let i = 0; i < 5; i++) R(x + 3 + i * 3.5, 93 + (i % 2) * 2, 2, 2, l);
+  }
+  function drawStage(g) {
+    const R = pen(g), r = rng(21);
+    // curtain with a scalloped, gold-edged valance
+    for (let x = 648; x < 794; x += 2) { const k = Math.sin(x * 0.7) * 0.5 + 0.5; R(x, 9, 2, 80, k > 0.7 ? P.red3 : k > 0.35 ? P.red2 : k > 0.12 ? P.red1 : P.red0); }
+    for (let x = 649; x < 793; x += 18) {
+      R(x, 9, 18, 7, P.red1); R(x, 10, 18, F, P.red2);
+      for (let k = 0; k < 5; k++) { const a = k * 1.5; R(x + a, 16 + k, 18 - a * 2, 1, P.red1); R(x + a, 16 + k, 1.5, 1, P.br2); R(x + 16.5 - a, 16 + k, 1.5, 1, P.br2); }
+      R(x + 7.5, 20.5, 3, F, P.br2); R(x + 8.5, 21, 1, 2.5, P.br2);
+    }
+    R(646, 6, 150, 3, P.br1); R(646, 6, 150, F, P.br3);
+    R(688, 29, 68, 12, P.ink); R(688, 29, 68, F, P.br2); R(688, 40.5, 68, F, P.br2); textC(g, 'THE LEFTOVERS', 722, 32.5, 1, P.gold);
+    // deck: raised, so it has a bright front edge and a dark face
+    for (let x = 646; x < 800; x += 8) { const c = ['#8a5a3c', '#94623f', '#805238'][Math.floor(r() * 3)]; R(x, 88, 8, 52, c); R(x, 88, F, 52, mix(c, '#f9d08f', 0.25)); R(x + 7.5, 88, F, 52, P.w1); R(x + 3, 92 + Math.floor(r() * 20), F, 18, mix(c, P.w1, 0.4)); }
+    R(646, 88, 154, 4, 'rgba(18,8,24,0.45)'); R(644, 140, 156, 1, P.w7); R(644, 141, 156, 9, P.w1); for (let x = 644; x < 800; x += 12) { R(x, 142, 11, 7, P.w2); R(x, 142, 11, F, P.w3); }
+    R(644, 150, 156, 3, 'rgba(18,8,24,0.5)'); for (let x = 654; x < 796; x += 14) if (x < 700 || x > 732) { R(x - 2, 138, 5, 2, P.steelD); R(x - 1, 137.5, 3, 1, '#fff3c8'); }
+    R(702, 146, 28, 7, P.w3); R(702, 146, 28, 1, P.w6); R(702, 152.5, 28, F, P.w0);
+    rug(g, 697, 112, 38, 25, [P.red0, P.red1, P.red3, P.paperD]);
+    // upright piano
+    R(654, 112, 42, 3, 'rgba(18,8,24,0.4)'); R(655, 72, 38, 40, '#4a2838'); R(653, 70, 42, 2.5, '#6e4054'); R(653, 70, 42, F, '#c08aa4'); R(658, 76, 32, 14, '#351c2a'); R(658, 76, 32, F, '#7e5066');
+    R(667, 78, 14, 10, P.paper); R(674, 78, F, 10, P.paperD); for (let i = 0; i < 4; i++) R(668, 80 + i * 2, 12, F, '#7a6a5a');
+    R(653, 92, 42, 8, '#5a3446'); R(655, 94, 38, 4, '#f2ecdd'); for (let i = 1; i < 19; i++) R(655 + i * 2, 94, F, 4, '#b8ad98'); for (let i = 0; i < 18; i++) if (![2, 6, 9, 13, 16].includes(i)) R(656.5 + i * 2, 94, 1, 2.5, P.ink);
+    R(653, 99.5, 42, F, '#241019'); R(656, 100, 3, 12, '#351c2a'); R(689, 100, 3, 12, '#351c2a'); R(686, 64, 4, 6, P.beer); R(686, 63, 4, 1.5, '#ffffff'); R(690, 65, 1, 3, P.beerD);
+    R(667, 114, 14, 4, P.red1); R(667, 114, 14, 1, P.red3); R(669, 118, 1.5, 7, P.w1); R(677.5, 118, 1.5, 7, P.w1);
+    // drum kit without a drummer
+    R(738, 122, 38, 4, 'rgba(18,8,24,0.4)'); R(741, 90, F, 33, P.steel); R(775, 86, F, 36, P.steel);
+    for (const x of [750, 764]) { R(x - 5, 94, 10, 8, P.red2); R(x - 5, 94, 10, 1.5, P.steelL); R(x - 5, 101, 10, 1, P.steel); }
+    R(737, 106, 10, 8, P.red2); R(737, 106, 10, 1.5, P.steelL); R(768, 104, 11, 11, P.red2); R(768, 104, 11, 1.5, P.steelL);
+    ell(R, 757, 112, 11, 11.5, P.steelL); ell(R, 757, 112, 10, 10.5, P.red2); ell(R, 757, 112, 8.5, 9, P.paper); textC(g, 'STILL', 757, 108.5, F, P.ink); textC(g, 'HERE', 757, 112.5, F, P.ink);
+    for (const [x, y] of [[741, 90], [775, 86]]) { ell(R, x, y, 8, 1.5, P.br2); R(x - 7, y - F, 12, F, P.br3); }
+    // amp and guitar, waiting
+    R(780, 98, 14, 17, P.ink); R(781, 99, 12, 3, P.steelD); for (let i = 0; i < 4; i++) R(782 + i * 2.5, 100, 1, 1, P.gold); R(781, 103, 12, 11, '#3a3550'); for (let y = 103; y < 114; y += 1.5) R(781, y, 12, F, '#26223a');
+    ell(R, 786, 128, 5, 4.5, '#c96a2a'); ell(R, 786, 121.5, 3.5, 3, '#c96a2a'); ell(R, 786, 125, 1.5, 1.5, P.ink); R(785.5, 103, 1.5, 19, P.w3); R(785, 100, 2.5, 4, P.w1); ell(R, 784, 126, 1, 2, '#f0a060');
+  }
+  function drawDanceFrame(g) {
+    const R = pen(g), D = DANCE;
+    R(D.x - 5, D.y + D.h + 5, D.w + 10, 3, 'rgba(10,4,18,0.5)'); R(D.x - 5, D.y - 5, D.w + 10, D.h + 10, P.steelD); R(D.x - 5, D.y - 5, D.w + 10, F, P.steelL); R(D.x - 5, D.y - 5, F, D.h + 10, P.steel); R(D.x - 3, D.y - 3, D.w + 6, D.h + 6, P.ink);
+    for (let x = D.x + 4; x < D.x + D.w; x += 11) { R(x, D.y - 4.5, 2, 1, P.gold); R(x, D.y + D.h + 3.5, 2, 1, P.gold); }
+    for (let y = D.y + 4; y < D.y + D.h; y += 11) { R(D.x - 4.5, y, 1, 2, P.gold); R(D.x + D.w + 3.5, y, 1, 2, P.gold); }
+  }
+  function drawLeftovers(g) { // few and deliberate: around the party table and in corners, not noise
+    const R = pen(g), r = rng(5), C = [P.pink, P.gold, P.cyan, P.mint, '#ffffff'];
+    for (const [cx, cy, n] of [[410, 334, 34], [550, 428, 10], [236, 200, 8], [92, 300, 8], [300, 190, 8]]) for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()); R(rf(cx + Math.cos(a) * d * 56), rf(cy + Math.sin(a) * d * 15), r() < 0.5 ? 1.5 : 1, r() < 0.5 ? F : 1, C[Math.floor(r() * 5)]); }
+    for (const [x, y] of [[348, 334], [470, 330], [216, 296]]) { R(x, y + 3, 6, F, 'rgba(18,8,24,0.4)'); R(x, y, 5, 3, '#c8404e'); R(x + 5, y - F, 1, 4, '#ffffff'); R(x, y, 5, F, P.red4); }
+    R(530, 206, 9, 12, P.paper); R(530, 206, 9, F, '#ffffff'); for (let i = 0; i < 4; i++) R(531.5, 208.5 + i * 2, 6, F, P.paperD);                        // dropped setlist
+  }
+
+  // ---------- furniture that people walk around (sorted by y in the engine) ----------
+  const mugAt = (R, x, y) => { R(x, y - 6, 4, 6, P.beer); R(x, y - 7, 4, 2, '#ffffff'); R(x + F, y - 5, F, 4, P.beerL); R(x + 4, y - 5, 1, 3, P.beerD); R(x, y - F, 4, F, '#b87a12'); };
+  const bottleAt = (R, x, y) => { R(x, y - 9, 3, 9, P.glass); R(x + 1, y - 12, 1, 3, P.glassD); R(x, y - 6, 3, 2.5, P.paper); R(x + F, y - 8.5, F, 2, '#c8ffdc'); R(x + 1, y - 12.5, 1, F, P.br2); };
+  function drawTable(g, t) {
+    const R = pen(g), x = t.x, y = t.y;
+    ell(R, x, y + F, 12, 2.5, P.dark);
+    if (t.k === 1) { // square table, checked cloth, the last slices of pizza
+      for (const a of [-11, 9]) { R(x + a, y - 12, 2, 12, P.w3); R(x + a, y - 12, F, 12, P.w5); }
+      R(x - 14, y - 21, 28, 9, '#e9dcf0'); for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) if ((i + j) % 2 === 0) R(x - 14 + i * 4, y - 21 + j * 3, 4, 3, P.red3);
+      R(x - 14, y - 21, 28, F, '#ffffff'); R(x - 14, y - 12, 28, 4, '#b9a0c8'); for (let i = 0; i < 7; i += 2) R(x - 14 + i * 4, y - 12, 4, 4, P.red2); R(x - 14, y - 12, 28, F, '#8f6fa8'); for (let i = 0; i < 7; i++) R(x - 13 + i * 4, y - 8, 2.5, F, '#b9a0c8');
+      ell(R, x - 2, y - 17, 8, 3, P.steelD); ell(R, x - 2, y - 17.5, 7.5, 3, P.steelL); ell(R, x - 2, y - 17.5, 6, 2.5, '#e8a33a'); R(x - 2, y - 20, 6.5, 2.5, P.steelL); for (const [a, b] of [[-6, -18], [-3, -16.5], [0, -17], [2, -16]]) R(x + a, y + b, 1.5, 1, P.red2);
+      bottleAt(R, x + 9, y - 15); R(x - 12, y - 18, 3, 4, '#bfe8ff'); R(x - 12, y - 16, 3, 2, P.red3); R(x - 12, y - 18, F, 4, '#ffffff'); return;
+    }
+    // round table
+    ell(R, x, y - 1, 6, 1.5, P.w1); ell(R, x, y - 1.5, 5.5, 1, P.w4); R(x - 1.5, y - 14, 3, 12.5, P.w3); R(x - 1.5, y - 14, F, 12.5, P.w5); R(x + 1, y - 14, F, 12.5, P.w1);
+    ell(R, x, y - 15, 13, 4.5, P.w1); ell(R, x, y - 16, 13, 4.5, P.w3); ell(R, x, y - 17, 13, 4.5, P.w5); ell(R, x, y - 17, 12, 3.8, t.k === 2 ? '#a5622f' : '#c47d42'); R(x - 8, y - 18.5, 9, F, P.w6); R(x - 2, y - 15.5, 10, F, P.w4); R(x - 5, y - 21, 10, F, P.w6);
+    if (t.k === 2) { // tea for two, one cup untouched
+      ell(R, x - 1, y - 17, 3.5, 2.5, '#4d62b0'); R(x - 4.5, y - 21, 7, 4, '#6d82d4'); R(x - 4, y - 21.5, 6, F, '#a8b8f4'); R(x - 2, y - 23, 2, 1.5, P.gold); R(x + 2.5, y - 20.5, 2, 1.5, '#6d82d4'); R(x - 6, y - 20.5, 1.5, 2.5, '#4d62b0');
+      for (const a of [-10, 6.5]) { ell(R, x + a + 1.5, y - 15.5, 2.5, 1, P.steelL); R(x + a, y - 18, 3, 2, '#ffffff'); R(x + a, y - 18, 3, F, '#c07a3a'); }
+      return;
+    }
+    mugAt(R, x - 10, y - 16); bottleAt(R, x + 6.5, y - 17); ell(R, x - F, y - 17, 3, 1.5, P.red1); ell(R, x - F, y - 17.5, 2.5, 1, P.red3); R(x - 2, y - 22, 3, 4.5, '#fff0d0'); R(x, y - 22, 1, 4.5, '#e0b890');          // candle: its flame is drawn live
+  }
+  function drawBarrel(g, t) {
+    const R = pen(g), x = t.x, y = t.y, C = [P.w2, P.w3, P.w4, P.w5, P.w4, P.w4, P.w3, P.w3, P.w2];
+    ell(R, x, y, 12, 2.5, P.dark); C.forEach((c, i) => { R(x - 9 + i * 2, y - 17, 2, 17, c); R(x - 7.5 + i * 2, y - 17, F, 17, P.w1); }); R(x - 10, y - 12, 1, 7, P.w2); R(x + 9, y - 12, 1, 7, P.w1);
+    for (const b of [-15, -5]) { R(x - 9.5, y + b, 19, 2, P.steelD); R(x - 9.5, y + b, 19, F, P.steelL); }
+    ell(R, x, y - 17.5, 11, 3.5, P.w2); ell(R, x, y - 19, 11, 3.5, P.w5); ell(R, x, y - 19, 9.5, 2.5, P.w6); R(x - 6, y - 19.5, 11, F, P.w5); R(x - 4, y - 18, 9, F, P.w5);
+    mugAt(R, x - 6, y - 18.5); ell(R, x + 4, y - 19, 4, 1.5, P.steelL); for (const [a, b] of [[1.5, -20.5], [3, -21], [4.5, -20.5], [6, -21]]) R(x + a, y + b, 1.5, 1, '#d9a860');   // peanuts
+  }
+  function drawPlant(g, p) {
+    const R = pen(g), x = p.x, y = p.y, G = ['#1f6b43', '#2e8b57', '#45b070'];
+    ell(R, x, y, 8, 2.5, P.dark); R(x - 5, y - 9, 10, 9, '#a5553a'); R(x - 4, y - 8, 1, 7, '#d08058'); R(x + 3, y - 8, 2, 8, '#6e3428'); R(x - 5, y - 12, 10, 1, P.w0); R(x - 6, y - 11, 12, 3, '#c26a48'); R(x - 6, y - 11, 12, F, '#f0a070');
+    if (p.k) { // tall pointed leaves
+      for (const [dx, h, lean, c] of [[-3, 18, -0.5, 0], [3, 19, 0.5, 0], [-1, 26, -0.15, 1], [1.5, 23, 0.25, 1], [-4, 12, -0.8, 2], [0, 15, 0, 2], [4, 12, 0.8, 2]])
+        for (let k = 0; k < h; k++) { const w = k > h - 4 ? 1 : 2.5, a = rf(x + dx + lean * k * k / 22); R(a - 1, y - 12 - k, w, 1, G[c]); R(a - 1, y - 12 - k, F, 1, c === 2 ? '#9fe8b0' : G[c + 1]); }
+    } else { // big round leaves
+      for (const [dx, dy, s, c] of [[-8, -20, 4, 0], [8, -19, 4, 0], [0, -30, 4.5, 0], [-6, -26, 4.5, 1], [6, -25, 4.5, 1], [-3, -17, 4, 1], [4, -16, 4, 2], [0, -23, 4.5, 2], [-9, -14, 3, 2], [9, -13, 3, 1]]) {
+        R(rf(x + dx * 0.4), rf(y + dy * 0.7), F, 5, '#174a30'); ell(R, x + dx, y + dy, s, s * 0.75, G[c]); R(rf(x + dx - s * 0.6), rf(y + dy - s * 0.4), rf(s), F, '#9fe8b0'); R(x + dx - F, rf(y + dy - s * 0.4), F, rf(s), '#174a30');
+      }
+    }
+  }
+  function drawPool(g) {
+    const R = pen(g), p = POOL, r = rng(3);
+    R(p.x + 2, p.y + p.h + 8, p.w - 2, 4, P.dark);
+    for (const lx of [3, p.w - 11]) { R(p.x + lx, p.y + p.h, 8, 10, P.w2); R(p.x + lx, p.y + p.h, 1, 10, P.w5); R(p.x + lx, p.y + p.h + 7, 8, 1, P.br2); }
+    R(p.x, p.y, p.w, p.h, P.w4); R(p.x, p.y, p.w, 1, P.w7); R(p.x, p.y, 1, p.h, P.w6); R(p.x, p.y + p.h - 5, p.w, 5, P.w2); R(p.x, p.y + p.h - 5, p.w, F, P.w5); R(p.x, p.y + p.h - F, p.w, F, P.w0);
+    for (const dx of [14, 28, 56, 70]) { R(p.x + dx, p.y + 1.5, 1, 1, P.paper); R(p.x + dx, p.y + p.h - 6.5, 1, 1, P.paper); }
+    R(p.x + 4, p.y + 3, p.w - 8, p.h - 10, '#14583a'); R(p.x + 5, p.y + 4, p.w - 10, p.h - 12, '#23895a'); R(p.x + 5, p.y + 4, p.w - 10, 1.5, '#17633f'); R(p.x + 12, p.y + 8, p.w - 24, 13, '#2a9664'); R(p.x + 24, p.y + 4, F, p.h - 12, '#5fc090');
+    for (let i = 0; i < 40; i++) R(rf(p.x + 6 + r() * (p.w - 13)), rf(p.y + 6 + r() * (p.h - 16)), F, F, '#2f9f6c');
+    for (const [a, b] of [[3, 2.5], [p.w / 2 - 2, 2], [p.w - 7, 2.5], [3, p.h - 10], [p.w / 2 - 2, p.h - 9.5], [p.w - 7, p.h - 10]]) { R(p.x + a, p.y + b, 4, 4, P.ink); R(p.x + a, p.y + b + 3.5, 4, F, P.br2); }
+    for (const [bx, by, c] of [[22, 12, '#ffffff'], [52, 9, '#f1c40f'], [56, 13, '#c0392b'], [60, 10, '#2f7fd0'], [54, 18, '#22202c'], [63, 16, '#8e44ad'], [47, 14, '#e67e22'], [36, 19, '#ff9ab8']]) { R(p.x + bx, p.y + by + 2.5, 3.5, 1, 'rgba(8,30,20,0.5)'); R(p.x + bx + F, p.y + by, 2, 3, c); R(p.x + bx, p.y + by + F, 3, 2, c); R(p.x + bx + F, p.y + by + F, 1, F, '#ffffff'); }
+  }
+  function drawPoolLamp(g) { // stained glass, hangs over the table
+    const R = pen(g), x = POOL.x + POOL.w / 2;
+    for (let k = 0; k < 12; k++) for (const s of [-20, 20]) R(x + s, 176 + k, F, 1, 'rgba(170,170,190,' + (k / 14).toFixed(2) + ')');
+    R(x - 26, 188, 52, 2, P.br1); R(x - 26, 188, 52, F, P.br3);
+    for (let i = 0; i < 7; i++) { R(x - 28 + i * 8, 190, 8, 7, i % 2 ? '#2a9664' : P.red2); R(x - 28 + i * 8, 190, 7.5, F, i % 2 ? '#8fe0b0' : P.red4); R(x - 20.5 + i * 8, 190, F, 7, P.br1); }
+    R(x - 29, 197, 58, 1, P.br2); R(x - 26, 198, 52, 1, '#fff6cc');
+  }
+  function drawFoos(g) {
+    const R = pen(g), f = FOOS;
+    R(f.x + 1, f.y + f.h + 5, f.w, 3, P.dark); for (const a of [2, f.w - 6]) { R(f.x + a, f.y + f.h, 4, 7, P.w1); R(f.x + a, f.y + f.h, F, 7, P.w4); }
+    R(f.x, f.y - 3, f.w, f.h + 4, '#3f5f8a'); R(f.x, f.y - 3, f.w, 1, '#8fb4e0'); R(f.x, f.y + f.h - 4, f.w, 5, '#2b4366'); R(f.x + 3, f.y, f.w - 6, f.h - 6, '#2a9664'); R(f.x + f.w / 2, f.y, F, f.h - 6, '#c8ffdc'); ell(R, f.x + f.w / 2, f.y + 7, 4, 3, '#37a874');
+    for (let i = 0; i < 5; i++) { const x = f.x + 7 + i * 8; R(x, f.y - 6, F, f.h + 8, P.steelL); R(x - F, f.y - 8, 2, 3, P.ink); R(x - F, f.y + f.h + 1, 2, 3, P.ink); for (const d of [2, 8]) { R(x - 1, f.y + d, 3, 2.5, i % 2 ? P.red3 : P.gold); R(x - F, f.y + d + 2.5, 2, 1.5, P.ink); } }
+    R(f.x + 20, f.y + 6, 1.5, 1.5, '#ffffff');
+  }
+  function drawParty(g) { // everyone left; the cake did not
+    const R = pen(g), p = PARTY, x = p.x, y = p.y, cx = x + p.w / 2, FL = [P.pink, P.gold, P.cyan, P.mint];
+    R(x + 1, y + p.h + 1, p.w - 2, 3, P.dark); R(x + 3, y + 14, 3, 9, P.w1); R(x + p.w - 6, y + 14, 3, 9, P.w1);
+    R(x, y - 8, p.w, 14, '#e6dcec'); R(x, y - 8, p.w, F, '#ffffff'); R(x, y + 6, p.w, 10, '#b9a8cc'); R(x, y + 6, p.w, F, '#8f7cab');
+    for (let i = 0; i < 12; i++) { R(x + i * 8, y + 7, 1, 9, '#cfc0df'); R(x + i * 8 + 4, y + 7, F, 9, '#8f7cab'); R(x + i * 8 + 1, y + 16, 6, 1, '#b9a8cc'); R(x + i * 8 + 2.5, y + 17, 3, F, '#b9a8cc'); }
+    for (let i = 0; i < 8; i++) { const a = x + i * 12 + 2, c = FL[i % 4]; R(a - 2, y + 7.5, 12, F, '#6e5a88'); R(a, y + 8, 6, 2, c); R(a + 1, y + 10, 4, 1, c); R(a + 2.5, y + 11, 1, 1, c); }
+    ell(R, cx, y - 1, 14, 3.5, P.steel); ell(R, cx, y - 1.5, 13, 3, P.steelL); R(cx - 10, y - 10, 20, 9, '#8a5140'); R(cx - 10, y - 10, 20, 3, '#ffd9ea'); for (const a of [-10, -5, 0]) R(cx + a, y - 7, 2.5, 2, '#ffd9ea'); R(cx - 10, y - 5, 20, F, '#ffd9ea'); R(cx - 10, y - 10, 20, F, '#ffffff');
+    R(cx + 4, y - 10, 6, 9, '#c98a6a'); R(cx + 4, y - 10, 1, 9, '#6e3c30'); R(cx + 5, y - 10, 5, 8, '#e6dcec'); R(cx + 5, y - 2, 5, 1, P.steelL);                       // one slice gone
+    for (const a of [-8, -3, 1]) R(cx + a, y - 11.5, 1.5, 1.5, P.red3);
+    R(cx - 5.5, y - 16, 1.5, 6, P.cyan); R(cx - 5.5, y - 14.5, 1.5, F, '#ffffff'); R(cx - 5.5, y - 12.5, 1.5, F, '#ffffff');                    // the last candle: live flame at (cx - 5, y - 18)
+    for (const [a, c] of [[8, P.pink], [76, P.mint]]) { for (let k = 0; k < 8; k++) R(x + a + 4 - rf(k / 2), y - 11 + k, 1 + k, 1, k % 3 === 2 ? '#ffffff' : c); R(x + a + 3.5, y - 12.5, 2, 1.5, P.gold); }
+    R(x + 22, y - 3, 4, 5, '#c8404e'); R(x + 22, y - 3, 4, F, '#ffffff'); R(x + 85, y, 5, 3, '#c8404e'); R(x + 90, y - F, 1, 4, '#ffffff'); ell(R, x + 31, y + 1, 4.5, 2, P.steelL); R(x + 29, y, 3, 1.5, '#8a5140'); bottleAt(R, x + 67, y + 1);
+    R(x + 12, y + 0, 10, 5, '#ffffff'); textC(g, 'BYE', x + 17, y + 1, F, P.red2);
+  }
+  function drawBalloon(g, c) {
+    const R = pen(g); ell(R, 6, 7, 5, 6, c); R(3, 3.5, 1.5, 3, mix(c, '#ffffff', 0.65)); R(9, 6, 1, 5, mix(c, P.ink, 0.25)); R(5.5, 13, 1, 1, mix(c, P.ink, 0.3));
+    for (let k = 0; k < 14; k++) R(6 + rf(Math.sin(k / 2.2)), 14 + k, F, 1, '#d8cfe6');
+  }
+  function drawChairs(g) { // chairs are up: closed. Nobody told the guests.
+    const R = pen(g), x = CHAIRS.x, y = CHAIRS.y;
+    ell(R, x, y + F, 18, 2.5, P.dark); for (const a of [-15, 13]) { R(x + a, y - 13, 2, 13, P.w2); R(x + a, y - 13, F, 13, P.w5); }
+    R(x - 18, y - 26, 36, 9, '#c47d42'); R(x - 18, y - 26, 36, F, P.w7); R(x - 14, y - 23, 12, F, P.w6); R(x - 18, y - 17, 36, 3, P.w3); R(x - 18, y - 17, 36, F, P.w6); R(x - 18, y - 14.5, 36, F, P.w0);
+    for (const a of [-15, 2]) {
+      R(x + a, y - 25, 13, 3.5, P.red2); R(x + a, y - 25, 13, F, P.red4); R(x + a, y - 22, 13, 1, P.red0);
+      for (const l of [0, 11]) { R(x + a + l, y - 37, 2, 12, P.w4); R(x + a + l, y - 37, F, 12, P.w6); R(x + a + l + 1.5, y - 37, F, 12, P.w2); } for (const l of [3, 8]) { R(x + a + l, y - 40, 2, 15, P.w3); R(x + a + l, y - 40, F, 15, P.w5); } R(x + a + 2, y - 31, 9, 1.5, P.w3); R(x + a + 2, y - 31, 9, F, P.w5);
+    }
+    R(x - 8, y - 14, 16, 9, P.paper); R(x - 8, y - 14, 16, F, '#ffffff'); textC(g, 'CLOSED', x, y - 12.5, F, P.red1); textC(g, 'SORTA', x, y - 8.5, F, P.red1);
+  }
+  function drawBooth(g, b) { // bench
+    const R = pen(g), x = b.x, y = b.y, w = b.w;
+    R(x - 1, y - 24, w + 2, 24, P.w2); R(x - 1, y - 26, w + 2, 3, P.w4); R(x - 1, y - 26, w + 2, F, P.w7); R(x + 1, y - 22, w - 2, 19, '#1d5a4c');
+    for (let i = 0; i < w - 2; i += 6) { R(x + 1 + i, y - 22, 5.5, 18, '#267563'); R(x + 1 + i, y - 22, F, 18, '#4aa88f'); R(x + 1 + i, y - 22, 5.5, F, '#4aa88f'); }
+    R(x, y - 4, w, 5, '#2f8a74'); R(x, y - 4, w, 1, '#6cc9ae'); R(x, y + 1, w, 5, P.w2); R(x, y + 5.5, w, F, P.w0);
+    R(x - 2, y - 14, 3, 20, P.w4); R(x - 2, y - 14, F, 20, P.w6); R(x + w - 1, y - 14, 3, 20, P.w3); R(x + w - 1, y - 14, 3, F, P.w6);
+  }
+  function drawBoothTable(g, b) {
+    const R = pen(g), x = b.x + 8, y = b.y + 16, w = b.w - 16;
+    ell(R, x + w / 2, y, w / 2, 2.5, P.dark); R(x + w / 2 - 3, y - 8, 6, 8, P.w1); R(x, y - 15, w, 6, '#c47d42'); R(x, y - 15, w, F, P.w7); R(x + 4, y - 12.5, 16, F, P.w6); R(x, y - 9, w, 3, P.w3); R(x, y - 9, w, F, P.w6); R(x, y - 6.5, w, F, P.w0);
+    mugAt(R, x + 6, y - 11); R(x + 33, y - 16, 4, 5, 'rgba(200,230,255,0.7)'); R(x + 33, y - 14, 4, 3, '#c8404e'); R(x + 20, y - 13, 5, 2, P.red3); R(x + 21, y - 15, 3, 2, '#fff3c8');
+  }
+  function drawArmchair(g, c) {
+    const R = pen(g), x = c.x, y = c.y;
+    ell(R, x, y, 15, 3, P.dark); R(x - 11, y - 26, 22, 24, '#7a4a24'); R(x - 11, y - 26, 22, 1.5, '#d09050'); R(x - 9, y - 23, 18, 14, '#96602f'); for (const [a, b] of [[-5, -20], [4, -20], [0, -16]]) R(x + a, y + b, 1, 1, '#5a3218');
+    R(x - 9, y - 12, 18, 6, '#b0743a'); R(x - 9, y - 12, 18, 1, '#e0a868'); R(x - 9, y - 6, 18, 5, '#6a3e1e');
+    for (const a of [-14, 8]) { R(x + a, y - 16, 6, 15, '#8a572a'); R(x + a, y - 16, 6, 1.5, '#e0a868'); R(x + a + 5, y - 15, 1, 14, '#5a3218'); } R(x - 12, y - 1, 2, 2, P.w0); R(x + 10, y - 1, 2, 2, P.w0);
+  }
+  function drawLow(g) { // chess: one king is still here
+    const R = pen(g), x = LOW.x, y = LOW.y;
+    ell(R, x, y, 13, 3, P.dark); R(x - 8, y - 6, 2, 7, P.w1); R(x + 6, y - 6, 2, 7, P.w1); ell(R, x, y - 7, 13, 4.5, P.w2); ell(R, x, y - 8.5, 13, 4.5, P.w5); ell(R, x, y - 8.5, 11.5, 3.5, P.w4);
+    R(x - 7, y - 12, 11, 6, P.w1); for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) if ((i + j) % 2) R(x - 7 + i * 1.5, y - 12 + j * 1.5, 1.5, 1.5, P.paper);
+    R(x - 2, y - 15, 1.5, 5, '#ffffff'); R(x - 2.5, y - 14, 2.5, F, P.gold); R(x - 1.5, y - 16.5, F, 1.5, P.gold); R(x + 6, y - 13, 3, 5, '#e8f0ff'); R(x + 6, y - 11, 3, 3, '#8a5140');
+  }
+  function drawLamp(g, l) { // floor lamp with a fringed shade
+    const R = pen(g), x = l.x, y = l.y; ell(R, x, y, 6, 2, P.dark); ell(R, x, y - 1, 4.5, 1.5, P.br1); R(x - F, y - 28, 1, 27, P.br1); R(x - F, y - 28, F, 27, P.br3);
+    for (let k = 0; k < 10; k++) { const w = 4 + k * 0.5; R(x - rf(w), y - 39 + k, rf(w) * 2, 1, k < 2 ? '#ffb45a' : '#ffd88a'); R(x - rf(w), y - 39 + k, 1, 1, '#fff0c0'); R(x + rf(w) - 1, y - 39 + k, 1, 1, '#e08a3a'); } for (let i = -8; i < 9; i += 1.5) R(x + i, y - 29, F, 1.5, '#e08a3a'); R(x - 2, y - 37, 3, 6, '#fff6da');
+  }
+  function railPost(R, x, y) { R(x, y - 17, 3, 18, P.w4); R(x, y - 17, F, 18, P.w6); R(x + 2.5, y - 17, F, 18, P.w1); R(x, y - 19, 3, 2, P.br2); R(x, y - 19, 1, 1, P.br3); }
+  function drawRail(g, r) {
+    const R = pen(g); for (let x = r.x0 + 5; x < r.x1 - 3; x += 6) { R(x, r.y - 12, 1.5, 12, P.w3); R(x, r.y - 12, F, 12, P.w5); }
+    R(r.x0, r.y - 14, r.x1 - r.x0, 2.5, P.w4); R(r.x0, r.y - 14, r.x1 - r.x0, F, P.w7); R(r.x0, r.y - 1, r.x1 - r.x0, 1.5, P.w2); railPost(R, r.x0, r.y); railPost(R, r.x1 - 3, r.y);
+  }
+  function drawRailV(g, r) {
+    const R = pen(g); for (let y = r.y0 + 8; y < r.y1; y += 9) R(r.x - 1, y - 12, 1.5, 12, P.w3);
+    R(r.x - 1.5, r.y0 - 14, 2.5, r.y1 - r.y0, P.w4); R(r.x - 1.5, r.y0 - 14, F, r.y1 - r.y0, P.w7); railPost(R, r.x - 2, r.y0); railPost(R, r.x - 2, r.y1);
+  }
+  function drawSpeaker(g, s) {
+    const R = pen(g), x = s.x, y = s.y;
+    ell(R, x, y, 9, 2.5, P.dark); R(x - 7, y - 38, 14, 38, '#332c4c'); R(x - 7, y - 38, 14, 1, '#7a7298'); R(x - 7, y - 38, F, 38, '#7a7298'); R(x + 6, y - 38, 1, 38, P.ink);
+    for (const [dy, q] of [[-11, 5.5], [-25, 4.5]]) { ell(R, x, y + dy, q, q, P.ink); ell(R, x, y + dy, q - 1, q - 1, '#574e7a'); ell(R, x, y + dy, q - 2.5, q - 2.5, P.ink); } R(x - 3, y - 35, 6, 3, P.ink); R(x - 2, y - 34, 4, 1, P.violet);
+  }
+  function drawMic(g) { const R = pen(g); R(715.5, 119, 1, 18, P.steel); R(712, 136, 8, 1.5, P.steelD); R(714.5, 116, 3, 3.5, P.ink); R(714.5, 116, 1, 1, P.steelL); }
+  function drawCounter(g) {
+    const R = pen(g), r = rng(7), x = 285, w = 250;
+    R(x, 104, w, 8, P.w5); R(x, 104, w, 1, P.w7); for (let i = 0; i < 34; i++) R(rf(x + 2 + r() * (w - 24)), 105.5 + Math.floor(r() * 10) / 2, 6 + Math.floor(r() * 14), F, r() < 0.6 ? P.w4 : P.w6); R(x, 111, w, 1, P.w3); R(x - 1, 104, 1, 8, P.w4); R(x + w, 104, 1, 8, P.w2);
+    R(x + 2, 112, w - 4, 17, P.w3); R(x + 2, 112, w - 4, 1, P.w1);
+    for (let i = 0; i < 8; i++) { const a = x + 6 + i * 30; R(a, 114.5, 27, 10, P.w2); R(a, 114.5, 27, F, P.w1); R(a, 124, 27, F, P.w5); R(a + 26.5, 114.5, F, 10, P.w5); R(a + 11, 117, 5, 5, P.w3); R(a + 13, 116, 1, 7, P.w4); R(a + 10, 119, 7, 1, P.w4); }
+    R(x + 2, 126, w - 4, 1.5, P.br2); R(x + 2, 126, w - 4, F, P.br3); R(x + 2, 128, w - 4, 1.5, P.w0); for (let i = 0; i < 9; i++) R(x + 8 + i * 29, 125.5, 1.5, 3, P.br1);
+    // register, taps, tip jar, peanuts: the raccoon walks behind them
+    R(288, 93, 11, 11, P.steelD); R(288, 93, 11, 1, P.steelL); R(289, 88, 9, 5, P.ink); textC(g, '0.00', 293.5, 89.5, F, P.mint); for (let i = 0; i < 6; i++) R(289.5 + (i % 3) * 3, 95.5 + Math.floor(i / 3) * 2.5, 2, 1.5, P.paper); R(288, 101.5, 11, F, P.ink);
+    R(352, 97, 18, 2, P.br1); R(352, 97, 18, F, P.br3); R(359, 99, 4, 5, P.br1); R(359, 99, 1, 5, P.br3); for (const [a, c] of [[353, P.red3], [360, P.paper], [367, '#3f7cc4']]) { R(a, 90, 2, 7, c); R(a, 90, F, 7, '#ffffff'); R(a + F, 99, 1, 2, P.steelL); }
+    R(451, 95, 9, 9, 'rgba(210,235,255,0.5)'); R(451, 95, 9, F, '#ffffff'); R(452, 101.5, 7, 2, P.br2); R(451, 97, 9, 4, P.paper); textC(g, 'TIPS', 455.5, 97.5, F, P.ink);
+    R(488, 101, 9, 3, P.paper); R(488, 101, 9, F, '#ffffff'); for (let i = 0; i < 5; i++) R(489 + i * 1.5, 99.5 + (i % 2) * F, 1.5, 1.5, '#d9a860');
+  }
+
+  // ---------- string lights: the cable is baked, the bulbs are live ----------
+  const STRINGS = [[6, 60], [60, 111], [117, 176], [176, 236], [242, 300], [300, 360], [460, 500], [500, 541], [594, 640]], BULBS = [];
+  for (const [a, b] of STRINGS) { const n = Math.round((b - a) / 10); for (let i = 1; i < n; i++) BULBS.push([rf(a + (b - a) * i / n) - F, rf(7.5 + Math.sin(i / n * Math.PI) * 6)]); }
+
+  // ---------- light ----------
+  // [x, y, rx, ry, colour, strength]
+  const LIGHTS = [
+    [340, 96, 84, 86, '#ffd9a0', 0.8], [480, 96, 84, 86, '#ffd9a0', 0.8], [410, 112, 190, 76, '#ffc888', 0.8], [410, 60, 124, 42, '#ffc07a', 0.45],
+    [152, 244, 100, 76, '#ffe9b0', 1.0], [410, 290, 130, 84, '#ffcf90', 1.0], [114, 40, 56, 66, '#ffc680', 0.75], [239, 40, 56, 74, '#ffc680', 0.7], [543, 40, 56, 74, '#ffc680', 0.7], [174, 96, 84, 54, '#ffc680', 0.45],
+    [716, 112, 96, 70, '#ffe2c0', 1.0], [34, 104, 54, 46, '#c8ffd8', 0.6], [72, 70, 44, 60, '#8fa8ff', 0.4], [623, 70, 40, 56, '#8fa8ff', 0.35],
+    [53, 350, 62, 48, '#ffc07a', 0.8], [167, 350, 62, 48, '#ffc07a', 0.8], [111, 416, 100, 46, '#ffc07a', 0.8], [18, 374, 74, 58, '#ffc66a', 0.8], [203, 424, 74, 58, '#ffc66a', 0.8], [111, 340, 110, 50, '#ffc890', 0.35], [410, 404, 78, 48, '#ffc890', 0.6],
+    [267, 226, 64, 50, '#ffd9a0', 0.65], [574, 100, 52, 54, '#9fe0ff', 0.6], [255, 96, 48, 54, '#f0a0ff', 0.6], [670, 332, 186, 140, '#c8b0ff', 0.7]
+  ].concat(TABLES.map((t) => [t.x, t.y - 12, 58, 46, '#ffc07a', 0.8]), BARRELS.map((t) => [t.x, t.y - 12, 48, 38, '#ffc07a', 0.65]));
+  // coloured spill of neon, screens and the dance floor (added on top of the light)
+  const GLOWS = [
+    [410, 14, 104, 56, '#ff4fa8', 0.5], [410, 116, 170, 34, '#ff4fa8', 0.12], [214, 38, 40, 34, '#38b8ff', 0.42], [205, 112, 50, 24, '#38b8ff', 0.1], [34, 48, 30, 24, '#3dff7a', 0.28], [34, 106, 30, 14, '#3dff7a', 0.12], [255, 76, 34, 44, '#c86bff', 0.26], [255, 118, 42, 20, '#ff6fb5', 0.3],
+    [561, 112, 26, 16, '#5be1ff', 0.3], [587, 112, 26, 16, '#ff6fb5', 0.28], [722, 34, 64, 24, '#ffb04a', 0.2],
+    [670, 332, 170, 122, '#8a5bff', 0.22], [554, 330, 44, 90, '#ff6fb5', 0.2], [786, 330, 40, 90, '#5be1ff', 0.18], [670, 426, 130, 26, '#ff6fb5', 0.2], [670, 240, 120, 24, '#5be1ff', 0.16]
+  ].concat(BULBS.map(([x, y]) => [x + F, y + 1, 6, 6, '#ffb45a', 0.45]), TABLES.filter((t) => t.k === 0).map((t) => [t.x, t.y - 22, 16, 12, '#ffa040', 0.22]), [[405, 268, 16, 14, '#ffa040', 0.22]]);
+  // lamp cones: [x, top, half width at the top, bottom, half width at the bottom, colour, strength]
+  const CONES = [[340.5, 22, 5, 104, 32, '#ffe0a0', 0.26], [480.5, 22, 5, 104, 32, '#ffe0a0', 0.26], [716, 42, 3, 138, 25, '#fff0d0', 0.3]];
+  const STEPS = 9;                                          // few, clean steps; the only dither in the room is this one, on the art pixel
+  function gather(list, into) { // sum of all lamps, one value per unit; every lamp only touches its own box
+    const n = W * H, { t, r, g, b } = into || { t: new Float32Array(n), r: new Float32Array(n), g: new Float32Array(n), b: new Float32Array(n) };
+    for (const [lx, ly, rx, ry, col, s] of list) {
+      const c = hx(col), cr = c[0] / 255, cg = c[1] / 255, cb = c[2] / 255, x0 = Math.max(0, Math.floor(lx - rx)), x1 = Math.min(W, Math.ceil(lx + rx)), y1 = Math.min(H, Math.ceil(ly + ry));
+      for (let y = Math.max(0, Math.floor(ly - ry)); y < y1; y++) {
+        const o = (y + F - ly) / ry, oo = o * o;
+        for (let x = x0, k = y * W + x0; x < x1; x++, k++) { const p = (x + F - lx) / rx, q = p * p + oo; if (q >= 1) continue; const v = (1 - q) * (1 - q * 0.35) * s; t[k] += v; r[k] += cr * v; g[k] += cg * v; b[k] += cb * v; }
+      }
+    }
+    return { t, r, g, b };
+  }
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+  // x, y in art pixels. Flat steps, and a dithered edge between two steps
+  function quant(v, x, y) { if (v >= 1) return 1; const f = v * STEPS, n = f | 0, e = (f - n - 0.45) / 0.55; return (e > BAYER[(y & 3) * 4 + (x & 3)] ? n + 1 : n) / STEPS; }
+  function pixels(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.id2 = c.getContext('2d').createImageData(w, h); c.px = c.id2.data; return c; }
+  const PX = W * K, PY = H * K;
+  // the maps are filled in bands of rows, so a slow phone never stops for long
+  function shadeRows(c, L, y0, y1) { // multiply map
+    const d = c.px, { t, r, g, b } = L;
+    for (let y = y0; y < y1; y++) {
+      const wall = y < WALL * K, a0 = wall ? 0.56 : 0.47, a1 = wall ? 0.5 : 0.41, a2 = wall ? 0.82 : 0.68;
+      for (let x = 0, k = y * PX * 4; x < PX; x++, k += 4) {
+        const i = (y >> 1) * W + (x >> 1), ti = t[i]; let u = 0; if (ti) u = quant(ti, x, y) / ti;
+        d[k] = 255 * (a0 + (1.02 - a0) * u * r[i]); d[k + 1] = 255 * (a1 + (1.02 - a1) * u * g[i]); d[k + 2] = 255 * (a2 + (1 - a2) * u * b[i]); d[k + 3] = 255;
+      }
+    }
+  }
+  function glowRows(c, G, y0, y1) { // added colour
+    const d = c.px, { t, r, g, b } = G;
+    for (let y = y0; y < y1; y++) for (let x = 0, k = y * PX * 4; x < PX; x++, k += 4) { const i = (y >> 1) * W + (x >> 1), ti = t[i]; if (ti < 0.01) continue; const m = 255 / ti; d[k] = m * r[i]; d[k + 1] = m * g[i]; d[k + 2] = m * b[i]; d[k + 3] = 148 * quant(ti * 1.7, x, y); }
+  }
+  // a veil over the people: violet night away from the lamps, the colour of the nearest lamp or neon close to it
+  function veilRows(c, L, G, y0, y1) {
+    const d = c.px;
+    for (let y = Math.max(y0, 64 * K); y < y1; y++) for (let x = 0, k = y * PX * 4; x < PX; x++, k += 4) {
+      const i = (y >> 1) * W + (x >> 1), t = L.t[i], gl = G.t[i], q = quant(gl * 1.7, x, y);
+      if (q > 0.1) { const m = 255 / gl; d[k] = m * G.r[i]; d[k + 1] = m * G.g[i]; d[k + 2] = m * G.b[i]; d[k + 3] = 70 * q; continue; }
+      const v = quant(t, x, y); if (v > 0.8) { const m = 255 / t; d[k] = m * L.r[i]; d[k + 1] = m * L.g[i]; d[k + 2] = m * L.b[i]; d[k + 3] = 14; } else { d[k] = 34; d[k + 1] = 16; d[k + 2] = 84; d[k + 3] = 66 * (1 - v); }
+    }
+  }
+  function addCones(G) {
+    for (const [cx, y0, w0, y1, w1, col, s] of CONES) { const c = hx(col); for (let y = y0; y < y1; y++) { const p = (y - y0) / (y1 - y0), w = w0 + (w1 - w0) * p; for (let x = Math.floor(cx - w); x < cx + w; x++) { const v = s * (1 - Math.abs(x + F - cx) / w * 0.55) * (1 - p * 0.75), i = y * W + x; G.t[i] += v; G.r[i] += c[0] / 255 * v; G.g[i] += c[1] / 255 * v; G.b[i] += c[2] / 255 * v; } } }
+    return G;
+  }
+  // the big opaque room: two blends, done once
+  function litRoom(c, light) {
+    const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+    g.globalCompositeOperation = 'multiply'; g.drawImage(light.shade, 0, 0);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(light.glow, 0, 0); g.globalCompositeOperation = 'source-over'; return c;
+  }
+  // a small piece: pixel by pixel, so soft shadows stay dark (a 'multiply' blend would turn them grey)
+  function lit(c, x0, y0, light) {
+    const w = c.width, h = c.height, id = c.getContext('2d').getImageData(0, 0, w, h), d = id.data, s = light.shade.px, l = light.glow.px;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4; if (!d[k + 3]) continue;
+      const m = (Math.max(0, Math.min(PY - 1, y0 * K + j)) * PX + Math.max(0, Math.min(PX - 1, x0 * K + i))) * 4, a = d[k + 3] === 255 ? l[m + 3] / 255 : 0;
+      for (let n = 0; n < 3; n++) d[k + n] = d[k + n] * s[m + n] / 255 + l[m + n] * a;
+    }
+    const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').putImageData(id, 0, 0); return o;   // a fresh canvas: the one we read from may live on the CPU
+  }
+  function make(w, h, fn, x0, y0, cpu) { const c = document.createElement('canvas'); c.width = Math.ceil(w * K); c.height = Math.ceil(h * K); const g = c.getContext('2d', cpu ? { willReadFrequently: true } : undefined); g.scale(K, K); g.translate(-(x0 || 0), -(y0 || 0)); fn(g); return c; }
+
+  // ---------- moving light, all prerendered ----------
+  const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]];
+  function neonSign(t, s, c, w, h, deadAt) { // tube, bright core, dark rim: solid pixels only. deadAt = index of the letter that is off, -1 = all off
+    return make(w, h, (g) => {
+      let x = rf(w / 2 - textW(t, s) / 2); const y = rf(h / 2 - 2.5 * s);
+      [...t].forEach((ch, i) => {
+        const off = i === deadAt || deadAt === -1;
+        for (const [ox, oy] of DIRS) text(g, ch, x + ox, y + oy, s, mix(c, '#1a0a3a', off ? 0.88 : 0.72));
+        for (const [ox, oy] of DIRS) text(g, ch, x + ox * F, y + oy * F, s, off ? mix(c, '#1a0a3a', 0.8) : c);
+        text(g, ch, x, y, s, off ? mix(c, '#1a0a3a', 0.62) : mix(c, '#ffffff', 0.62));
+        x += textW(ch, s) + s;
+      });
+    });
+  }
+  // dance floor: six pictures of a wave that runs outwards, one per beat
+  function danceFrames() {
+    const D = DANCE, hue = [P.pink, P.violet, P.cyan], out = [];
+    for (let f = 0; f < 6; f++) out.push(make(D.w, D.h, (g) => {
+      const R = pen(g);
+      for (let j = 0; j < D.rows; j++) for (let i = 0; i < D.cols; i++) {
+        const x = i * D.tw, y = j * D.th, d = Math.round(Math.hypot((i - 4.5) * 1.1, j - 4.5)), ph = (d - f + 12) % 6, on = ph === 0 ? 1 : ph === 1 ? 0.62 : ph === 5 ? 0.4 : ph === 2 ? 0.26 : 0.14, c = mix('#25175a', hue[(d + (f >> 1)) % 3], on * 0.8);
+        R(x, y, D.tw, D.th, '#0d0818'); R(x + F, y + F, D.tw - 1, D.th - 1, c); R(x + F, y + F, D.tw - 1, F, mix(c, '#ffffff', 0.28)); R(x + F, y + F, F, D.th - 1, mix(c, '#ffffff', 0.18)); R(x + F, y + D.th - 1, D.tw - 1, F, mix(c, P.ink, 0.5));
+        if (on > 0.4) { R(x + 3, y + 2.5, D.tw - 6, D.th - 5, mix(c, '#ffffff', 0.14 * on)); R(x + 6, y + 4.5, D.tw - 12, D.th - 9, mix(c, '#ffffff', 0.34 * on)); } R(x + 2.5, y + 2, 4, F, mix(c, '#ffffff', 0.4)); R(x + 2.5, y + 2, F, 2, mix(c, '#ffffff', 0.4));
+      }
+    }));
+    return out;
+  }
+  // light beams from the mirror ball: 8 pictures, 1 pixel per unit
+  const BALL = { x: 670, y: 218 }, BEAM = { x: 540, y: 206, w: 258, h: 214, n: 6 };
+  function beamFrame(f) {
+    const c = pixels(BEAM.w * K, BEAM.h * K), d = c.px, ox = (BALL.x - BEAM.x) * K, oy = (BALL.y - BEAM.y) * K, cols = [P.pink, P.cyan, P.gold, P.violet].map(hx);
+    for (let b = 0; b < 4; b++) {
+      const m = Math.tan(-0.95 + b * 0.63 + Math.sin(f / BEAM.n * 6.283 + b * 1.7) * 0.24), q = Math.hypot(m, 1), col = cols[b];
+      for (let y = oy + 10; y < BEAM.h * K; y++) {
+        const dy = y - oy, cx = ox + m * dy, w = dy * q * q * 0.075, far = 1 - dy * q / 470; if (far <= 0) break;
+        for (let x = Math.max(0, Math.floor(cx - w)); x < Math.min(BEAM.w * K, cx + w); x++) { if ((1 - Math.abs(x - cx) / w) * 0.9 * far + 0.06 < BAYER[(y & 3) * 4 + (x & 3)]) continue; const k = (y * BEAM.w * K + x) * 4; d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 104; }
+      }
+    }
+    return seal(c);
+  }
+  const seal = (c) => { c.getContext('2d').putImageData(c.id2, 0, 0); c.id2 = null; return c; };
+  const ballFrames = () => [0, 1, 2, 3].map((f) => make(15, 40, (g) => {
+    const R = pen(g); for (let k = 0; k < 24; k++) R(7, k, F, 1, 'rgba(190,190,210,' + (k / 26).toFixed(2) + ')'); R(6, 23, 3, 2, P.steelD); ell(R, 7.5, 32, 7, 7, '#5c5f78');
+    for (let y = -6; y < 6; y += 2) { const w = Math.sqrt(Math.max(0, 42 - (y + 1) * (y + 1))); for (let x = -6; x < 6; x += 2) if (Math.abs(x + 1) < w) { const k = (x + y + f * 2 + 40) % 8; R(7.5 + x, 32 + y, 1.5, 1.5, k === 0 ? '#ffffff' : k === 2 ? P.pink : k === 4 ? P.cyan : '#9a9eba'); } }
+    R(4, 27, 2, 1, '#ffffff');
+  }));
+  // a tumbleweed, for the emptiest bar in town
+  const weedFrames = () => [0, 1, 2, 3].map((f) => make(14, 14, (g) => {
+    const R = pen(g); ell(R, 7, 7, 6, 6, 'rgba(60,36,24,0.55)');
+    for (let i = 0; i < 46; i++) { const a = i * 2.4 + f * 1.57, d = 2 + (i * 7 % 10) / 10 * 4; R(rf(7 + Math.cos(a) * d), rf(7 + Math.sin(a) * d), i % 3 ? 1.5 : F, i % 3 ? F : 1.5, ['#c89a5a', '#8f6438', '#e6c084'][i % 3]); }
+  }));
+  const spot = (c) => make(16, 7, (g) => { const R = pen(g); for (let y = 0; y < 14; y++) for (let x = 0; x < 32; x++) { const q = ((x - 15.5) / 16) ** 2 + ((y - 6.5) / 7) ** 2; if (q < 1 && (q < 0.35 || ((x + y) & 1))) R(x * F, y * F, F, F, c); } });
+
+  // ---------- emotes: 9 x 8 unit bubbles in one strip ----------
+  const EMOTES = ['heart', 'note', 'beer', 'zzz', 'wow', 'laugh', 'dots', 'gm', 'hi'];
+  const EMO = {
+    heart: ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'], note: ['..ppp', '..p.p', '..p..', 'ppp..', 'ppp..'], beer: ['www..', 'yyyy.', 'yyy.y', 'yyyy.', 'yyy..'], zzz: ['bbb..', '..b..', '.bbbb', 'bb.b.', '...bb'],
+    wow: ['..r..', '..r..', '..r..', '.....', '..r..'], laugh: ['yyyyy', 'ykyky', 'yyyyy', 'ykkky', '.yyy.'], dots: ['.....', '.....', 'b.b.b', '.....', '.....']
+  };
+  const emoteStrip = () => make(EMOTES.length * 10, 9, (g) => {
+    const R = pen(g), C = { r: '#e8405a', p: '#8a4ad0', w: '#d8cfc0', y: '#f1a82a', b: '#3f6fd0', k: '#2a1a10' };
+    EMOTES.forEach((e, i) => {
+      const x = i * 10; R(x + F, 0, 9, 7, P.ink); R(x, F, 10, 6, P.ink); R(x + 3, 7, 3, 1, P.ink); R(x + 3.5, 8, 2, F, P.ink); R(x + 1, F, 8, 6, '#fff8ea'); R(x + F, 1, 9, 5, '#fff8ea'); R(x + 3.5, 6, 2, 1.5, '#fff8ea');
+      if (EMO[e]) EMO[e].forEach((row, j) => [...row].forEach((ch, k) => { if (C[ch]) R(x + 2.5 + k, 1 + j, 1, 1, C[ch]); })); else textC(g, e.toUpperCase(), x + 5, e === 'hi' ? 1 : 2.5, e === 'hi' ? 1 : F, P.red2);
+    });
+  });
+
+  // ---------- build everything once, in slices: the page stays alive while a slow phone paints the room ----------
+  function* build() {
+    const lamps = gather(LIGHTS.slice(0, 18)); yield;
+    gather(LIGHTS.slice(18), lamps); yield;
+    const neon = addCones(gather(GLOWS)), light = { shade: pixels(PX, PY), glow: pixels(PX, PY) }, veil = pixels(PX, PY); yield;
+    for (let y = 0; y < PY; y += 150) { shadeRows(light.shade, lamps, y, y + 150); yield; glowRows(light.glow, neon, y, y + 150); veilRows(veil, lamps, neon, y, y + 150); yield; }
+    for (const c of [light.shade, light.glow, veil]) { const keep = c.px; seal(c); c.px = keep; yield; } veil.px = null;
+    const raw = make(W, H, (g) => {
+      drawFloor(g); rug(g, 88, 216, 128, 70, ['#5a1f30', '#7d2c40', '#d08a6a', P.paperD]); roundRug(g, 410, 300, 92, 40); drawLounge(g); drawDanceFrame(g); drawLeftovers(g);
+    });
+    yield;
+    { const g = raw.getContext('2d');
+      drawWall(g); drawWindow(g, WIN[0], true); drawWindow(g, WIN[1], false); drawDoor(g); drawWallThings(g); drawSofa(g); drawBackBar(g); drawJukebox(g, JUKE); drawArcade(g, ARCADES[0], '#3f5f9a', 'PONG'); drawArcade(g, ARCADES[1], '#8a3a78', 'WAIT'); drawStage(g);
+      for (const [a, b] of STRINGS) for (let x = a; x < b; x += F) pen(g)(x, rf(7 + Math.sin((x - a) / (b - a) * Math.PI) * 6), F, F, '#0e0818');
+      for (const [x, y] of BULBS) { pen(g)(x, y, 1, 1.5, '#fff0c0'); }
+    }
+    yield;
+    const S = { bg: litRoom(raw, light), veil, pieces: [] };
+    yield;
+    const add = (y, x, y0, w, h, fn) => S.pieces.push({ y, x, y0, w, h, fn });
+    for (const t of TABLES) add(t.y, t.x - 15, t.y - 34, 30, 38, (g) => drawTable(g, t));
+    for (const t of BARRELS) add(t.y, t.x - 12, t.y - 28, 24, 32, (g) => drawBarrel(g, t));
+    for (const p of PLANTS) add(p.y, p.x - 15, p.y - 40, 30, 44, (g) => drawPlant(g, p));
+    for (const s of SPEAKERS) add(s.y, s.x - 10, s.y - 40, 20, 44, (g) => drawSpeaker(g, s));
+    add(POOL.y + POOL.h, POOL.x - 2, POOL.y - 2, POOL.w + 4, POOL.h + 16, drawPool); add(POOL.y + POOL.h + 1, POOL.x + POOL.w / 2 - 30, 176, 60, 24, drawPoolLamp);
+    add(FOOS.y + FOOS.h, FOOS.x - 2, FOOS.y - 10, FOOS.w + 4, FOOS.h + 20, drawFoos); add(PARTY.y + PARTY.h, PARTY.x - 1, PARTY.y - 18, PARTY.w + 2, PARTY.h + 24, drawParty); add(CHAIRS.y, CHAIRS.x - 20, CHAIRS.y - 40, 40, 44, drawChairs);
+    for (const b of BOOTHS) { add(b.y, b.x - 3, b.y - 28, b.w + 6, 36, (g) => drawBooth(g, b)); add(b.y + 16, b.x, b.y - 8, b.w, 28, (g) => drawBoothTable(g, b)); }
+    for (const c of ARMCHAIRS) add(c.y, c.x - 16, c.y - 28, 32, 32, (g) => drawArmchair(g, c));
+    add(LOW.y, LOW.x - 15, LOW.y - 18, 30, 22, drawLow);
+    for (const r of RAILS) add(r.y, r.x0 - 1, r.y - 20, r.x1 - r.x0 + 2, 22, (g) => drawRail(g, r));
+    for (const r of RAILV) add(r.y1, r.x - 3, r.y0 - 20, 6, r.y1 - r.y0 + 22, (g) => drawRailV(g, r));
+    for (const l of LAMPS) add(l.y, l.x - 10, l.y - 42, 20, 46, (g) => drawLamp(g, l));
+    add(138, 708, 106, 16, 34, drawMic);
+    for (let i = 0; i < S.pieces.length; i++) { const p = S.pieces[i]; p.img = lit(make(p.w, p.h, p.fn, p.x, p.y0, true), p.x, p.y0, light); p.fn = null; if (i % 6 === 5) yield; }
+    yield;
+    S.counter = { x: 280, y: 84, w: 262, h: 48, img: lit(make(262, 48, drawCounter, 280, 84, true), 280, 84, light) };
+    for (const [x, y, c] of [[352, 252, P.pink], [456, 247, P.cyan]]) S.pieces.push({ y: PARTY.y + PARTY.h + 0.2, x, y0: y, w: 12, h: 28, bob: true, img: make(12, 28, (g) => drawBalloon(g, c)) });
+    S.weed = weedFrames();
+    // all furniture on one sheet
+    { let x = 0, y = 0, row = 0; const w = 512, ps = S.pieces.slice().sort((a, b) => b.h - a.h); for (const p of ps) { const pw = p.w * K, ph = p.h * K; if (x + pw > w) { x = 0; y += row; row = 0; } p.sx = x; p.sy0 = y; x += pw; row = Math.max(row, ph); }
+      const c = document.createElement('canvas'); c.width = w; c.height = y + row; const g = c.getContext('2d'); for (const p of ps) { g.drawImage(p.img, p.sx, p.sy0); p.img = c; } }
+    yield;
+    S.dance = danceFrames(); yield;
+    S.beams = []; for (let f = 0; f < BEAM.n; f++) { S.beams.push(beamFrame(f)); yield; }
+    S.ball = ballFrames(); S.spots = [P.pink, P.cyan, P.gold, P.mint].map(spot);
+    S.neon = { on: neonSign('STILL HERE', 2, P.pink, 96, 20), off: neonSign('STILL HERE', 2, P.pink, 96, 20, 2), gm: neonSign('GM', 2, P.cyan, 30, 20), gm0: neonSign('GM', 2, P.cyan, 30, 20, -1) };
+    S.emotes = emoteStrip(); light.shade.px = light.glow.px = null; light.shade.width = light.glow.width = 1;       // the maps are baked in: give the memory back
+    return S;
+  }
+
+  window.Scene = { build, text, textC, textW, P, DANCE, POOL, FOOS, TABLES, BARRELS, BLOCKS, SPOTS, WIN, JUKE, ARCADES, SPEAKERS, PARTY, LOW, BALL, BEAM, BULBS, EMOTES, ell, pen, rf, mix, make };
+})();
+
 /* Still Here: the pixel bar. Everything is drawn in code, no image files.
    Layout is in 800 x 450 units; the world is rendered at 2 pixels per unit (1600 x 900) for finer detail.
    A camera shows it scaled (zoom in/out, drag to move). Each guest is a real registered person;
@@ -5,8 +745,8 @@
 (function () {
   'use strict';
   const W = 800, H = 450, K = 2, WALL = 96;
-  const DANCE = { x: 560, y: 252, cols: 10, rows: 10, tw: 22, th: 16 };
-  DANCE.w = DANCE.cols * DANCE.tw; DANCE.h = DANCE.rows * DANCE.th;
+  // touch screens: the bar on the page is a live preview; one tap opens the room (no fighting with page scroll)
+  const COARSE = window.matchMedia ? matchMedia('(hover: none) and (pointer: coarse)') : { matches: false };
 
   // ---------- helpers ----------
   function rng(seed) {
@@ -26,6 +766,8 @@
     return '#' + ((1 << 24) | (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b)).toString(16).slice(1);
   }
   const half = (v) => Math.round(v * K) / K;
+  let SC = K;                                        // screen pixels per unit right now
+  const snap = (v) => Math.round(v * SC) / SC;
 
   // pixel grid with automatic 1px dark outline
   function Grid(w, h) { this.w = w; this.h = h; this.p = new Array(w * h).fill(null); }
@@ -47,6 +789,7 @@
       let r = 0, gr = 0, bl = 0, al = 255;
       const m = /^#([0-9a-f]{6})$/i.exec(h);
       if (m) { const n = parseInt(m[1], 16); r = n >> 16; gr = (n >> 8) & 255; bl = n & 255; }
+      else if (h.startsWith('rgba(')) { const q = h.slice(5, -1).split(',').map(Number); r = q[0]; gr = q[1]; bl = q[2]; al = Math.round(q[3] * 255); }
       else { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = h; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; r = d[0]; gr = d[1]; bl = d[2]; al = d[3]; }
       v = ((al << 24) | (bl << 16) | (gr << 8) | r) >>> 0;   // little-endian RGBA
       RGBA.set(h, v);
@@ -71,10 +814,41 @@
   const CLOTH = ['#c8434b', '#3f7cc4', '#3e9e6a', '#e0b13e', '#8a5bb8', '#2f9c95', '#d9773a', '#d8d2c4', '#4b5d7e', '#d96a9c', '#4aa8c9', '#8fbf6a', '#2a2733', '#8e2f3a'];
   const PANTS = ['#2a2733', '#34405a', '#3a3a7a', '#5b4234', '#1e2430', '#4d5463', '#33506b', '#43362a'];
   const PARTY = ['#ff6fb5', '#ffd32a', '#00d2ff', '#7bed9f'];
-  const OUT = '#0e0818';
-  const FRAMES = ['stand', 'walk1', 'walk2', 'sitBack', 'sitFront', 'dance1', 'dance2', 'drink', 'pool'];
-  const PW = 34, PH = 61, FOOT = 59;
+  const OUT = '#0b0717';
+  // ---------- people: 34 x 64 px pictures (17 x 32 units); feet at row 59, rows 57-62 also hold the shadow ----------
+  // f = [view, legs, armL, armR, body]: view F front, B back, S side (looks right; the engine mirrors it for the left).
+  const FRAMES = {
+    stand:   ['F', 'stand', 'down', 'down', 0],
+    breathe: ['F', 'stand', 'down', 'down', 1],
+    blink:   ['F', 'stand', 'down', 'down', 0],
+    walk1:   ['F', 'left', 'fwd', 'down', 0],
+    walk2:   ['F', 'right', 'down', 'fwd', 0],
+    bstand:  ['B', 'stand', 'down', 'down', 0],
+    bwalk1:  ['B', 'left', 'fwd', 'down', 0],
+    bwalk2:  ['B', 'right', 'down', 'fwd', 0],
+    side1:   ['S', 0, 0, 0, 1],
+    side2:   ['S', 1, 0, 0, 0],
+    side3:   ['S', 2, 0, 0, 1],
+    side4:   ['S', 3, 0, 0, 0],
+    sitBack: ['B', 'sit', 'short', 'short', 0],
+    sitFront:['F', 'sit', 'lap', 'lap', 0],
+    dance1:  ['F', 'stand', 'up', 'hip', 0],
+    dance2:  ['F', 'bend', 'hip', 'up', 2],
+    dance3:  ['F', 'wide', 'out', 'out', 1],
+    cheer:   ['F', 'stand', 'up', 'up', 0],
+    drink:   ['F', 'stand', 'down', 'drink', 0],
+    phone:   ['F', 'stand', 'down', 'phone', 0],
+    wave:    ['F', 'stand', 'down', 'wave', 0],
+    pool:    ['F', 'stand', 'short', 'short', 0],
+    play:    ['B', 'stand', 'short', 'short', 0],
+    sing:    ['F', 'stand', 'mic', 'out', 0],
+    listen:  ['S', 4, 0, 0, 0],
+    talk:    ['S', 4, 0, 1, 1]
+  };
+  const FN = Object.keys(FRAMES), FI = {}; FN.forEach((f, i) => { FI[f] = i; });
+  const PW = 34, PH = 64, FOOT = 59;
   const UW = PW / K, UH = PH / K; // size in units
+
 
   // Ready-made characters the guest picks once (face, skin, hair). Clothes colors still come from the nick.
   const PRESETS = {
@@ -96,7 +870,8 @@
     f8: { skin: '#f6d2b4', hair: '#e6e6ea', hairStyle: 1 }
   };
   // look = preset id (m1..m8, f1..f8), or old 'm' / 'f' / null (random from the nick)
-  function makeLook(nick, look) {
+  function makeLook(nick, look) { const L = baseLook(nick, look); L.build = [0, 0, 1, 2, 0][hash(nick + '#build') % 5]; return L; }
+  function baseLook(nick, look) {
     if (look === 'm' || look === 'f') { const ids = Object.keys(PRESETS).filter((k) => k[0] === look); look = ids[hash(nick + '#look') % ids.length]; }
     const preset = PRESETS[look];
     if (preset) {
@@ -122,169 +897,220 @@
   }
 
   function buildPerson(L, f, asGrid) {
-    const g = new Grid(PW, PH);
-    const R = (x, y, w, h, c) => g.rect(x, y, w, h, c);
-    const S = (x, y, c) => g.set(x, y, c);
-    const X = (x, y) => g.set(x, y, null);
-    const back = f === 'sitBack', sit = f === 'sitBack' || f === 'sitFront';
-    const b = f === 'dance2' ? 2 : 0;
-    const U = (y) => y + b;
-    const skinS = shade(L.skin, 0.84), skinL = shade(L.skin, 1.12), lip = shade(L.skin, 0.58);
-    const hairS = shade(L.hair, 0.7), hairL = shade(L.hair, 1.3);
-    const shirtS = shade(L.shirt, 0.74), shirtL = shade(L.shirt, 1.16);
-    const sleeve = L.top === 2 ? L.jacket : L.shirt, sleeveS = shade(sleeve, 0.7);
-    const pantsS = shade(L.pants, 0.7), pantsL = shade(L.pants, 1.2);
-    const shoe = '#2b211c', shoeL = '#55443a', sole = '#cfc8bd';
+    const g = new Grid(PW, PH), [view, legs, armL, armR, b] = FRAMES[f];
+    const R = (x, y, w, h, c) => g.rect(x, y, w, h, c), S = (x, y, c) => g.set(x, y, c), X = (x, y) => g.set(x, y, null), U = (y) => y + b;
+    const back = view === 'B', side = view === 'S', sit = legs === 'sit';
+    // shadows lean to purple, lights to warm cream: the same light as in the room
+    const dk = (c, t) => blend(c, '#24104a', t), lt = (c, t) => blend(c, '#ffe9c0', t);
+    const skin = L.skin, skinS = dk(skin, 0.22), skinD = dk(skin, 0.4), skinL = lt(skin, 0.3), lip = dk(blend(skin, '#b03040', 0.35), 0.15);
+    const hair = L.hair, hairS = dk(hair, 0.35), hairL = lt(hair, 0.28);
+    const shirt = L.shirt, shirtS = dk(shirt, 0.32), shirtL = lt(shirt, 0.24);
+    const slv = L.top === 2 ? L.jacket : shirt, slvS = dk(slv, 0.34), slvL = lt(slv, 0.2);
+    const pants = L.pants, pantsS = dk(pants, 0.4), pantsL = lt(pants, 0.18);
+    const shoe = L.shoe || '#3a2c26', shoeL = lt(shoe, 0.3), sole = '#d8d0c2';
+    const skirt = L.skirt ? L.skirtColor : null, skirtS = skirt && dk(skirt, 0.34);
+    const legC = skirt ? skin : pants, legS = skirt ? skinS : pantsS, legL = skirt ? skinL : pantsL;
 
-    // legs + shoes
-    const leg = (x, top, len) => { R(x, top, 6, len, L.pants); R(x, top, 1, len, pantsL); R(x + 5, top, 1, len, pantsS); S(x + 2, top + 7, pantsL); };
-    const shoeAt = (x, y) => { R(x - 1, y, 8, 3, shoe); R(x, y, 5, 1, shoeL); R(x - 1, y + 3, 8, 1, sole); };
-    if (sit) {
-      R(10, 41, 14, 5, L.pants); R(10, 41, 14, 1, pantsL); R(22, 41, 2, 5, pantsS);
-      R(11, 46, 5, 9, L.pants); R(18, 46, 5, 9, L.pants); R(15, 46, 1, 9, pantsS); R(22, 46, 1, 9, pantsS);
-      shoeAt(11, 55); shoeAt(18, 55);
+    // ---- legs ----
+    const leg = (x, top, len) => { R(x, top, 6, len, legC); R(x, top, 1, len, legL); R(x + 4, top, 2, len, legS); };
+    const shoeAt = (x, y, w) => { R(x - 1, y, w || 8, 3, shoe); R(x, y, 4, 1, shoeL); R(x - 1, y + 3, w || 8, 1, sole); };
+    if (side) {
+      // four real steps: reach, pass, reach with the other leg, pass. [near foot x, near lift, far foot x, far lift]
+      const [nx, nl, fx, fl] = [[22, 0, 8, 1], [14, 0, 11, 4], [8, 1, 22, 0], [11, 4, 15, 0], [13, 0, 16, 0]][legs];
+      const slant = (hip, foot, lift, c, l, s) => { for (let y = 41; y < 56 - lift; y++) { const t = (y - 41) / (14 - lift), x = Math.round(hip + (foot - hip) * t * t * 0.55 + (foot - hip) * t * 0.45); R(x, y, 6, 1, c); S(x, y, l); R(x + 4, y, 2, 1, s); } R(foot - 1, 56 - lift, 8, 3, shoe); R(foot + 1, 56 - lift, 4, 1, shoeL); R(foot - 1, 59 - lift, 8, 1, sole); };
+      slant(14, fx, fl, dk(legC, 0.3), dk(legC, 0.3), dk(legS, 0.25)); slant(14, nx, nl, legC, legL, legS);
+    } else if (sit) {
+      R(10, 41, 14, 5, legC); R(10, 41, 14, 1, legL); R(22, 41, 2, 5, legS);
+      R(11, 46, 5, 9, legC); R(18, 46, 5, 9, legC); R(11, 46, 1, 9, legL); R(15, 46, 1, 9, legS); R(22, 46, 1, 9, legS); shoeAt(11, 55); shoeAt(18, 55);
     } else {
-      R(10, 41, 14, 3, L.pants);
-      if (f === 'walk1') { leg(10, 41, 12); shoeAt(10, 53); leg(18, 41, 15); shoeAt(18, 56); }
-      else if (f === 'walk2') { leg(10, 41, 15); shoeAt(10, 56); leg(18, 41, 12); shoeAt(18, 53); }
+      R(10, 41, 14, 4, legC);
+      if (legs === 'left') { leg(10, 41, 12); shoeAt(10, 53); leg(18, 41, 15); shoeAt(18, 56); }
+      else if (legs === 'right') { leg(10, 41, 15); shoeAt(10, 56); leg(18, 41, 12); shoeAt(18, 53); }
+      else if (legs === 'bend') { leg(9, 43, 13); shoeAt(9, 56); leg(19, 43, 13); shoeAt(19, 56); }
+      else if (legs === 'wide') { leg(8, 43, 13); shoeAt(7, 56); leg(20, 43, 13); shoeAt(21, 56); }
       else { leg(10, 41, 15); shoeAt(10, 56); leg(18, 41, 15); shoeAt(18, 56); }
-      R(16, 44, 2, 12, null);
+      if (legs !== 'bend' && legs !== 'wide') R(16, 45, 2, 11, null); else R(15, 46, 4, 10, null);
+    }
+    if (skirt) {
+      const w = side ? 13 : 17, x = side ? 11 : 9;
+      R(x, 41, w, 6, skirt); R(x + w - 4, 41, 4, 6, skirtS); R(x, 46, w, 1, skirtS); for (let i = x + 2; i < x + w; i += 3) R(i, 43, 1, 3, skirtS); R(x, 41, 1, 5, lt(skirt, 0.25));
     }
 
-    // torso
-    R(10, U(24), 14, 16, L.shirt); X(10, U(24)); X(23, U(24));
-    R(11, U(25), 1, 14, shirtL); R(21, U(25), 2, 15, shirtS); R(12, U(37), 8, 1, shirtS);
-    if (!back) {
-      if (L.top === 1) { R(10, U(29), 14, 2, L.accent); R(10, U(34), 14, 2, L.accent); }
-      if (L.top === 2) { R(10, U(24), 4, 16, L.jacket); R(20, U(24), 4, 16, shade(L.jacket, 0.75)); for (let y = 25; y < 31; y++) { S(14, U(y), shade(L.jacket, 0.55)); S(19, U(y), shade(L.jacket, 0.55)); } }
-      if (L.top === 3) { R(13, U(28), 6, 4, L.accent); R(14, U(29), 3, 2, shade(L.accent, 1.35)); }
-      if (L.top === 4) { R(15, U(25), 1, 5, '#eeeeee'); R(18, U(25), 1, 5, '#eeeeee'); R(12, U(33), 10, 4, shirtS); R(12, U(33), 10, 1, shade(L.shirt, 0.6)); }
-      R(15, U(24), 4, 1, skinS); R(16, U(25), 2, 1, skinS);
+    if (side) {
+      // ---- side view: looks right ----
+      const sw = [-5, 0, 5, 0, 0][legs], talk = armR === 1;                    // arm swing, opposite to the near leg
+      const armS = (hand, c, cs, sk) => { for (let y = 0; y < 13; y++) { const x = Math.round(15 + hand * (y / 12) * 1.1); R(x, U(26 + y), 4, 1, !L.longSleeve && y > 6 ? sk : c); S(x + 3, U(26 + y), !L.longSleeve && y > 6 ? dk(sk, 0.2) : cs); } R(Math.round(15 + hand * 1.1), U(39), 4, 3, sk); };
+      armS(-sw, dk(slv, 0.45), dk(slv, 0.5), skinD);
+      R(12, U(24), 11, 17, shirt); X(12, U(24)); X(22, U(24)); R(12, U(25), 1, 15, shirtL); R(20, U(25), 3, 16, shirtS);
+      if (L.top === 1) { R(12, U(29), 11, 2, L.accent); R(12, U(34), 11, 2, L.accent); R(20, U(29), 3, 2, dk(L.accent, 0.3)); R(20, U(34), 3, 2, dk(L.accent, 0.3)); }
+      if (L.top === 2) { R(12, U(24), 8, 17, L.jacket); X(12, U(24)); R(12, U(25), 1, 15, slvL); R(19, U(25), 1, 16, slvS); }
+      R(12, U(40), 11, 1, dk(pants, 0.5));
+      if (skirt) R(12, 41, 11, 1, skirt);
+      R(15, U(21), 5, 3, skinS);
+      // head
+      R(11, U(8), 13, 14, skin); for (const [x, y] of [[11, 8], [23, 8], [11, 9], [11, 21], [12, 21], [23, 21]]) X(x, U(y));
+      R(24, U(15), 1, 3, skin); S(24, U(17), skinS); R(13, U(21), 10, 1, skinS); R(21, U(9), 2, 1, skinL);
+      R(20, U(14), 2, 2, '#f4f4f4'); R(21, U(14), 2, 2, '#1d1410'); R(20, U(12), 3, 1, hairS); R(21, U(19), 3, 1, L.female ? '#c9566e' : lip);
+      R(15, U(14), 3, 4, skin); S(16, U(15), skinD); R(15, U(17), 3, 1, skinS); if (L.female) S(20, U(17), '#f0a3a3');
+      if (L.beard) { R(17, U(18), 7, 4, hair); R(17, U(21), 6, 1, hairS); R(21, U(19), 3, 1, lip); }
+      // hair
+      const hs = L.hairStyle;
+      if (hs === 2) R(11, U(7), 12, 2, hairS);
+      else if (hs === 4) { for (let y = 0; y < 18; y++) for (let x = 4; x < 26; x++) { const dx = (x - 15) / 11, dy = (y - 8) / 8.5; if (dx * dx + dy * dy <= 1 && (y < 10 || x < 15)) S(x, U(y), (x + y) % 4 === 0 ? hairS : (x * 3 + y) % 7 === 0 ? hairL : hair); } }
+      else if (hs === 3) { R(12, U(1), 8, 7, hair); R(12, U(1), 8, 1, hairL); R(10, U(3), 3, 11, hair); R(10, U(3), 1, 11, hairS); R(11, U(8), 4, 6, hairS); }
+      else {
+        R(11, U(6), 12, 5, hair); X(11, U(6)); X(22, U(6)); R(10, U(8), 5, 8, hair); R(13, U(7), 6, 1, hairL); R(10, U(10), 1, 6, hairS); R(21, U(10), 2, 1, hairS);
+        if (hs === 1) { R(8, U(10), 6, 18, hair); R(8, U(10), 1, 18, hairS); R(11, U(12), 1, 14, hairL); X(8, U(10)); }
+        if (hs === 5) { R(9, U(1), 6, 6, hair); R(10, U(1), 3, 1, hairL); R(9, U(5), 6, 1, hairS); }
+        if (hs === 6) { R(7, U(10), 4, 4, hair); R(6, U(13), 4, 13, hair); R(6, U(13), 1, 13, hairS); R(7, U(12), 3, 1, L.c1); }
+        if (hs === 7) R(19, U(6), 5, 3, hair);
+        if (hs === 8) { R(9, U(9), 6, 11, hair); R(9, U(9), 1, 11, hairS); R(10, U(19), 4, 1, hairS); }
+      }
+      if (L.hat === 'party') { for (let i = 1; i <= 7; i++) { const w = 1 + i; R(16 - Math.ceil(w / 2), U(i), w, 1, i % 3 === 0 ? L.c2 : L.c1); } R(15, U(0), 2, 1, '#ffffff'); }
+      else if (L.hat === 'cap') { R(11, U(4), 12, 6, L.c1); X(11, U(4)); X(22, U(4)); R(13, U(5), 4, 1, lt(L.c1, 0.5)); R(18, U(9), 10, 2, dk(L.c1, 0.35)); }
+      else if (L.hat === 'beanie') { R(11, U(2), 12, 8, L.c1); X(11, U(2)); X(22, U(2)); for (let x = 12; x < 22; x += 2) R(x, U(3), 1, 6, dk(L.c1, 0.2)); R(10, U(9), 14, 3, lt(L.c1, 0.25)); R(14, U(0), 4, 3, L.c2); }
+      else if (L.hat === 'phones') { R(12, U(5), 10, 2, '#4a4a5a'); R(14, U(7), 2, 5, '#4a4a5a'); R(13, U(12), 5, 7, L.c1); R(14, U(13), 1, 4, lt(L.c1, 0.5)); }
+      if (L.glasses) { R(19, U(13), 5, 4, '#1a1622'); R(15, U(14), 4, 1, '#1a1622'); S(21, U(14), '#8a8ac0'); }
+      if (talk) { R(15, U(26), 4, 8, slv); R(15, U(26), 1, 8, slvL); R(18, U(31), 7, 3, L.longSleeve ? slv : skin); R(18, U(33), 7, 1, L.longSleeve ? slvS : skinS); R(25, U(29), 3, 4, skin); R(21, U(18), 3, 2, '#5a1430'); }     // a hand that explains
+      else { armS(sw, slv, slvS, skin); for (let y = 0; y < 5; y++) S(15, U(26 + y), slvL); }
     } else {
-      R(16, U(26), 1, 12, shirtS); // back seam
-    }
-    R(10, U(40), 14, 1, shade(L.pants, 0.45)); if (!back) { S(16, U(40), '#d4b04a'); S(17, U(40), '#d4b04a'); }
-
-    // arms
-    const arm = (side, mode) => {
-      const x = side === 'L' ? 7 : 24, inner = side === 'L' ? 9 : 24, sk = side === 'L' ? L.skin : skinS;
-      if (mode === 'up') {
-        R(x, U(12), 3, 13, sleeve); R(inner, U(12), 1, 13, sleeveS); R(x, U(9), 3, 3, sk);
-        if (!L.longSleeve) R(x, U(12), 3, 6, sk);
-        return;
+      // ---- body, front or back ----
+      R(10, U(24), 14, 17, shirt); X(10, U(24)); X(23, U(24)); R(11, U(25), 1, 14, shirtL); R(20, U(25), 4, 16, shirtS); R(12, U(37), 8, 1, shirtS);
+      if (L.top === 1) { for (const y of [29, 34]) { R(10, U(y), 14, 2, L.accent); R(20, U(y), 4, 2, dk(L.accent, 0.3)); } }
+      if (!back) {
+        if (L.top === 2) { R(10, U(24), 4, 17, L.jacket); R(20, U(24), 4, 17, slvS); R(10, U(25), 1, 15, slvL); for (let y = 25; y < 31; y++) { S(14, U(y), slvS); S(19, U(y), slvS); } }
+        if (L.top === 3) { R(13, U(28), 7, 5, L.accent); R(14, U(29), 3, 2, lt(L.accent, 0.4)); }
+        if (L.top === 4) { R(15, U(25), 1, 5, '#e8e0d4'); R(18, U(25), 1, 5, '#e8e0d4'); R(12, U(33), 10, 4, shirtS); R(12, U(33), 10, 1, dk(shirt, 0.45)); }
+        R(15, U(24), 4, 1, skinS); R(16, U(25), 2, 1, skinS);
+      } else {
+        if (L.top === 2) { R(10, U(24), 14, 17, L.jacket); R(20, U(24), 4, 17, slvS); R(11, U(25), 1, 14, slvL); }
+        if (L.top === 4) R(13, U(24), 8, 5, shirtS);
+        R(16, U(28), 1, 10, L.top === 2 ? slvS : shirtS);
       }
-      const len = mode === 'fwd' ? 11 : mode === 'short' ? 9 : 13;
-      R(x, U(25), 3, len, sleeve); R(inner, U(25), 1, len, sleeveS);
-      if (!L.longSleeve) R(x, U(32), 3, len - 7, sk);
-      R(x, U(25 + len), 3, 3, sk); S(inner, U(27 + len), shade(L.skin, 0.75));
-    };
-    if (f === 'dance1') { arm('L', 'up'); arm('R', 'down'); }
-    else if (f === 'dance2') { arm('L', 'down'); arm('R', 'up'); }
-    else if (f === 'walk1') { arm('L', 'fwd'); arm('R', 'down'); }
-    else if (f === 'walk2') { arm('L', 'down'); arm('R', 'fwd'); }
-    else if (sit || f === 'pool') { arm('L', 'short'); arm('R', 'short'); }
-    else if (f === 'drink') {
-      arm('L', 'down');
-      R(24, U(25), 3, 6, sleeve); R(22, U(21), 3, 6, L.longSleeve ? sleeve : skinS); R(21, U(18), 3, 3, skinS);
-    } else { arm('L', 'down'); arm('R', 'down'); }
-
-    // head
-    R(10, U(8), 14, 14, L.skin);
-    for (const [x, y] of [[10, 8], [11, 8], [10, 9], [23, 8], [22, 8], [23, 9], [10, 21], [23, 21]]) X(x, U(y));
-    R(22, U(10), 1, 10, skinS); R(12, U(21), 10, 1, skinS); S(12, U(10), skinL); S(13, U(9), skinL);
-    R(8, U(13), 2, 4, L.skin); S(8, U(14), skinS); R(24, U(13), 2, 4, skinS);
-    R(15, U(22), 4, 2, skinS);
-    if (!back) {
-      R(12, U(14), 3, 2, '#f4f4f4'); R(19, U(14), 3, 2, '#f4f4f4');
-      R(13, U(14), 2, 2, '#1d1410'); R(19, U(14), 2, 2, '#1d1410'); S(13, U(14), '#5a4636'); S(19, U(14), '#5a4636');
-      R(12, U(12), 3, 1, hairS); R(19, U(12), 3, 1, hairS);
-      S(17, U(16), skinS); R(16, U(17), 2, 1, skinS);
-      R(15, U(19), 4, 1, lip); S(14, U(18), shade(L.skin, 0.72)); S(19, U(18), shade(L.skin, 0.72));
-      if (L.beard) { R(11, U(18), 12, 4, L.hair); R(12, U(21), 10, 1, hairS); R(15, U(19), 4, 1, lip); R(14, U(18), 6, 1, L.skin); }
-      if (L.female) {
-        S(11, U(13), '#1d1410'); S(22, U(13), '#1d1410');                 // lashes
-        R(15, U(19), 4, 1, '#c9566e'); S(16, U(19), '#e07a90');            // lips
-        S(12, U(17), '#f0a3a3'); S(21, U(17), '#f0a3a3');                  // blush
+      R(10, U(40), 14, 1, dk(pants, 0.5)); if (!back) R(16, U(40), 2, 1, '#e0b84a');
+      // ---- arms ----
+      const arm = (sd, m) => {
+        const l = sd === 'L', x = l ? 7 : 24, c = l ? slv : blend(slv, slvS, 0.5), sk = l ? skin : skinS, bare = !L.longSleeve, o = l ? -1 : 1;
+        const seg = (ax, ay, w, h, cc) => { R(ax, U(ay), w, h, cc); if (l) R(ax, U(ay), 1, h, lt(cc, 0.18)); else R(ax + w - 1, U(ay), 1, h, dk(cc, 0.2)); };
+        if (m === 'up') { seg(x, 12, 3, 14, c); if (bare) seg(x, 12, 3, 6, sk); R(x, U(8), 3, 4, sk); }
+        else if (m === 'out') { seg(x, 25, 3, 5, c); seg(x + o * 4 + (l ? 0 : -1), 27, 4, 3, bare ? sk : c); R(x + o * 6 + (l ? 0 : 1), U(24), 2, 4, sk); }
+        else if (m === 'hip') { seg(x, 25, 3, 5, c); seg(x + o * 2, 29, 3, 4, c); seg(x + o, 33, 3, 3, bare ? sk : c); R(x + (l ? 1 : -1), U(35), 3, 3, sk); }
+        else if (m === 'wave') { seg(x, 23, 3, 6, c); seg(x + 2, 14, 3, 10, bare ? sk : c); R(x + 2, U(10), 4, 4, sk); }
+        else if (m === 'drink') { seg(24, 25, 3, 6, c); seg(22, 21, 3, 6, bare ? skinS : c); R(21, U(18), 3, 3, skinS); }
+        else if (m === 'phone') { seg(24, 25, 3, 8, c); seg(20, 30, 5, 3, bare ? skinS : c); R(18, U(28), 3, 3, skinS); }
+        else if (m === 'mic') { seg(7, 25, 3, 7, c); seg(9, 29, 5, 3, bare ? sk : c); R(13, U(25), 3, 5, sk); }
+        else if (m === 'lap') { seg(x, 25, 3, 9, c); seg(x + (l ? 1 : -1), 33, 3, 4, bare ? sk : c); R(x + (l ? 3 : -3), U(36), 4, 3, sk); }
+        else { const len = m === 'fwd' ? 11 : m === 'short' ? 9 : 13; seg(x, 25, 3, len, c); if (bare) seg(x, 32, 3, Math.max(0, len - 7), sk); R(x, U(25 + len), 3, 3, sk); S(l ? x + 2 : x + 2, U(27 + len), skinD); }
+      };
+      if (view === 'B' || armL !== 'mic') arm('L', armL); arm('R', armR);
+      // ---- head ----
+      R(10, U(8), 14, 14, skin); for (const [x, y] of [[10, 8], [11, 8], [10, 9], [23, 8], [22, 8], [23, 9], [10, 21], [23, 21]]) X(x, U(y));
+      R(21, U(10), 2, 11, skinS); R(23, U(10), 1, 10, skinS); R(12, U(21), 10, 1, skinS); R(12, U(10), 1, 3, skinL); S(13, U(9), skinL);
+      R(8, U(13), 2, 4, skin); S(9, U(14), skinS); R(24, U(13), 2, 4, skinS); R(15, U(22), 4, 2, skinD);
+      if (!back) {
+        if (f === 'blink' || f === 'sing') { R(12, U(15), 3, 1, skinD); R(19, U(15), 3, 1, skinD); }
+        else {
+          R(12, U(14), 3, 3, '#ffffff'); R(19, U(14), 3, 3, '#ffffff'); R(13, U(14), 2, 3, '#1d1410'); R(19, U(14), 2, 3, '#1d1410'); S(13, U(14), '#8a7060'); S(19, U(14), '#8a7060');
+          R(12, U(13), 3, 1, L.female ? '#1d1410' : skinS); R(19, U(13), 3, 1, L.female ? '#1d1410' : skinS); if (L.female) { S(11, U(13), '#1d1410'); S(22, U(13), '#1d1410'); }
+        }
+        R(12, U(11), 3, 1, hairS); R(19, U(11), 3, 1, hairS); R(16, U(17), 2, 1, skinD);
+        if (f === 'sing' || f === 'cheer') { R(15, U(18), 4, 3, '#5a1420'); R(15, U(18), 4, 1, '#ffffff'); }
+        else { R(15, U(19), 4, 1, L.female ? '#c9566e' : lip); const sm = f.startsWith('dance') ? lip : skinD; S(14, U(18), sm); S(19, U(18), sm); }
+        S(11, U(17), blend(skin, '#f07070', 0.35)); S(22, U(17), blend(skinS, '#f07070', 0.35));
+        if (L.beard) { R(11, U(18), 12, 4, hair); R(12, U(21), 10, 1, hairS); R(15, U(19), 4, 1, lip); R(14, U(18), 6, 1, hairS); }
       }
+      // ---- hair ----
+      const hs = L.hairStyle;
+      if (back) {
+        if (hs !== 2) { R(10, U(7), 14, 14, hair); R(20, U(8), 4, 12, hairS); R(13, U(8), 4, 1, hairL); for (let x = 12; x < 22; x += 3) R(x, U(12), 1, 7, hairS); X(10, U(7)); X(23, U(7)); } else R(10, U(8), 14, 3, hairS);
+        if (hs === 1) { R(8, U(10), 18, 18, hair); R(21, U(10), 5, 18, hairS); for (let x = 10; x < 21; x += 3) R(x, U(14), 1, 12, hairS); R(9, U(12), 1, 12, hairL); }
+        if (hs === 8) { R(8, U(9), 18, 11, hair); R(21, U(9), 5, 11, hairS); R(9, U(10), 1, 8, hairL); }
+        if (hs === 6) { R(15, U(18), 4, 14, hair); R(18, U(18), 1, 14, hairS); R(15, U(19), 4, 1, L.c1); }
+        if (hs === 5) { R(14, U(1), 6, 6, hair); R(15, U(1), 3, 1, hairL); R(18, U(2), 2, 4, hairS); }
+        if (hs === 3) { R(15, U(0), 4, 20, hair); R(18, U(0), 1, 20, hairS); }
+        if (hs === 4) for (let y = 0; y < 18; y++) for (let x = 5; x < 29; x++) { const dx = (x - 17) / 12, dy = (y - 8) / 9; if (dx * dx + dy * dy <= 1) S(x, U(y), (x + y) % 4 === 0 ? hairS : (x * 3 + y) % 7 === 0 ? hairL : hair); }
+      } else if (hs === 2) { R(10, U(7), 14, 2, hairS); X(10, U(7)); X(23, U(7)); }
+      else if (hs === 4) {
+        for (let y = 0; y < 13; y++) for (let x = 5; x < 29; x++) { const dx = (x - 17) / 12, dy = (y - 8) / 8; if (dx * dx + dy * dy <= 1 && (y < 10 || x < 10 || x > 23)) S(x, U(y), (x + y) % 4 === 0 ? hairS : (x * 3 + y) % 7 === 0 ? hairL : hair); }
+        R(6, U(13), 4, 5, hair); R(24, U(13), 4, 5, hairS);
+      } else if (hs === 3) { R(15, U(0), 4, 9, hair); R(16, U(0), 1, 9, hairL); R(18, U(1), 1, 8, hairS); R(10, U(8), 14, 2, hairS); }
+      else {
+        R(10, U(6), 14, 5, hair); R(9, U(8), 1, 6, hair); R(24, U(8), 1, 6, hairS); R(13, U(7), 5, 1, hairL); R(20, U(6), 4, 5, hairS); X(10, U(6)); X(23, U(6)); S(12, U(10), hairS); S(16, U(10), hairS); X(14, U(11));
+        if (hs === 1) { R(7, U(10), 3, 18, hair); R(24, U(10), 3, 18, hairS); R(8, U(12), 1, 14, hairL); }
+        if (hs === 5) { R(14, U(1), 6, 5, hair); R(15, U(0), 4, 1, hair); R(15, U(2), 2, 1, hairL); R(18, U(2), 2, 3, hairS); }
+        if (hs === 6) { R(24, U(12), 3, 14, hairS); R(24, U(13), 3, 1, L.c1); R(25, U(26), 2, 3, hairS); }
+        if (hs === 7) { R(8, U(8), 2, 7, hair); for (let y = 6; y < 10; y++) S(14, U(y), hairS); R(10, U(10), 8, 1, hair); }
+        if (hs === 8) { R(8, U(8), 2, 11, hair); R(24, U(8), 2, 11, hairS); R(8, U(18), 2, 1, hairS); S(9, U(19), hair); S(24, U(19), hairS); }
+      }
+      // ---- hats ----
+      if (L.hat === 'party') { R(16, U(0), 2, 1, '#ffffff'); for (let i = 1; i <= 7; i++) { const w = 1 + i; R(17 - Math.ceil(w / 2), U(i), w, 1, i % 3 === 0 ? L.c2 : L.c1); } }
+      else if (L.hat === 'cap') { R(10, U(4), 14, 6, L.c1); X(10, U(4)); X(23, U(4)); R(12, U(5), 4, 1, lt(L.c1, 0.5)); R(20, U(5), 4, 5, dk(L.c1, 0.2)); if (!back) R(8, U(10), 18, 2, dk(L.c1, 0.35)); else R(14, U(9), 6, 1, dk(L.c1, 0.4)); }
+      else if (L.hat === 'beanie') { R(10, U(2), 14, 8, L.c1); X(10, U(2)); X(23, U(2)); for (let x = 11; x < 23; x += 2) R(x, U(3), 1, 6, dk(L.c1, 0.2)); R(9, U(9), 16, 3, lt(L.c1, 0.25)); R(15, U(0), 4, 3, L.c2); }
+      else if (L.hat === 'phones') { R(10, U(5), 14, 2, '#4a4a5a'); R(9, U(6), 1, 5, '#4a4a5a'); R(24, U(6), 1, 5, '#4a4a5a'); R(7, U(12), 3, 6, L.c1); R(24, U(12), 3, 6, dk(L.c1, 0.25)); S(7, U(13), lt(L.c1, 0.5)); }
+      if (L.glasses && !back) { R(11, U(13), 5, 4, '#1a1622'); R(18, U(13), 5, 4, '#1a1622'); R(16, U(14), 2, 1, '#1a1622'); R(12, U(14), 2, 1, '#8a8ac0'); R(19, U(14), 2, 1, '#8a8ac0'); }
+      // ---- things in the hand, in front of the face or body ----
+      if (armL === 'mic') arm('L', 'mic');
+      if (f === 'drink') { R(23, U(12), 5, 8, '#f1b82a'); R(23, U(11), 5, 2, '#ffffff'); R(28, U(14), 1, 4, '#c98a1a'); R(24, U(14), 1, 3, '#ffe9a0'); }
+      if (f === 'phone') { R(16, U(25), 4, 6, '#15121e'); R(17, U(26), 2, 4, '#9fe0ff'); }
     }
 
-    // hair
-    const hs = L.hairStyle;
-    if (back) {
-      if (hs !== 2) { R(10, U(7), 14, 14, L.hair); R(21, U(8), 3, 12, hairS); R(13, U(8), 3, 1, hairL); X(10, U(7)); X(23, U(7)); }
-      else R(10, U(8), 14, 3, hairS);
-      if (hs === 1) { R(8, U(10), 18, 18, L.hair); R(22, U(10), 4, 18, hairS); }
-      if (hs === 6) R(16, U(20), 3, 10, hairS);
-    } else if (hs === 2) {
-      R(10, U(7), 14, 2, hairS); X(10, U(7)); X(23, U(7));
-    } else if (hs === 4) {
-      for (let y = 0; y < 13; y++) for (let x = 5; x < 29; x++) {
-        const dx = (x - 17) / 12, dy = (y - 8) / 8;
-        if (dx * dx + dy * dy <= 1 && (y < 10 || x < 10 || x > 23)) S(x, U(y), (x + y) % 4 === 0 ? hairS : (x * 3 + y) % 7 === 0 ? hairL : L.hair);
-      }
-      R(6, U(13), 4, 5, L.hair); R(24, U(13), 4, 5, hairS);
-    } else if (hs === 3) {
-      R(15, U(0), 4, 9, L.hair); R(16, U(0), 1, 9, hairL); R(18, U(1), 1, 8, hairS); R(10, U(8), 14, 2, hairS);
-    } else {
-      R(10, U(6), 14, 5, L.hair); R(9, U(8), 1, 6, L.hair); R(24, U(8), 1, 6, hairS);
-      R(13, U(7), 4, 1, hairL); R(21, U(6), 3, 5, hairS); X(10, U(6)); X(23, U(6));
-      if (hs === 1) { R(7, U(10), 3, 18, L.hair); R(24, U(10), 3, 18, hairS); R(8, U(12), 1, 14, hairL); }
-      if (hs === 5) { R(14, U(1), 6, 5, L.hair); R(15, U(0), 4, 1, L.hair); R(15, U(2), 2, 1, hairL); R(18, U(2), 2, 3, hairS); }
-      if (hs === 6) { R(24, U(12), 3, 14, hairS); R(25, U(26), 2, 3, hairS); }
-      if (hs === 7) { R(8, U(8), 2, 7, L.hair); for (let y = 6; y < 10; y++) S(14, U(y), hairS); }
-      if (hs === 8) { R(8, U(8), 2, 11, L.hair); R(24, U(8), 2, 11, hairS); R(8, U(18), 2, 1, hairS); R(9, U(19), 1, 1, L.hair); R(24, U(19), 1, 1, hairS); }
-    }
+    // ---- three builds: regular, short, broad ----
+    if (L.build === 1 && !sit) { for (let y = 47; y >= 3; y--) for (let x = 0; x < PW; x++) g.p[y * PW + x] = g.p[(y - 3) * PW + x]; for (let i = 0; i < 3 * PW; i++) g.p[i] = null; }
+    if (L.build === 2) for (let y = 24 + b; y < 56; y++) { const r = g.p.slice(y * PW, y * PW + PW); for (let x = 0; x < PW; x++) g.p[y * PW + x] = x < 12 ? r[x + 1] || null : x > 21 ? r[x - 1] || null : r[x]; }
 
-    // hats
-    if (L.hat === 'party') {
-      R(16, U(0), 2, 1, '#ffffff');
-      for (let i = 1; i <= 7; i++) { const w = 1 + i; R(17 - Math.ceil(w / 2), U(i), w, 1, i % 3 === 0 ? L.c2 : L.c1); }
-      S(16, U(3), '#ffffff'); S(18, U(6), '#ffffff');
-    } else if (L.hat === 'cap') {
-      R(10, U(4), 14, 6, L.c1); X(10, U(4)); X(23, U(4)); R(12, U(5), 4, 1, shade(L.c1, 1.3)); R(16, U(3), 2, 1, L.c1);
-      R(8, U(10), 18, 2, shade(L.c1, 0.68));
-    } else if (L.hat === 'beanie') {
-      R(10, U(2), 14, 8, L.c1); X(10, U(2)); X(23, U(2)); for (let x = 11; x < 23; x += 2) R(x, U(3), 1, 6, shade(L.c1, 0.85));
-      R(9, U(9), 16, 3, shade(L.c1, 1.18)); R(15, U(0), 4, 3, L.c2); S(16, U(0), shade(L.c2, 1.3));
-    } else if (L.hat === 'phones') {
-      R(10, U(5), 14, 2, '#2b2b33'); R(9, U(6), 1, 5, '#2b2b33'); R(24, U(6), 1, 5, '#2b2b33');
-      R(7, U(12), 3, 6, L.c1); R(24, U(12), 3, 6, shade(L.c1, 0.8)); S(7, U(13), shade(L.c1, 1.3));
+    // ---- outline in the person's own dark colours + a light edge: readable on any floor ----
+    const p = g.p.slice(), at = (x, y) => (x >= 0 && y >= 0 && x < PW && y < PH ? p[y * PW + x] : null);
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+      const c = at(x, y);
+      if (!c) { const n = at(x, y + 1) || at(x + 1, y) || at(x - 1, y) || at(x, y - 1); if (n) g.p[y * PW + x] = edge(n); continue; }
+      if (y > 55) continue;
+      if (!at(x, y - 1) || (!at(x - 1, y) && y < 41)) g.p[y * PW + x] = rimL(c);      // lamp light: top and left
+      else if (!at(x + 1, y)) g.p[y * PW + x] = rimR(c);                             // neon from the right
     }
-    if (L.glasses && !back) {
-      R(11, U(13), 5, 4, '#151515'); R(18, U(13), 5, 4, '#151515'); R(16, U(14), 2, 1, '#151515');
-      S(12, U(14), '#8a8ac0'); S(19, U(14), '#8a8ac0');
-    }
-    if (f === 'drink') { // beer mug at the mouth
-      R(23, U(12), 5, 8, '#f1c40f'); R(23, U(11), 5, 2, '#ffffff'); R(28, U(14), 1, 4, '#d4a20f'); S(24, U(14), '#fff3a0'); S(24, U(15), '#fff3a0');
-    }
-    if (L.skirt) { // skirt over the hips, bare legs below it
-      const sk = L.skirtColor, skS = shade(sk, 0.72), pantsSet = [L.pants, pantsS, pantsL, shade(L.pants, 0.55)];
-      for (let y = sit ? 46 : 47; y < 56; y++) for (let x = 0; x < PW; x++) {
-        const c = g.get(x, y);
-        if (c && pantsSet.includes(c)) g.set(x, y, x > 17 ? skinS : L.skin);
-      }
-      if (sit) { R(9, 41, 16, 5, sk); R(21, 41, 4, 5, skS); }
-      else { R(9, 41, 16, 6, sk); R(9, 46, 16, 1, skS); R(21, 41, 4, 5, skS); for (let x = 10; x < 24; x += 3) R(x, 43, 1, 3, skS); }
-    }
-    g.outline(OUT);
+    // ---- soft shadow under the feet (two rings); it costs nothing while drawing because it is part of the picture ----
+    if (!sit) for (let y = 55; y < PH; y++) for (let x = 2; x < 32; x++) if (!g.p[y * PW + x]) { const q = ((x - 16.5) / 13.5) ** 2 + ((y - 59) / 4) ** 2; if (q < 0.6 || (q < 1 && ((x + y) & 1))) g.p[y * PW + x] = SH1; }
     return asGrid ? g : g.canvas();
   }
-  const FI = {}; FRAMES.forEach((f, i) => { FI[f] = i; });
-  const SPR_CACHE = new Map(), SPR_MAX = 400;
-  function buildStrip(L) {
-    const c = document.createElement('canvas'); c.width = PW * FRAMES.length; c.height = PH;
-    const ctx = c.getContext('2d'), id = ctx.createImageData(c.width, PH), u = new Uint32Array(id.data.buffer);
-    FRAMES.forEach((f, i) => buildPerson(L, f, true).blit(u, c.width, i * PW));
-    ctx.putImageData(id, 0, 0);
-    return c;
+  const tint = (to, t) => { const m = new Map(); return (c) => { let v = m.get(c); if (!v) { v = blend(c, to, t); if (m.size > 3000) m.clear(); m.set(c, v); } return v; }; };
+  const edge = tint(OUT, 0.8), rimL = tint('#ffe2a8', 0.34), rimR = tint('#b060ff', 0.26);
+  const SH1 = 'rgba(18,8,40,0.55)';
+  function blend(a, b, t) { // two '#rrggbb' colours
+    const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
+    const r = (p >> 16) + ((q >> 16) - (p >> 16)) * t, g = ((p >> 8) & 255) + (((q >> 8) & 255) - ((p >> 8) & 255)) * t, l = (p & 255) + ((q & 255) - (p & 255)) * t;
+    return '#' + ((1 << 24) | (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(l)).toString(16).slice(1);
+  }
+
+  // One row of 26 pictures per person, 16 people on a sheet (few sheets = few texture switches = fast).
+  // Every picture is painted the first time it is needed; a row is reused when its person has left.
+  const SPR_CACHE = new Map(), SPR_MAX = COARSE.matches ? 112 : 160, ROWS = 16, sheets = [];
+  let buildUntil = 0, painted = 0;
+  function paintFrame(s, i) {
+    const id = s.ctx.createImageData(PW, PH);
+    buildPerson(s.L, FN[i], true).blit(new Uint32Array(id.data.buffer), PW, 0);
+    s.ctx.putImageData(id, i * PW, s.sy); s.have[i] = 1; painted++;
+  }
+  // returns a picture that is ready: the wanted one, or the last one when this frame's budget is used up (at least one is painted per frame)
+  function frameReady(s, i) {
+    if (!s.have[i]) { if (painted && performance.now() > buildUntil) return s.last; paintFrame(s, i); }
+    return (s.last = i);
   }
   function spritesFor(g) {
     const k = g.nick + '|' + (g.look || '');
     let s = SPR_CACHE.get(k);
     if (s) { SPR_CACHE.delete(k); SPR_CACHE.set(k, s); return s; }
-    s = buildStrip(makeLook(g.nick, g.look));
+    let row = null;
+    if (SPR_CACHE.size >= SPR_MAX) { // the oldest row nobody on this floor uses
+      const used = new Set(); for (const a of agents.values()) if (a.spr) used.add(a.spr);
+      for (const [key, o] of SPR_CACHE) if (!used.has(o)) { row = o; SPR_CACHE.delete(key); break; }
+    }
+    if (!row) {
+      let sh = sheets[sheets.length - 1];
+      if (!sh || sh.used >= ROWS) { const c = document.createElement('canvas'); c.width = PW * FN.length; c.height = PH * ROWS; sh = { c, ctx: c.getContext('2d'), used: 0 }; sheets.push(sh); }
+      row = { c: sh.c, ctx: sh.ctx, sy: PH * sh.used++ };
+    }
+    s = { c: row.c, ctx: row.ctx, sy: row.sy, L: makeLook(g.nick, g.look), have: new Uint8Array(FN.length), last: 0 };
+    paintFrame(s, 0);
     SPR_CACHE.set(k, s);
-    if (SPR_CACHE.size > SPR_MAX) SPR_CACHE.delete(SPR_CACHE.keys().next().value);
     return s;
   }
   // sprites are built a few per frame, so a floor switch never freezes the page
@@ -303,70 +1129,10 @@
     return g.canvas();
   }
 
-  // ---------- barkeep raccoon (36 x 70 px): low-res base scaled 2x, then fine details ----------
-  function buildRaccoon(blink) {
-    const s = new Grid(18, 35);
-    const R = (x, y, w, h, c) => s.rect(x, y, w, h, c), S = (x, y, c) => s.set(x, y, c);
-    const fur = '#8d8f9c', furS = '#6e7080', mask = '#1c1c26', white = '#f2f2f2', apron = '#ece4d4', apronS = '#cfc5b0';
-    R(8, 0, 2, 1, '#ffffff'); R(8, 1, 2, 1, '#ff6fb5'); R(7, 2, 4, 1, '#ffd32a'); R(7, 3, 4, 1, '#ff6fb5'); R(6, 4, 6, 1, '#ffd32a'); R(6, 5, 6, 1, '#ff6fb5');
-    R(3, 5, 3, 3, fur); S(4, 6, mask); R(12, 5, 3, 3, furS); S(13, 6, mask);
-    R(3, 7, 12, 9, fur); R(4, 6, 10, 1, fur); R(4, 16, 10, 1, fur); R(14, 8, 1, 7, furS); S(9, 7, furS); S(9, 8, furS);
-    R(3, 10, 12, 2, mask);
-    if (!blink) { R(5, 10, 2, 1, white); R(11, 10, 2, 1, white); }
-    R(4, 12, 3, 2, white); R(11, 12, 3, 2, white);
-    R(7, 12, 4, 3, white); R(8, 12, 2, 1, '#111111');
-    R(4, 17, 10, 18, fur); R(13, 17, 1, 18, furS);
-    R(5, 19, 8, 16, apron); R(12, 19, 1, 16, apronS); R(5, 17, 1, 2, apron); R(12, 17, 1, 2, apron);
-    R(7, 26, 4, 2, apronS); R(7, 17, 4, 1, '#e74c3c');
-    R(14, 22, 3, 2, fur); R(15, 24, 2, 2, mask); R(15, 26, 2, 2, fur); R(16, 28, 1, 2, mask);
-    const g = new Grid(36, 70);
-    for (let y = 0; y < 35; y++) for (let x = 0; x < 18; x++) { const c = s.get(x, y); if (c) g.rect(x * 2, y * 2, 2, 2, c); }
-    const P = (x, y, c) => g.set(x, y, c);
-    // fine details
-    for (let i = 0; i < 40; i++) { const x = 8 + ((i * 7) % 20), y = 34 + ((i * 11) % 34); if (g.get(x, y) === fur) P(x, y, '#9a9caa'); }
-    for (let x = 7; x < 28; x += 3) if (g.get(x, 15) === fur) P(x, 15, '#9a9caa');
-    if (!blink) { P(11, 20, '#000000'); P(12, 20, '#000000'); P(11, 21, '#000000'); P(23, 20, '#000000'); P(24, 20, '#000000'); P(23, 21, '#000000'); P(12, 20, '#ffffff'); P(24, 20, '#ffffff'); }
-    P(17, 24, '#5a5a66'); P(18, 25, '#ffffff'); // nose shine
-    for (const [x, y] of [[6, 26], [5, 27], [7, 28], [29, 26], [30, 27], [28, 28]]) P(x, y, '#d8d8e0'); // whiskers
-    P(9, 12, '#e8a0b0'); P(27, 12, '#e8a0b0'); // inner ears
-    for (let y = 40; y < 68; y += 3) { P(11, y, '#d9cfba'); P(24, y, '#d9cfba'); } // apron stitches
-    P(16, 35, '#ff8a8a'); P(19, 35, '#ff8a8a');
-    g.outline(OUT);
-    return g.canvas();
-  }
-
-  // ---------- pixel font for signs ----------
-  const GLYPH = {
-    S: ['111', '100', '111', '001', '111'], T: ['111', '010', '010', '010', '010'], I: ['111', '010', '010', '010', '111'],
-    L: ['100', '100', '100', '100', '111'], H: ['101', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'],
-    R: ['110', '101', '110', '101', '101'], X: ['101', '101', '010', '101', '101'], ' ': ['000', '000', '000', '000', '000']
-  };
-  function pixelText(g, text, x, y, size, color) {
-    g.fillStyle = color;
-    for (let i = 0; i < text.length; i++) {
-      const gl = GLYPH[text[i]] || GLYPH[' '];
-      for (let row = 0; row < 5; row++) for (let col = 0; col < 3; col++) if (gl[row][col] === '1') g.fillRect(x + i * 4 * size + col * size, y + row * size, size, size);
-    }
-  }
-
-  // ---------- places ----------
-  const COUNTER = { x: 285, w: 250, top: 104, front: 112, bottom: 128 };
-  const STOOLS = [];
-  for (let i = 0; i < 11; i++) STOOLS.push({ x: 310 + i * 20, taken: null });
-  const SOFA = [];
-  for (let i = 0; i < 4; i++) SOFA.push({ x: 142 + i * 22, taken: null });
-  const POOL = { x: 110, y: 232, w: 84, h: 34 };
-  const POOL_SPOTS = [
-    // players stand only at the short sides (left / right): a cue held from the top or bottom looked wrong
-    { x: POOL.x - 9, y: POOL.y + 18, cue: [1, 0] }, { x: POOL.x + POOL.w + 9, y: POOL.y + 20, cue: [-1, 0] }
-  ].map((s) => Object.assign(s, { taken: null }));
-  const TABLES = [{ x: 430, y: 220 }, { x: 410, y: 372 }, { x: 80, y: 384 }, { x: 250, y: 330 }];
-  const TABLE_SPOTS = [];
-  for (const t of TABLES) TABLE_SPOTS.push({ x: t.x - 18, y: t.y + 1, taken: null }, { x: t.x + 18, y: t.y + 1, taken: null }, { x: t.x + 3, y: t.y + 12, taken: null });
-  const JUKE_SPOTS = [{ x: 688, y: 114, taken: null }, { x: 740, y: 114, taken: null }];
-  const ORDER_SPOTS = [{ x: 274, y: 124, keepX: 298, taken: null }, { x: 547, y: 124, keepX: 522, taken: null }];
-  const PLANTS = [{ x: 562, y: 126 }, { x: 784, y: 236 }, { x: 18, y: 440 }];
-  const DOOR = { x: 34, y: 104 };
+  // ---------- places: the map lives in scene.js ----------
+  const Scene = window.Scene, { DANCE, POOL, SPOTS, WIN } = Scene;
+  const DOOR = { x: 34, y: 108 };
+  const ALL_SPOTS = [].concat(...Object.values(SPOTS));
 
   // ---------- walkable grid + paths (so nobody walks through furniture) ----------
   const CELL = 4, GW = Math.ceil(W / CELL), GH = Math.ceil(H / CELL);
@@ -375,14 +1141,7 @@
     for (let cy = Math.max(0, Math.floor(y0 / CELL)); cy <= Math.min(GH - 1, Math.floor(y1 / CELL)); cy++)
       for (let cx = Math.max(0, Math.floor(x0 / CELL)); cx <= Math.min(GW - 1, Math.floor(x1 / CELL)); cx++) blocked[cy * GW + cx] = 1;
   }
-  blockRect(0, 0, W, 99);                       // back wall
-  blockRect(0, 0, 6, H); blockRect(W - 6, 0, W, H); blockRect(0, H - 4, W, H);
-  blockRect(278, 0, 541, 145);                  // counter + stools
-  blockRect(116, 0, 236, 114);                  // sofa
-  blockRect(696, 0, 730, 103);                  // jukebox
-  blockRect(POOL.x - 4, POOL.y - 2, POOL.x + POOL.w + 4, POOL.y + POOL.h + 9);
-  for (const t of TABLES) blockRect(t.x - 13, t.y - 7, t.x + 13, t.y + 3);
-  for (const p of PLANTS) blockRect(p.x - 8, p.y - 5, p.x + 8, p.y + 2);
+  for (const b of Scene.BLOCKS) blockRect(...b);
   const isFree = (x, y) => { const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); return cx >= 0 && cy >= 0 && cx < GW && cy < GH && !blocked[cy * GW + cx]; };
   function clearLine(x0, y0, x1, y1) {
     const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 2);
@@ -438,191 +1197,35 @@
     return out;
   }
 
-  // ---------- static background (drawn in units, at 2 px per unit; 0.5 = one fine pixel) ----------
-  function drawBackground(g) {
-    const r = rng(42);
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const F = 0.5;
-    // wall + bricks with fine mortar and highlights
-    R(0, 0, W, WALL, '#140e26');
-    for (let y = 0, row = 0; y < WALL; y += 6, row++) for (let x = (row % 2) * -6; x < W; x += 12) {
-      const c = r() < 0.15 ? '#201839' : '#1b1433';
-      R(x + F, y + F, 11, 5, c); R(x + F, y + F, 11, F, '#251c42'); R(x + F, y + 5, 11, F, '#120c22');
-    }
-    for (let x = 0; x < W; x += 3) R(x, 1 + ((x / 3) % 2) * 1.5, 3, 1, PARTY[(x / 3) % PARTY.length]);
-    R(0, 76, W, 20, '#2a1d14'); R(0, 76, W, 1, '#4a3322'); R(0, 77, W, F, '#5c4029'); R(0, 95, W, 1, '#1c130d');
-    for (let x = 0; x < W; x += 16) R(x, 78, F, 17, '#21170f');
-    // small windows with a night city
-    for (const wx of [72, 612]) {
-      R(wx - 2, 28, 26, 28, '#4a3322'); R(wx - 2, 28, 26, F, '#6a4a30'); R(wx, 30, 22, 24, '#0b1026');
-      for (let i = 0; i < 12; i++) R(wx + Math.floor(r() * 44) / 2, 30 + Math.floor(r() * 20) / 2, F, F, '#cfd8ff');
-      let bx = wx;
-      while (bx < wx + 22) {
-        const bw = 3 + Math.floor(r() * 4), bh = 5 + Math.floor(r() * 12), w2 = Math.min(bw, wx + 22 - bx);
-        R(bx, 54 - bh, w2, bh, '#151b3d'); R(bx, 54 - bh, w2, F, '#232a55');
-        for (let yy = 54 - bh + 1; yy < 53; yy += 1.5) for (let xx = bx + F; xx < bx + w2 - F; xx += 1.5) if (r() < 0.3) R(xx, yy, F, F, '#ffd36b');
-        bx += bw + 1;
-      }
-      R(wx + 10, 29, 2, 26, '#4a3322'); R(wx - 2, 41, 26, 2, '#4a3322'); R(wx - 3, 56, 28, 2, '#5a3d28'); R(wx - 3, 56, 28, F, '#7a5636');
-      R(wx, 30, 22, 24, 'rgba(120,150,255,0.05)');
-    }
-    R(77, 32, 5, 5, '#f4f1d0'); R(79, 32, 3, 3, '#0b1026'); R(77.5, 33, F, F, '#ffffff');
-    // door + EXIT sign
-    R(22, 58, 24, 38, '#3d2a1c'); R(24, 60, 20, 36, '#5a3a22');
-    for (let x = 24.5; x < 44; x += 2.5) R(x, 60, F, 36, '#52341f');
-    R(26, 63, 16, 13, '#4a3322'); R(26, 79, 16, 14, '#4a3322'); R(26, 63, 16, F, '#6e4a2e'); R(26, 79, 16, F, '#6e4a2e');
-    R(39, 77, 2, 2, '#c9a227'); R(39, 77, F, F, '#fff2a8'); R(24, 60, 1, 36, '#6e4a2e');
-    R(24, 49, 20, 7, '#0d2b16'); R(24, 49, 20, F, '#1d5a30'); pixelText(g, 'EXIT', 26, 50, 1, '#3dff7a');
-    // sofa
-    R(126, 82, 100, 16, '#6b2534'); R(126, 82, 100, 2, '#8a3446');
-    for (let x = 140; x < 226; x += 22) R(x, 84, F, 13, '#4e1b26');
-    for (let x = 133; x < 226; x += 11) for (const y of [87, 93]) R(x, y, 1, 1, '#4e1b26');
-    R(126, 98, 100, 10, '#8a3446'); R(126, 98, 100, 1, '#a8485b'); R(126, 107, 100, 2, '#58202c');
-    for (let x = 148; x < 226; x += 22) R(x, 98, F, 10, '#6b2534');
-    R(120, 88, 8, 22, '#6b2534'); R(224, 88, 8, 22, '#6b2534'); R(120, 88, 8, 1, '#8a3446'); R(224, 88, 8, 1, '#8a3446');
-    R(122, 110, 3, 3, '#2a1d14'); R(227, 110, 3, 3, '#2a1d14');
-    // back bar: frame, mirror, shelves, bottles, cabinet
-    R(296, 22, 228, 74, '#3d2a1c'); R(296, 22, 228, F, '#5c4029'); R(299, 25, 222, 50, '#211a3c');
-    for (let i = 0; i < 6; i++) { R(304 + i * 38, 26, 1.5, 48, 'rgba(255,255,255,0.05)'); R(307 + i * 38, 26, F, 48, 'rgba(255,255,255,0.04)'); }
-    const BOT = ['#2ecc71', '#c0392b', '#f39c12', '#8e44ad', '#16a085', '#d35400', '#bdc3c7', '#27ae60', '#e1b12c'];
-    const LABEL = ['#efe6cf', '#f4d58d', '#ffffff', '#d7c4a3'];
-    for (const sy of [48, 72]) {
-      for (let x = 303; x < 517; x += 4.5 + Math.floor(r() * 4) / 2) {
-        if (r() < 0.18) continue;
-        const kind = r(), c = BOT[Math.floor(r() * BOT.length)];
-        if (kind < 0.55) {
-          const h = 9 + Math.floor(r() * 6) / 2;
-          R(x, sy - h + 3.5, 3, h - 3.5, c); R(x + 0.5, sy - h + 2.5, 2, 1, c); R(x + 1, sy - h, 1, 2.5, shade(c, 0.8));
-          R(x + 1, sy - h - 0.5, 1, F, '#c9a227'); R(x, sy - h + 6, 3, 2.5, LABEL[Math.floor(r() * 4)]); R(x + 0.5, sy - h + 6.5, 2, F, shade(c, 0.7));
-          R(x + F, sy - h + 4, F, 1.5, 'rgba(255,255,255,0.55)'); R(x + 2.5, sy - h + 4, F, h - 5, shade(c, 0.7));
-        } else if (kind < 0.8) {
-          R(x, sy - 5.5, 4, 5.5, c); R(x + 1, sy - 7.5, 2, 2, shade(c, 0.8)); R(x + 1, sy - 8, 2, F, '#2b2b2b');
-          R(x + F, sy - 5, F, 2, 'rgba(255,255,255,0.5)'); R(x, sy - 3.5, 4, 1.5, LABEL[Math.floor(r() * 4)]);
-        } else {
-          R(x, sy - 4, 3, 4, 'rgba(200,230,255,0.45)'); R(x, sy - 4, 3, F, 'rgba(255,255,255,0.8)'); R(x + F, sy - 3.5, F, 3, 'rgba(255,255,255,0.6)');
-        }
-      }
-      R(299, sy, 222, 3, '#6d4524'); R(299, sy, 222, F, '#b07a43'); R(299, sy + 2.5, 222, F, '#3d2716');
-    }
-    R(299, 75, 222, 21, '#4a3322');
-    for (let x = 299; x < 521; x += 37) { R(x + 2, 78, 33, 16, '#5a3d28'); R(x + 2, 78, 33, F, '#7a5636'); R(x + 30, 85, 2, 2, '#c9a227'); R(x + 30, 85, F, F, '#fff2a8'); }
-    // neon board + lamps
-    R(362, 3, 96, 18, '#0e0a1c'); R(362, 3, 96, F, '#3b2d63'); R(362, 20.5, 96, F, '#3b2d63');
-    R(364, 4.5, 1, 1, '#555'); R(455, 4.5, 1, 1, '#555');
-    for (const lx of [340, 480]) {
-      R(lx, 0, F, 18, '#5a5a5a'); R(lx - 5, 18, 11, 4, '#2c2c2c'); R(lx - 5, 18, 11, F, '#4a4a4a'); R(lx - 3, 22, 7, 1, '#ffe7a0');
-      g.fillStyle = 'rgba(255,231,160,0.05)'; g.beginPath(); g.moveTo(lx - 3, 23); g.lineTo(lx + 4, 23); g.lineTo(lx + 34, 104); g.lineTo(lx - 33, 104); g.fill();
-    }
-    // jukebox
-    R(700, 58, 26, 42, '#6a2580'); R(702, 54, 22, 4, '#8b3aa3'); R(705, 51, 16, 3, '#9b4fb5');
-    R(700, 58, F, 42, '#9b4fb5'); R(725.5, 58, F, 42, '#3c1650');
-    R(704, 62, 18, 12, '#20113a'); for (let x = 705; x < 722; x += 1.5) R(x, 80, 1, 17, x % 3 ? '#3c1650' : '#2a0f3a');
-    R(704, 76, 18, 2, '#c8ccd6'); R(704, 76, 18, F, '#ffffff'); R(700, 98, 26, 2, '#3c1650');
-    R(670, 0, F, 22, '#9a9a9a');
-    // floor: wooden planks with grain and nails
-    R(0, WALL, W, H - WALL, '#33251f');
-    for (let y = WALL, row = 0; y < H; y += 6, row++) {
-      R(0, y, W, F, '#241913'); R(0, y + F, W, F, '#3e2e26');
-      if (row % 2) R(0, y + 1, W, 5, 'rgba(255,255,255,0.018)');
-      for (let x = (row % 3) * 18 - 18; x < W; x += 54) { R(x, y + F, F, 5.5, '#241913'); R(x + 1.5, y + 1.5, F, F, '#6b5a50'); R(x + 1.5, y + 4, F, F, '#6b5a50'); }
-      for (let i = 0; i < 26; i++) R(Math.floor(r() * W * 2) / 2, y + 1 + Math.floor(r() * 8) / 2, 3 + r() * 10, F, 'rgba(20,12,8,0.35)');
-    }
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, WALL, W, 4);
-    // dance floor frame
-    R(DANCE.x - 4, DANCE.y - 4, DANCE.w + 8, DANCE.h + 8, '#0e0a1c'); R(DANCE.x - 4, DANCE.y - 4, DANCE.w + 8, F, '#3b2d63');
-    R(DANCE.x - 4, DANCE.y + DANCE.h + 4, DANCE.w + 8, 3, '#07050e');
-    // stools
-    for (const s of STOOLS) {
-      R(s.x - 1, 134, 2, 8, '#8a8a8a'); R(s.x - 1, 134, F, 8, '#d0d0d0'); R(s.x - 3, 139, 6, 1, '#6a6a6a'); R(s.x - 3, 139, 6, F, '#a0a0a0');
-      R(s.x - 4, 142, 8, 1, '#4c4c4c');
-      R(s.x - 5, 130, 10, 4, '#b5303f'); R(s.x - 5, 130, 10, 1, '#e74c5c'); R(s.x - 4, 130.5, 3, F, '#ff9aa6'); R(s.x - 5, 133, 10, 1, '#7a1f2a');
-    }
-    // confetti and leftovers
-    const CONF = PARTY.concat(['#ffffff', '#e74c3c', '#9b59b6']);
-    for (let i = 0; i < 260; i++) {
-      const x = Math.floor(r() * W * 2) / 2, y = WALL + 4 + Math.floor(r() * (H - WALL - 6) * 2) / 2;
-      if (x > DANCE.x - 6 && x < DANCE.x + DANCE.w + 6 && y > DANCE.y - 6 && y < DANCE.y + DANCE.h + 8) continue;
-      R(x, y, r() < 0.5 ? 1.5 : 1, r() < 0.5 ? F : 1, CONF[Math.floor(r() * CONF.length)]);
-    }
-    for (const [cx, cy] of [[200, 190], [330, 290], [160, 330], [520, 300], [300, 420]]) {
-      R(cx, cy, 5, 3, '#d8d8d8'); R(cx + 5, cy, 1, 3, '#a0a0a0'); R(cx, cy, 5, F, '#ffffff'); R(cx + 1, cy + 1, 2, 1, 'rgba(241,196,15,0.6)');
-    }
-  }
-
-  function drawCounter(g) {
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const c = COUNTER, F = 0.5, r = rng(7);
-    R(c.x, c.top, c.w, c.front - c.top, '#8b5a2b'); R(c.x, c.top, c.w, 1, '#c08850'); R(c.x, c.top + F, c.w, F, '#d49a5e');
-    for (let i = 0; i < 40; i++) R(c.x + r() * c.w, c.top + 1.5 + Math.floor(r() * 10) / 2, 6 + r() * 14, F, 'rgba(60,30,10,0.35)');
-    R(c.x, c.front - 1, c.w, 1, '#6d4524');
-    R(c.x + 2, c.front, c.w - 4, c.bottom - c.front, '#5a3a22');
-    for (let x = c.x + 10; x < c.x + c.w - 4; x += 30) {
-      R(x, c.front + 2, 24, 11, '#4e321d'); R(x, c.front + 2, 24, F, '#3d2716'); R(x, c.front + 12.5, 24, F, '#6d4a2e');
-      R(x + 23.5, c.front + 2, F, 11, '#6d4a2e');
-    }
-    R(c.x + 2, c.bottom - 4, c.w - 4, 1.5, '#c9a227'); R(c.x + 2, c.bottom - 4, c.w - 4, F, '#fff2a8'); R(c.x + 2, c.bottom - 1, c.w - 4, 1, '#2a1d14');
-  }
-  function drawTable(g, t) {
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    R(t.x - 7, t.y - 1, 14, 2, 'rgba(0,0,0,0.35)');
-    R(t.x - 5, t.y - 1.5, 10, 1.5, '#2a1d14');
-    R(t.x - 1, t.y - 14, 3, 13, '#3d2a1c'); R(t.x - 1, t.y - 14, 0.5, 13, '#5a3d28');
-    R(t.x - 13, t.y - 19, 26, 5, '#8b5a2b'); R(t.x - 12, t.y - 20, 24, 1, '#b07a43'); R(t.x - 11, t.y - 19.5, 10, 0.5, '#d49a5e');
-    R(t.x - 13, t.y - 15, 26, 1, '#5a3a22');
-    R(t.x - 8, t.y - 25, 4, 6, '#f1c40f'); R(t.x - 8, t.y - 26, 4, 1.5, '#ffffff'); R(t.x - 7.5, t.y - 24, 0.5, 4, '#fff3a0'); R(t.x - 4, t.y - 24, 1, 3, '#d4a20f');
-    R(t.x + 4, t.y - 28, 3, 9, '#2ecc71'); R(t.x + 5, t.y - 31, 1, 3, '#27ae60'); R(t.x + 4, t.y - 25, 3, 2.5, '#efe6cf'); R(t.x + 4.5, t.y - 27, 0.5, 2, '#bfffd8');
-  }
-  function drawPool(g) {
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const p = POOL, r = rng(3);
-    R(p.x + 2, p.y + p.h + 7, p.w - 4, 3, 'rgba(0,0,0,0.35)');
-    R(p.x + 4, p.y + p.h, 5, 9, '#3d2a1c'); R(p.x + p.w - 9, p.y + p.h, 5, 9, '#3d2a1c'); R(p.x + 4, p.y + p.h, 1, 9, '#5a3d28');
-    R(p.x, p.y, p.w, p.h, '#6d4524'); R(p.x, p.y, p.w, 1, '#a0703f'); R(p.x, p.y + 0.5, p.w, 0.5, '#c08850'); R(p.x, p.y + p.h - 4, p.w, 4, '#4e321d');
-    for (const dx of [14, 28, 42, 56, 70]) { R(p.x + dx, p.y + 1.5, 1, 1, '#efe6cf'); R(p.x + dx, p.y + p.h - 6, 1, 1, '#efe6cf'); }
-    R(p.x + 4, p.y + 4, p.w - 8, p.h - 10, '#1e7a46'); R(p.x + 4, p.y + 4, p.w - 8, 1, '#2a9a5a'); R(p.x + 4, p.y + 4, 1, p.h - 10, '#18663a');
-    for (let i = 0; i < 60; i++) R(p.x + 5 + r() * (p.w - 10), p.y + 5 + r() * (p.h - 12), 0.5, 0.5, r() < 0.5 ? '#228a50' : '#1a6e40');
-    for (const [hx, hy] of [[4, 4], [p.w / 2 - 1.5, 3], [p.w - 7, 4], [4, p.h - 9], [p.w / 2 - 1.5, p.h - 8], [p.w - 7, p.h - 9]]) { R(p.x + hx, p.y + hy, 3, 3, '#0a0a0a'); R(p.x + hx, p.y + hy, 3, 0.5, '#2b2b2b'); }
-    const balls = [[20, 13, '#ffffff'], [52, 10, '#f1c40f'], [56, 14, '#c0392b'], [60, 11, '#2980b9'], [54, 18, '#111111'], [62, 17, '#8e44ad'], [48, 15, '#e67e22']];
-    for (const [bx, by, c] of balls) {
-      R(p.x + bx + 0.5, p.y + by, 2, 3, c); R(p.x + bx, p.y + by + 0.5, 3, 2, c);
-      R(p.x + bx + 1.5, p.y + by + 2, 1, 0.5, shade(c === '#ffffff' ? '#cccccc' : c, 0.6)); R(p.x + bx + 0.5, p.y + by + 0.5, 0.5, 0.5, '#ffffff');
-    }
-  }
-  function drawPlant(g, p) {
-    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    R(p.x - 7, p.y - 1, 14, 2, 'rgba(0,0,0,0.35)');
-    R(p.x - 5, p.y - 9, 10, 9, '#a0522d'); R(p.x - 6, p.y - 10, 12, 2, '#b8653a'); R(p.x - 4, p.y - 8, 1, 7, '#c07040'); R(p.x + 3, p.y - 8, 1, 7, '#8a4524');
-    const L = ['#2e8b57', '#3cb371', '#1f6b43'];
-    const leaf = [[-9, -18], [-5, -25], [0, -29], [5, -22], [-7, -14], [4, -15], [-1, -20], [7, -13], [2, -26]];
-    leaf.forEach(([dx, dy], i) => {
-      R(p.x + dx, p.y + dy, 5, 4, L[i % 3]); R(p.x + dx + 0.5, p.y + dy + 0.5, 2, 0.5, '#7fdca0'); R(p.x + dx + 1, p.y + dy + 2, 3, 0.5, shade(L[i % 3], 0.75));
-    });
-  }
-
   // ---------- engine state ----------
   const Bar = {};
-  let view, vctx, world, wctx, bg, counterLayer, tip, opts = {};
-  let raccoon, raccoonBlink, mugImg, neonOn, neonOff;
+  let view, vctx, scene, tip, opts = {}, mugImg, OX = 0, OY = 0;
+  const drawList = [];
   let agents = new Map();
   let mySeat = null, focusSeat = null, focusUntil = 0, showAll = false;
   let hover = null, pointer = null, time = 0, last = 0, emptyText = '';
   const cam = { x: 0, y: 0, z: 1 };
   let drag = null, onScreen = true, full = false, followMe = false, tapStart = null;
-  // touch screens: the bar on the page is a live preview; one tap opens the room (no fighting with page scroll)
-  const COARSE = window.matchMedia ? matchMedia('(hover: none) and (pointer: coarse)') : { matches: false };
   const preview = () => !full && COARSE.matches;
 
   // ---------- guests ----------
   function freeSpot(list) { const f = list.filter((s) => !s.taken); return f.length ? f[Math.floor(Math.random() * f.length)] : null; }
   function release(a) { if (a.spot) { a.spot.taken = null; a.spot = null; } }
   function goTo(a, x, y, then, spot, dur) {
-    a.path = findPath(a.x, a.y, x, y); a.from = [Math.round(a.x), Math.round(a.y), a.path.length];
+    let x0 = a.x, y0 = a.y; const path = [];
+    if (a.exit) { path.push(a.exit); x0 = a.exit[0]; y0 = a.exit[1]; a.exit = null; }        // stand up: first step to the free point next to the seat
+    for (const p of findPath(x0, y0, x, y)) path.push(p);
+    if (spot && spot.ax != null) path.push([spot.x, spot.y]);                                // last step: sit down or climb the stage
+    a.path = path; a.from = [Math.round(a.x), Math.round(a.y), a.path.length];
     a.tx = x; a.ty = y; a.state = 'walk'; a.next = then; a.dur = dur;
     if (spot) { spot.taken = a; a.spot = spot; }
   }
+  // people talk in twos: first a place where somebody already waits for company
+  function chatSpot() { const c = SPOTS.chat, half = c.filter((s, i) => !s.taken && c[i ^ 1].taken); return half.length ? half[Math.floor(Math.random() * half.length)] : freeSpot(c); }
+  const useSpot = (a, s, dur) => goTo(a, s.ax != null ? s.ax : s.x, s.ay != null ? s.ay : s.y, s.pose, s, dur);
   function randomFloor() {
     for (let i = 0; i < 40; i++) { const x = rnd(10, W - 10), y = rnd(150, H - 8); if (isFree(x, y)) return [x, y]; }
-    return [400, 300];
+    return [400, 250];
   }
   function danceSpot(a) {
     if (a.state === 'dance') return [Math.max(DANCE.x + 8, Math.min(DANCE.x + DANCE.w - 8, a.x + rnd(-18, 18))), Math.max(DANCE.y + 26, Math.min(DANCE.y + DANCE.h - 2, a.y + rnd(-12, 12)))];
@@ -637,15 +1240,21 @@
     if (a.state === 'dance' && !crowded && Math.random() < 0.55) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(12, 25)); }
     const p = Math.random();
     let s;
-    if (!a.beer && p < 0.12 && (s = freeSpot(ORDER_SPOTS))) return goTo(a, s.x, s.y, 'waitBeer', s, 30);
-    if (p < 0.26 && (s = freeSpot(STOOLS))) return goTo(a, s.x, 149, 'sitBack', s, rnd(12, 30));
-    if (p < 0.32 && (s = freeSpot(SOFA))) return goTo(a, s.x, 118, 'sitFront', s, rnd(10, 25));
-    if (p < 0.44 && (s = freeSpot(TABLE_SPOTS))) return goTo(a, s.x, s.y, 'drink', s, rnd(8, 18));
-    if (p < 0.51 && (s = freeSpot(POOL_SPOTS))) return goTo(a, s.x, s.y, 'pool', s, rnd(8, 18));
-    if (p < 0.55 && (s = freeSpot(JUKE_SPOTS))) return goTo(a, s.x, s.y, 'vibe', s, rnd(5, 12));
-    if (p < 0.70 && !crowded) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(12, 30)); }
+    if (!a.beer && p < 0.10 && (s = freeSpot(SPOTS.order))) return useSpot(a, s, 30);
+    if (p < 0.22 && (s = freeSpot(SPOTS.stools))) return useSpot(a, s, rnd(22, 60));
+    if (p < 0.27 && (s = freeSpot(SPOTS.sofa))) return useSpot(a, s, rnd(22, 56));
+    if (p < 0.34 && (s = freeSpot(SPOTS.booths))) return useSpot(a, s, rnd(25, 68));
+    if (p < 0.36 && (s = freeSpot(SPOTS.chairs))) return useSpot(a, s, rnd(25, 68));
+    if (p < 0.46 && (s = freeSpot(SPOTS.tables))) return useSpot(a, s, rnd(22, 48));
+    if (p < 0.50 && (s = freeSpot(SPOTS.pool))) return useSpot(a, s, rnd(22, 48));
+    if (p < 0.56 && (s = freeSpot(SPOTS.games))) return useSpot(a, s, rnd(18, 40));
+    if (p < 0.58 && (s = freeSpot(SPOTS.juke))) return useSpot(a, s, rnd(11, 24));
+    if (p < 0.72 && (s = chatSpot())) return useSpot(a, s, rnd(25, 52));
+    if (p < 0.745 && (s = freeSpot(SPOTS.stage))) return useSpot(a, s, rnd(22, 48));
+    if (p < 0.90 && !crowded) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(20, 45)); }
     const [x, y] = randomFloor();
-    goTo(a, x, y, 'idle', null, rnd(1, 5));
+    a.phoneOut = Math.random() < 0.3;
+    goTo(a, x, y, 'idle', null, rnd(5, 14));
   }
   function makeAgent(g, atDoor) {
     const pos = atDoor ? [DOOR.x + rnd(-6, 6), DOOR.y + rnd(-3, 3)] : randomFloor();
@@ -653,7 +1262,7 @@
     const a = {
       g, spr: SPR_CACHE.get(k) || null, speed: rnd(16, 24), phase: rnd(0, 10), step: 0,
       x: pos[0], y: pos[1], state: 'idle', t: atDoor ? rnd(0, 1.5) : rnd(0, 6), spot: null, path: null,
-      beer: 0, sipT: rnd(2, 5), sip: 0, mugWait: 0
+      beer: 0, sipT: rnd(2, 5), sip: 0, mugWait: 0, face: Math.random() < 0.5 ? -1 : 1, dir: 'down', exit: null, emo: '', emoT: 0, phoneOut: false, sy: 0
     };
     if (!a.spr) sprQueue.push(a);
     return a;
@@ -664,12 +1273,16 @@
       else if ((a.sipT -= dt) <= 0) { a.sip = 1.3; a.sipT = rnd(3, 6); a.beer -= 0.17; if (a.beer <= 0.01) a.beer = 0; }
     }
     if (a.state === 'walk') {
-      const wp = a.path && a.path[0];
-      if (!wp) { arrive(a); return; }
-      const dx = wp[0] - a.x, dy = wp[1] - a.y, d = Math.hypot(dx, dy);
-      if (d < 0.8) { a.x = wp[0]; a.y = wp[1]; a.path.shift(); if (!a.path.length) arrive(a); return; }
-      const s = Math.min(d, a.speed * dt);
-      a.x += (dx / d) * s; a.y += (dy / d) * s; a.step += s;
+      let left = a.speed * dt;
+      while (left > 0) {
+        const wp = a.path && a.path[0];
+        if (!wp) { arrive(a); return; }
+        const dx = wp[0] - a.x, dy = wp[1] - a.y, d = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 0.5) a.face = dx < 0 ? -1 : 1;
+        if (d > 0.5) a.dir = Math.abs(dx) > Math.abs(dy) * 0.6 ? 'side' : dy < 0 ? 'up' : 'down';
+        if (d <= left) { a.x = wp[0]; a.y = wp[1]; a.step += d; left -= d; a.path.shift(); if (!a.path.length) { arrive(a); return; } continue; }
+        a.x += (dx / d) * left; a.y += (dy / d) * left; a.step += left; left = 0;
+      }
       return;
     }
     if (a.state === 'sitBack' && !a.beer) {
@@ -682,30 +1295,73 @@
   }
   function arrive(a) {
     a.state = a.next; a.t = a.dur; a.path = null;
-    if (a.state === 'sitBack') { a.x = a.spot.x; a.y = 143; }
-    if (a.state === 'sitFront') { a.x = a.spot.x; a.y = 112; }
+    const s = a.spot;
+    if (s) { a.x = s.x; a.y = s.y; if (s.face) a.face = s.face; if (s.ax != null) a.exit = [s.ax, s.ay]; }
     if (a.state === 'waitBeer') { a.waiting = true; if (!keep.orders.includes(a)) keep.orders.push(a); }
   }
-  function frameOf(a) {
-    if (a.state === 'walk') return Math.floor(a.step / 4) % 2 ? 'walk1' : 'walk2';
-    if (a.state === 'sitBack' || a.state === 'sitFront' || a.state === 'pool') return a.state;
-    if (a.state === 'dance') return Math.floor((time + a.phase) * 3.2) % 2 ? 'dance1' : 'dance2';
-    if (a.beer > 0 && a.sip > 0) return 'drink';
-    if (a.state === 'vibe') return Math.floor((time + a.phase) * 1.6) % 2 ? 'stand' : 'dance2';
-    if (a.state === 'drink' && !a.beer) return Math.floor((time + a.phase) / 2.5) % 3 === 0 ? 'drink' : 'stand';
-    return 'stand';
+  // ---------- which picture a person shows right now ----------
+  const BEAT = 76 / 60;                                    // the music's tempo: everybody dances in time with it and with the floor
+  const FRONT4 = ['walk1', 'stand', 'walk2', 'stand'], BACK4 = ['bwalk1', 'bstand', 'bwalk2', 'bstand'], SIDE4 = ['side1', 'side2', 'side3', 'side4'];
+  const Q = { f: 'stand', flip: false, dy: 0 };            // one shared answer, no garbage
+  function poseOf(a) {
+    const t = time + a.phase, n = Math.floor(time * BEAT * 2), up = a.spot && a.spot.up && a.state !== 'walk';
+    Q.dy = 0; Q.flip = false;
+    if (a.state === 'walk') {
+      const s = Math.floor(a.step / 3.4) % 4;
+      if (a.dir === 'side') { Q.f = SIDE4[s]; Q.flip = a.face < 0; } else { Q.f = (a.dir === 'up' ? BACK4 : FRONT4)[s]; Q.dy = s & 1 ? -0.5 : 0; }
+      return;
+    }
+    if (a.state === 'sitBack' || a.state === 'sitFront') { Q.f = a.state; return; }
+    if (a.state === 'dance') {
+      const st = (a.phase * 10 | 0) % 5;                   // five styles, one per person
+      if (st === 0) Q.f = n & 1 ? 'dance1' : 'dance2';
+      else if (st === 1) { Q.f = n & 1 ? 'breathe' : 'dance3'; Q.flip = !!(n & 2); }
+      else if (st === 2) { Q.f = n & 1 ? 'cheer' : 'breathe'; Q.dy = n & 1 ? -1.5 : 0; }
+      else if (st === 3) { Q.f = SIDE4[n & 3]; Q.flip = !!((n >> 2) & 1); }
+      else { Q.f = ['wave', 'dance2', 'dance3', 'dance2'][n & 3]; Q.flip = !!((n >> 2) & 1); }
+      return;
+    }
+    if (a.state === 'sing') { Q.f = 'sing'; Q.flip = !!((n >> 2) & 1); Q.dy = n & 1 ? -0.5 : 0; return; }
+    if (a.state === 'play') { Q.f = up ? 'play' : 'pool'; Q.flip = !!(Math.floor(t * 2.6) & 1); return; }
+    if (a.state === 'darts') { Q.f = t % 3.2 < 0.35 ? 'bwalk1' : 'bstand'; return; }
+    if (a.state === 'pool') { Q.f = 'pool'; Q.flip = a.face < 0; return; }
+    if (a.state === 'chat') { // they take turns; alone he looks at his phone
+      const c = SPOTS.chat, i = c.indexOf(a.spot), o = c[i ^ 1].taken, left = i & 1; Q.flip = a.face < 0;
+      if (!o || o.state !== 'chat') { Q.f = 'phone'; return; }
+      Q.f = (Math.floor(time / 2.4 + (i >> 1) * 0.7) & 1) === left && t % 0.9 < 0.6 ? 'talk' : a.beer > 0 && a.sip > 0 ? 'drink' : 'listen'; return;
+    }
+    if (up) { Q.f = 'bstand'; Q.dy = a.state === 'vibe' && n & 1 ? 0.5 : 0; return; }
+    Q.flip = a.face < 0;
+    if (a.emoT > 0 && (a.emo === 'hi' || a.emo === 'gm')) { Q.f = 'wave'; return; }
+    if (a.beer > 0 && a.sip > 0) { Q.f = 'drink'; return; }
+    if (a.state === 'drink') { // at a table: sip, turn to the others, tell them something
+      const n = Math.floor(t / 2.2) % 5; if (!a.beer && n === 0) { Q.f = 'drink'; return; } if (a.spot && a.spot.face && n > 1) { Q.f = n === 3 && t % 0.9 < 0.6 ? 'talk' : 'listen'; return; }
+    }
+    if (a.state === 'idle' && a.phoneOut && !a.beer) { Q.f = 'phone'; return; }
+    Q.f = t % 4.1 < 0.14 ? 'blink' : Math.floor(t * 0.8) & 1 ? 'breathe' : 'stand';
   }
   function box(a) {
-    const x = half(a.x - UW / 2);
-    let y;
-    if (a.state === 'sitBack') y = 130 - 41 / K;
-    else if (a.state === 'sitFront') y = 99 - 41 / K;
-    else y = half(a.y - FOOT / K);
+    const x = snap(a.x - UW / 2), s = a.spot;
+    const y = (a.state === 'sitBack' || a.state === 'sitFront') && s && s.hip != null ? s.hip - 41 / K : snap(a.y - FOOT / K);
     return { x, y, w: UW, h: UH };
+  }
+  const MUG_X = { stand: 12.5, breathe: 12.5, blink: 12.5, walk1: 12.5, walk2: 12.5, side1: 9, side2: 10, side3: 11, side4: 10, listen: 10 };   // where the hand is; no mug in other poses
+  // draws one person (and the mug) in one or two blits; the left-looking picture is the same one, mirrored
+  function drawPerson(g, a) {
+    poseOf(a);
+    const b = box(a), i = frameReady(a.spr, FI[Q.f]), y = Q.dy ? snap(b.y + Q.dy) : b.y, f = Q.f, flip = Q.flip;
+    if (flip) g.setTransform(-SC, 0, 0, SC, Math.round((2 * b.x + UW) * SC) - OX, -OY);
+    g.drawImage(a.spr.c, i * PW, a.spr.sy, PW, PH, b.x, y, UW, UH);
+    if (a.beer > 0 && f !== 'drink') {
+      if (a.state === 'sitBack') { if (a.sip > 0) g.drawImage(mugImg, b.x + 12.5, y + 5, 5, 6); }
+      else if (MUG_X[f]) g.drawImage(mugImg, b.x + MUG_X[f], y + 17, 5, 6);
+    }
+    if (flip) g.setTransform(SC, 0, 0, SC, -OX, -OY);
+    return b;
   }
 
   // ---------- barkeep ----------
-  const keep = { x: 410, tx: 410, act: 'idle', t: 2, say: '', sayT: 0, target: null, queue: [], orders: [], then: null };
+  const keep = { x: 410, tx: 410, act: 'idle', t: 2, say: '', sayT: 0, target: null, queue: [], orders: [], then: null, lookAt: null, lookT: 0 };
   const mugs = [];
   function keepSay(text) { keep.say = text; keep.sayT = 3.5; }
   function keepQueue(item) {
@@ -724,15 +1380,17 @@
     for (const a of agents.values()) if (a.state === 'sitBack' && !a.beer && !mugs.some((m) => m.for === a)) seated.push(a);
     if (p < 0.3 && seated.length) {
       const a = seated[Math.floor(Math.random() * seated.length)];
-      keep.act = 'walk'; keep.tx = Math.max(305, Math.min(515, a.x)); keep.then = 'pourServe'; keep.target = a; return;
+      keep.act = 'walk'; keep.tx = Math.max(320, Math.min(508, a.x)); keep.then = 'pourServe'; keep.target = a; return;
     }
-    if (p < 0.45) { keep.act = 'wipe'; keep.t = rnd(4, 7); return; }
+    if (p < 0.42) { keep.act = 'wipe'; keep.t = rnd(4, 7); return; }
+    if (p < 0.50) { keep.act = 'polish'; keep.t = rnd(4, 7); return; }
     if (p < 0.58) { keep.act = 'shake'; keep.t = rnd(2.5, 4); return; }
+    if (p < 0.66) { keep.act = 'juggle'; keep.t = rnd(4, 6); return; }
     if (p < 0.72) { keep.act = 'phone'; keep.t = rnd(3, 5); if (opts.barkeepSay) keepSay(opts.barkeepSay()); return; }
-    keep.act = 'walk'; keep.tx = rnd(310, 510); keep.then = 'idle';
+    keep.act = 'walk'; keep.tx = rnd(322, 506); keep.then = 'idle';
   }
   function updateKeep(dt) {
-    keep.sayT -= dt;
+    keep.sayT -= dt; keep.lookT -= dt;
     for (let i = mugs.length - 1; i >= 0; i--) { mugs[i].t -= dt; if (mugs[i].t <= 0) mugs.splice(i, 1); }
     if (keep.act === 'walk') {
       const d = keep.tx - keep.x;
@@ -742,7 +1400,7 @@
       } else keep.x += Math.sign(d) * Math.min(Math.abs(d), 30 * dt);
       return;
     }
-    if (keep.act === 'wipe') keep.x = Math.max(305, Math.min(515, keep.x + Math.sin(time * 0.8) * 6 * dt));
+    if (keep.act === 'wipe') keep.x = Math.max(320, Math.min(508, keep.x + Math.sin(time * 0.8) * 6 * dt));
     keep.t -= dt;
     if (keep.t > 0) return;
     const a = keep.target;
@@ -763,205 +1421,252 @@
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * K;
     for (let i = 0; i <= n; i++) g.fillRect(half(x0 + (x1 - x0) * i / n), half(y0 + (y1 - y0) * i / n), w, w);
   }
-  function drawGlass(g, x, y, full) {
-    g.fillStyle = 'rgba(200,230,255,0.75)'; g.fillRect(x, y, 4, 6);
-    if (full) { g.fillStyle = '#f1c40f'; g.fillRect(x, y + 1.5, 4, 4.5); g.fillStyle = '#ffffff'; g.fillRect(x, y + 0.5, 4, 1.5); }
-    g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(x + 0.5, y + 1, 0.5, 4);
+  // ---------- emotes: small bubbles over heads ----------
+  let emoTimer = 2;
+  function emote(a, name, sec) { if (a && a.spr && Scene.EMOTES.includes(name)) { a.emo = name; a.emoT = sec || 2.2; } }
+  function updateEmotes(dt) {
+    for (const a of agents.values()) if (a.emoT > 0) a.emoT -= dt;
+    if ((emoTimer -= dt) > 0 || !agents.size) return;
+    emoTimer = rnd(0.8, 2);
+    const all = [...agents.values()], a = all[Math.floor(Math.random() * all.length)];
+    if (a.emoT > 0 || a.state === 'walk') return;
+    if (a.state === 'dance' || a.state === 'sing') emote(a, Math.random() < 0.7 ? 'note' : 'heart');
+    else if (a.beer > 0) emote(a, Math.random() < 0.6 ? 'beer' : 'heart');
+    else if (a.state === 'sitFront') emote(a, Math.random() < 0.6 ? 'zzz' : 'laugh');
+    else if (a.state === 'play' || a.state === 'darts' || a.state === 'pool') emote(a, Math.random() < 0.5 ? 'wow' : 'laugh');
+    else if (a.state === 'chat') emote(a, Math.random() < 0.6 ? 'dots' : 'laugh');
+  }
+  function drawEmotes(g) {
+    for (const a of agents.values()) if (a.emoT > 0 && a.spr) {
+      const b = box(a), up = a.emoT > 2 ? 1 : 0;
+      g.drawImage(scene.emotes, Scene.EMOTES.indexOf(a.emo) * 10 * K, 0, 10 * K, 9 * K, b.x + 6, snap(b.y - 9 + up), 10, 9);
+    }
+  }
+
+  // ---------- small events, one at a time ----------
+  const ev = { k: null, t: 0, next: 9, x: 0, last: '' };
+  const MOUSE = [[631, 99], [612, 124], [580, 152], [553, 152]];
+  function updateEvents(dt) {
+    if (!ev.k) {
+      if ((ev.next -= dt) > 0) return;
+      const list = ['mouse', 'star', 'weed'].concat(keep.act === 'idle' && !keep.queue.length && !keep.orders.length ? ['bottle', 'bottle'] : []).filter((k) => k !== ev.last);
+      ev.k = ev.last = list[Math.floor(Math.random() * list.length)]; ev.t = 0;
+      if (ev.k === 'bottle') { ev.x = Math.max(328, Math.min(516, keep.x + (Math.random() < 0.5 ? -20 : 34) + rnd(-8, 8))); keep.act = 'catch'; keep.t = 99; }
+      return;
+    }
+    ev.t += dt;
+    if (ev.k === 'bottle') {                                // wobble 0.9 s, fall 0.5 s, caught, proud until 3.2 s
+      const d = ev.x - 14 - keep.x; if (ev.t > 0.25 && Math.abs(d) > 0.5) keep.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt);
+      if (ev.t > 3.2) { keep.act = 'idle'; keep.t = 0.5; }
+    }
+    if (ev.t > { mouse: 9, star: 1.1, weed: 17, bottle: 3.2 }[ev.k]) { ev.k = null; ev.next = rnd(14, 30); }
+  }
+  function drawBottle(g, x, y, r) { // r: 0 upright, 1 tilted, 2 lying
+    if (r === 2) { g.fillStyle = OUT; g.fillRect(x - 6, y - 2.5, 12, 5); g.fillStyle = '#35b56a'; g.fillRect(x - 5, y - 2, 7, 4); g.fillRect(x + 2, y - 1, 3, 2); g.fillStyle = '#e9dcc0'; g.fillRect(x - 3, y - 2, 3, 4); return; }
+    const k = r ? 1 : 0; g.fillStyle = OUT; g.fillRect(x - 2.5, y - 8, 5, 9); g.fillRect(x - 1.5 + k, y - 12, 3, 5);
+    g.fillStyle = '#35b56a'; g.fillRect(x - 2, y - 7.5, 4, 8); g.fillRect(x - 1 + k, y - 11.5, 2, 4); g.fillStyle = '#e9dcc0'; g.fillRect(x - 2, y - 5, 4, 3); g.fillStyle = '#c8ffdc'; g.fillRect(x - 1.5, y - 7, 0.5, 2);
+  }
+  function along(pts, p) { const s = Math.max(0, Math.min(0.9999, p)) * (pts.length - 1), i = Math.floor(s), f = s - i; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; }
+  function drawFloorEvents(g) { // under the people
+    if (ev.k !== 'mouse') return;
+    const t = ev.t, back = t > 5, [mx, my] = along(MOUSE, back ? 1 - (t - 5) / 2.6 : Math.min(1, t / 2.6)), x = snap(mx), y = snap(my), run = t < 2.6 || back, l = back ? 1 : -1;
+    if (t < 2.6 || (t < 5 && Math.floor(t * 6) & 1)) { g.fillStyle = '#d9a860'; g.fillRect(549, 151, 2, 1.5); }
+    if (my < 100) return;
+    g.fillStyle = OUT; g.fillRect(x - 3.5, y - 3.5, 7, 4); g.fillStyle = '#a7a3b4'; g.fillRect(x - 3, y - 3, 6, 3); g.fillStyle = '#d0ccd8'; g.fillRect(x + l * 2 - 0.5, y - 4, 1.5, 1.5);
+    g.fillStyle = '#f0a0a8'; g.fillRect(x + (l < 0 ? 3 : -6), y - 1 - (run && Math.floor(t * 12) & 1 ? 0.5 : 0), 3, 0.5); g.fillStyle = '#111'; g.fillRect(x + l * 2, y - 2.5, 0.5, 0.5);
+    if (back) { g.fillStyle = '#d9a860'; g.fillRect(x + l * 4 - 1, y - 2, 2, 1.5); }
+  }
+  function drawWallEvents(g) {
+    if (ev.k === 'star') { const p = ev.t / 1.1, x = 70 + p * 18, y = 30 + p * 7; g.fillStyle = '#ffffff'; g.fillRect(snap(x), snap(y), 1, 0.5); g.fillStyle = 'rgba(160,190,255,0.6)'; g.fillRect(snap(x - 4), snap(y - 1), 4, 0.5); }
+    // a moth that cannot leave the right lamp either
+    const a = time * 2.3, mx = snap(480 + Math.sin(a) * 9 + Math.sin(a * 2.7) * 4), my = snap(27 + Math.sin(a * 1.6) * 5); g.fillStyle = '#e8dcc0';
+    if (Math.floor(time * 14) & 1) g.fillRect(mx - 1.5, my, 3, 0.5); else { g.fillRect(mx - 1, my - 1, 0.5, 1); g.fillRect(mx + 0.5, my - 1, 0.5, 1); } g.fillRect(mx - 0.5, my, 1, 1);
+  }
+  // the tumbleweed rolls between the people, so it is sorted with them
+  const weed = { sy: 186, x: -20, fx: true };
+  function drawWeed(g) { const t = ev.t, x = snap(-14 + t * 50), h = Math.abs(Math.sin(t * 3.4)) * 6; g.fillStyle = 'rgba(18,8,40,0.5)'; g.fillRect(x - 5, 185.5, 10, 1.5); g.drawImage(scene.weed[Math.floor(t * 9) & 3], x - 7, snap(172 - h), 14, 14); }
+
+  // an arm with an elbow: outline first, then fur, in half-unit steps
+  function limb(g, x0, y0, x1, y1, out, c) {
+    const mx = (x0 + x1) / 2 + out, my = (y0 + y1) / 2 + 1.5;
+    for (const [w, col, o] of [[4.5, OUT, 0], [3.5, c, 0.5]]) { line(g, x0 - 2 + o, y0 - 2 + o, mx - 2 + o, my - 2 + o, w, col); line(g, mx - 2 + o, my - 2 + o, x1 - 2 + o, y1 - 2 + o, w, col); }
+  }
+  function paw(g, x, y) {
+    g.fillStyle = OUT; g.fillRect(x - 3, y - 2.5, 6, 5); g.fillStyle = '#2e2b36'; g.fillRect(x - 2.5, y - 2, 5, 4);
+    g.fillStyle = '#5a5666'; g.fillRect(x - 2, y - 2, 1, 1); g.fillRect(x - 0.5, y - 2, 1, 1); g.fillRect(x + 1, y - 2, 1, 1);
   }
   function drawKeep(g) {
-    const cx = half(keep.x), top = 112 - 36;
-    const blink = (time % 4.3) < 0.14;
-    g.drawImage(blink ? raccoonBlink : raccoon, cx - 10, top, 20, 36);
-    const sh = { l: [cx - 5.5, top + 18], r: [cx + 5, top + 18] };
-    let hl = [cx - 7, top + 28], hr = [cx + 6.5, top + 28];
-    const fur = '#8f8d98', paw = '#26242c', s = Math.sin(time * 9);
-    const pouring = keep.act === 'pourFor' || keep.act === 'pourServe';
-    const toLeft = keep.target && keep.target.spot && keep.target.spot.keepX < 400;
-    if (keep.act === 'wipe') hr = [cx + 9 + Math.round(Math.sin(time * 5) * 4 * K) / K, 105];
-    if (keep.act === 'shake') { hl = [cx - 2, top + 9 + s * 3]; hr = [cx + 2, top + 9 + s * 3]; }
-    if (pouring) { hl = [cx - 9, top + 15]; hr = [cx + 4, 104]; }
-    if (keep.act === 'phone') hr = [cx + 3, top + 21];
-    if (keep.act === 'serve') { hl = [cx - 1, 105]; hr = [cx + 4, 105]; }
-    if (keep.act === 'hand') { if (toLeft) hl = [cx - 13, top + 24]; else hr = [cx + 13, top + 24]; }
-    if (keep.act === 'wave') hr = [cx + 10, top + 6 + s * 2];
-    line(g, sh.l[0] - 0.5, sh.l[1], hl[0] - 0.5, hl[1], 2.5, OUT); line(g, sh.r[0] - 0.5, sh.r[1], hr[0] - 0.5, hr[1], 2.5, OUT);
-    line(g, sh.l[0], sh.l[1], hl[0], hl[1], 1.5, fur); line(g, sh.r[0], sh.r[1], hr[0], hr[1], 1.5, '#787682');
-    g.fillStyle = OUT; g.fillRect(hl[0] - 2, hl[1] - 2, 4, 4); g.fillRect(hr[0] - 2, hr[1] - 2, 4, 4);
-    g.fillStyle = paw; g.fillRect(hl[0] - 1.5, hl[1] - 1.5, 3, 3); g.fillRect(hr[0] - 1.5, hr[1] - 1.5, 3, 3);
-    g.fillStyle = '#4a4852'; g.fillRect(hl[0] - 1, hl[1] - 1, 0.5, 0.5); g.fillRect(hr[0] - 1, hr[1] - 1, 0.5, 0.5);
-    if (keep.act === 'wipe') { g.fillStyle = '#ffffff'; g.fillRect(hr[0] - 3, hr[1] - 2, 6, 2); g.fillStyle = '#d8d8e0'; g.fillRect(hr[0] - 3, hr[1] - 0.5, 6, 0.5); }
-    if (keep.act === 'shake') { g.fillStyle = '#c8ccd6'; g.fillRect(cx - 2.5, hl[1] - 7, 5, 8); g.fillStyle = '#ffffff'; g.fillRect(cx - 2, hl[1] - 7, 0.5, 8); g.fillStyle = '#8f949f'; g.fillRect(cx - 1.5, hl[1] - 9, 3, 2); }
+    const cx = snap(keep.x), act = keep.act, walking = act === 'walk', R = window.Raccoons;
+    const lift = walking || (act === 'catch' && ev.t < 0.9) ? (Math.floor(time * 8) & 1) * 0.5 : 0, top = 66 - lift;
+    // he looks at: the person who just wrote, the guest he serves, the place he walks to; otherwise he glances around
+    let lx = null;
+    if (keep.lookT > 0 && keep.lookAt && !keep.lookAt.gone) lx = keep.lookAt.x;
+    else if (act === 'catch') lx = ev.t < 0.9 ? ev.x : null;
+    else if (keep.target && !keep.target.gone) lx = keep.target.x;
+    else if (walking) lx = keep.tx;
+    else { const n = Math.floor(time / 2.7) % 5; lx = n === 1 ? cx - 60 : n === 3 ? cx + 60 : null; }
+    const look = lx == null || Math.abs(lx - cx) < 12 ? 0 : lx < cx ? -1 : 1;
+    const mood = act === 'catch' ? (ev.t < 1.4 ? 'wow' : 'happy') : keep.sayT > 0.6 && Math.floor(time * 7) & 1 ? 'talk' : act === 'wave' || act === 'hand' || act === 'serve' ? 'happy' : time % 4.3 < 0.14 ? 'blink' : 'open';
+    const breath = Math.floor(time * 0.9) & 1, tail = Math.floor(time * (walking ? 7 : act === 'wave' ? 5 : 2)) & 3, ear = time % 5.7 < 0.16 || (time + 0.3) % 5.7 < 0.16 ? 1 : 0;
+    g.drawImage(R.body(tail, breath), cx - 16, top, 40, 46);
+    const s = Math.sin(time * 9), ly = top + 24;
+    let hl = [cx - 12, 102], hr = [cx + 12, 102];            // paws rest on the counter
+    const pouring = act === 'pourFor' || act === 'pourServe', toLeft = keep.target && keep.target.spot && keep.target.x < cx;
+    if (act === 'wipe') hr = [snap(cx + 14 + Math.sin(time * 5) * 6), 103];
+    if (act === 'polish') { hl = [cx - 4, 93]; hr = [snap(cx + 3 + Math.sin(time * 10) * 1.5), 91]; }
+    if (act === 'shake') { hl = [cx - 4, snap(top + 25 + s * 4)]; hr = [cx + 4, snap(top + 23 + s * 4)]; }
+    if (pouring) { hl = [cx - 15, top + 18]; hr = [cx - 4, 101]; }
+    if (act === 'phone') hr = [cx + 6, top + 27];
+    if (act === 'serve') { hl = [cx - 4, 102]; hr = [cx + 4, 102]; }
+    if (act === 'hand') { if (toLeft) hl = [cx - 17, 94]; else hr = [cx + 17, 94]; }
+    if (act === 'wave') hr = [snap(cx + 17 + s * 2), top + 8];
+    if (act === 'juggle') { hl = [cx - 14, snap(top + 24 + Math.sin(time * 7) * 2)]; hr = [cx + 14, snap(top + 24 - Math.sin(time * 7) * 2)]; }
+    if (act === 'catch' && ev.t > 0.7) hr = [cx + 15, ev.t < 1.4 ? top + 4 : top + 9];
+    if (act === 'juggle') for (let i = 0; i < 3; i++) { // three bottles fly a loop over his head
+      const a = time * 4.2 + i * 2.094, sn = Math.sin(a), x = snap(cx + Math.cos(a) * 15), y = snap(sn > 0 ? top + 20 - sn * 24 : top + 20 - sn * 3);
+      if (sn > -0.1) drawBottle(g, x, y, Math.floor(a * 2) % 3 === 2 ? 2 : Math.floor(a * 2) & 1);
+    }
+    const armsBehind = act !== 'catch' && act !== 'wave';
+    const arms = () => { limb(g, cx - 9, ly, hl[0], hl[1], -2.5, '#8f8d98'); limb(g, cx + 9, ly, hr[0], hr[1], 2.5, '#787682'); };
+    if (armsBehind) arms();
+    g.drawImage(R.head(look, mood, ear), cx - 16 + look, top + breath * 0.5, 40, 22);
+    if (!armsBehind) arms();
+    paw(g, hl[0], hl[1]); paw(g, hr[0], hr[1]);
+    // ---- what he holds ----
+    const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    if (act === 'wipe') { F(hr[0] - 5, 102, 10, 3, OUT); F(hr[0] - 4.5, 102.5, 9, 2, '#f0ece2'); F(hr[0] - 4.5, 104, 9, 0.5, '#b9b2a4'); F(hr[0] - 2, 102.5, 0.5, 2, P_PINK); F(hr[0] + 2, 102.5, 0.5, 2, P_PINK); }
+    if (act === 'polish') { F(cx - 6.5, 85, 6, 8, OUT); F(cx - 6, 85.5, 5, 7, 'rgba(200,230,255,0.85)'); F(cx - 5.5, 86, 0.5, 5, '#ffffff'); F(hr[0] - 3, 88, 5, 4, '#f0ece2'); F(hr[0] - 3, 91.5, 5, 0.5, '#b9b2a4'); if (time % 1.6 < 0.2) { F(cx - 2, 83, 0.5, 2.5, '#ffffff'); F(cx - 3, 84, 2.5, 0.5, '#ffffff'); } }
+    if (act === 'shake') { const y = hl[1] - 13; F(cx - 4, y - 1, 8, 13, OUT); F(cx - 3.5, y + 2, 7, 9.5, '#c8ccd6'); F(cx - 2.5, y - 0.5, 5, 3, '#8f949f'); F(cx - 3, y + 2, 1, 9, '#ffffff'); F(cx + 2.5, y + 2, 1, 9.5, '#8f949f'); paw(g, hl[0], hl[1]); }
     if (pouring) {
-      const tilt = Math.min(1, (2.6 - keep.t) / 0.6);
-      g.fillStyle = '#2ecc71'; g.fillRect(hl[0] - 2, hl[1] - 8, 3, 8); g.fillRect(hl[0] + 1, hl[1] - 9, 3 * tilt, 2);
-      g.fillStyle = '#efe6cf'; g.fillRect(hl[0] - 2, hl[1] - 5, 3, 2);
-      g.fillStyle = 'rgba(241,196,15,0.9)'; g.fillRect(hl[0] + 3.5, hl[1] - 8, 0.5, 98 - (hl[1] - 8));
-      drawGlass(g, hl[0] + 2, 98, keep.t < 1.6);
+      const tilt = Math.min(1, (2.6 - keep.t) / 0.6), x = hl[0], y = hl[1];
+      F(x - 2.5, y - 10, 5, 10, OUT); F(x - 2, y - 9.5, 4, 9, '#35b56a'); F(x - 2, y - 6, 4, 3, '#e9dcc0'); F(x + 2, y - 11, 4 * tilt, 3, OUT); F(x + 2, y - 10.5, 4 * tilt, 2, '#35b56a');
+      if (tilt === 1) { F(x + 6, y - 9, 1, 104 - y + 2, 'rgba(241,184,42,0.95)'); F(x + 6, y - 9, 0.5, 104 - y + 2, '#ffe9a0'); }
+      F(x + 4, 95, 6, 9, OUT); F(x + 4.5, 95.5, 5, 8, 'rgba(200,230,255,0.8)'); const fill = Math.max(0, Math.min(6, (2 - keep.t) * 4)); F(x + 4.5, 103.5 - fill, 5, fill, '#f1b82a'); if (fill > 2) F(x + 4.5, 103 - fill, 5, 1.5, '#ffffff');
     }
-    if (keep.act === 'hand') g.drawImage(mugImg, (toLeft ? hl[0] - 4 : hr[0] - 1), (toLeft ? hl[1] : hr[1]) - 6, 5, 6);
-    if (keep.act === 'phone') {
-      g.fillStyle = '#111'; g.fillRect(hr[0] - 1, hr[1] - 7, 5, 8); g.fillStyle = '#0d2b16'; g.fillRect(hr[0] - 0.5, hr[1] - 6.5, 4, 6);
-      g.fillStyle = Math.floor(time * 2) % 2 ? '#3dff7a' : '#ff5f6d';
-      for (let i = 0; i < 7; i++) g.fillRect(hr[0] - 0.5 + i * 0.5, hr[1] - 2 - Math.abs(Math.sin(i + Math.floor(time))) * 3, 0.5, 0.5);
+    if (act === 'hand') g.drawImage(mugImg, (toLeft ? hl[0] - 5 : hr[0] + 0.5), 85, 5, 6);
+    if (act === 'phone') { const x = hr[0] - 3.5, y = hr[1] - 10; F(x - 0.5, y - 0.5, 7, 10, OUT); F(x, y, 6, 9, '#25222e'); F(x + 2, y + 1.5, 2, 2, '#8d90a3'); F(x + 0.5, y + 8, 5, 0.5, '#5a5666'); F(cx - 5, top + 13, 10, 0.5, 'rgba(159,224,255,0.5)'); }
+    if (ev.k === 'bottle') {
+      const t = ev.t, bx = snap(ev.x);
+      if (t < 0.9) drawBottle(g, snap(bx + Math.sin(t * 26) * 0.8), 72, Math.sin(t * 26) > 0 ? 1 : 0);
+      else if (t < 1.4) { const q = (t - 0.9) / 0.5; drawBottle(g, bx, snap(72 - 2 * q - 12 * Math.sin(q * 3.14)), q > 0.3 && q < 0.8 ? 2 : 1); }
+      else { drawBottle(g, hr[0], hr[1] - 1, 0); if (Math.floor(t * 5) & 1) { F(hr[0] + 5, hr[1] - 12, 0.5, 2, '#fff0a8'); F(hr[0] - 5, hr[1] - 12, 0.5, 2, '#fff0a8'); F(hr[0], hr[1] - 17, 0.5, 2, '#fff0a8'); } }
     }
   }
-  // light map: dark room, warm pools of light; chunky 2-unit pixels with a 2x2 dither (built once, about 90k pixels)
-  let lightMap = null;
-  function buildLightMap() {
-    const S = 2, w = W / S, h = H / S;
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d'), id = ctx.createImageData(w, h), d = id.data;
-    const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-    const L = [
-      [340, 100, 60, 60, '#ffcf87', 1], [480, 100, 60, 60, '#ffcf87', 1], [410, 118, 150, 42, '#ffb86b', 0.9], [410, 14, 85, 50, '#ff6fb5', 0.7],
-      [152, 249, 62, 50, '#fff0b8', 1], [713, 80, 44, 44, '#c86bff', 0.7], [83, 42, 30, 30, '#7f9cff', 0.5], [623, 42, 30, 30, '#7f9cff', 0.5],
-      [670, 332, 125, 80, '#ffffff', 0.55]
-    ].concat(TABLES.map((t) => [t.x, t.y - 20, 34, 30, '#ffab4a', 0.85])).map((l) => ({ x: l[0], y: l[1], rx: l[2], ry: l[3], c: hex(l[4]), s: l[5] }));
-    const bayer = [[0, 2], [3, 1]];
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = i * S + 1, y = j * S + 1;
-      const base = y > WALL ? 0.42 : 0.28;
-      let light = 0, tr = 0, tg = 0, tb = 0;
-      for (const l of L) {
-        const dx = (x - l.x) / l.rx, dy = (y - l.y) / l.ry, q = dx * dx + dy * dy;
-        if (q >= 1) continue;
-        const v = (1 - q) * l.s;
-        light += v; tr += l.c[0] * v; tg += l.c[1] * v; tb += l.c[2] * v;
-      }
-      const lv = Math.min(1, light);
-      const step = Math.min(4, Math.floor(lv * 4 + bayer[j % 2][i % 2] / 4));   // 4 chunky steps
-      const a = base * (1 - step / 4);
-      const k = (j * w + i) * 4;
-      if (light > 0) { const tint = Math.min(0.25, lv * 0.25); d[k] = 10 + (tr / light - 10) * tint; d[k + 1] = 6 + (tg / light - 6) * tint; d[k + 2] = 28 + (tb / light - 28) * tint; d[k + 3] = Math.round(Math.max(a, step === 4 ? 0 : a) * 255); if (step >= 3) { d[k] = tr / light; d[k + 1] = tg / light; d[k + 2] = tb / light; d[k + 3] = Math.round(0.06 * 255); } }
-      else { d[k] = 10; d[k + 1] = 6; d[k + 2] = 28; d[k + 3] = Math.round(a * 255); }
-    }
-    ctx.putImageData(id, 0, 0);
-    lightMap = c;
-  }
+  const P_PINK = '#ff6fb5';
+  const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);      // no flicker, no sweeping beams
   function drawMugs(g) { for (const m of mugs) g.drawImage(mugImg, m.x, 98.5, 5, 6); }
 
-  // ---------- dynamic layer ----------
+  // ---------- live details: each is a handful of rects or one blit of a ready picture ----------
+  const flame = (g, x, y, s) => { const k = Math.floor(time * 8 + s) % 3; g.fillStyle = '#ff8a3a'; g.fillRect(x - 0.5, y - 0.5, 2, 1.5); g.fillStyle = '#ffd23f'; g.fillRect(x, y - (k === 1 ? 2 : 1.5), 1, 3); g.fillStyle = '#fff3c8'; g.fillRect(x + (k === 2 ? 0.5 : 0), y, 0.5, 1); };
   function drawDynamic(g) {
-    const flick = Math.sin(time * 13) > 0.93 || (time % 7) < 0.08;
-    g.drawImage(flick ? neonOff : neonOn, 362, 0, 96, 24);
-    g.fillStyle = 'rgba(170,190,255,0.45)';
-    for (const wx of [72, 612]) for (let i = 0; i < 15; i++) {
-      const x = wx + ((i * 7.3 + wx) % 21.5), y = 30 + ((time * (55 + (i % 4) * 6) + i * 13) % 22);
-      g.fillRect(x, y, 0.5, 2);
-    }
-    // dance floor tiles
-    const D = DANCE, cols = DANCE_COLS;
-    const dk = Math.floor(time * 76 / 60);
-    if (dk !== danceKey) { danceKey = dk; drawDanceTiles(danceCache.getContext('2d'), dk); }
-    g.drawImage(danceCache, D.x, D.y, D.w, D.h);
-    const bk = Math.floor(time * 6) % 4;
-    if (bk !== discoKey) { discoKey = bk; drawDisco(discoCache.getContext('2d'), bk); }
-    g.drawImage(discoCache, 664, 20, 13, 13);
-    for (let i = 0; i < 8; i++) {
-      const a = time * 0.7 + i * 0.8, sx = D.x + D.w / 2 + Math.cos(a) * (40 + i * 8), sy = D.y + D.h / 2 + Math.sin(a * 1.3) * (30 + i * 5);
-      g.fillStyle = cols[i % 5]; g.globalAlpha = 0.16; g.beginPath(); g.ellipse(sx, sy, 7, 3, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-    }
-    for (let i = 0; i < 6; i++) {
-      const h = 2 + Math.floor((Math.sin(time * 6 + i * 1.7) + 1) * 8) / 2;
-      g.fillStyle = PARTY[i % PARTY.length]; g.fillRect(706 + i * 3, 73 - h, 2, h);
-    }
+    const F = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, beat = time * BEAT, hit = beat % 1 < 0.22;
+    // neon: the I dies for a moment now and then; GM stutters once in 11 s
+    g.drawImage(CALM ? scene.neon.on : time % 7 < 0.09 || (time % 13 > 12.4 && Math.floor(time * 18) & 1) ? scene.neon.off : scene.neon.on, 362, 2, 96, 20);
+    g.drawImage(!CALM && time % 11 < 0.5 && Math.floor(time * 16) & 1 ? scene.neon.gm0 : scene.neon.gm, 199, 26, 30, 20);
+    // rain
+    g.fillStyle = '#8fa4e8';
+    for (const wx of WIN) for (let i = 0; i < 12; i++) { const c = (i * 7.3 + wx) % 21.5; if (c > 9.5 && c < 12) continue; const y = 28 + ((time * (55 + (i % 4) * 6) + i * 13) % 24); if (y < 38.5 || y > 41.5) g.fillRect(wx + c, y, 0.5, 2); }
+    // string lights: one bulb in four rests
+    g.fillStyle = '#a8642e'; const tw = Math.floor(time * 1.5); Scene.BULBS.forEach((b, i) => { if ((i * 7 + tw) % 4 === 0) g.fillRect(b[0], b[1], 1, 1.5); });
+    // jukebox
+    for (let i = 0; i < 5; i++) { const h = 2 + Math.floor((Math.sin(time * 6 + i * 1.7) + 1) * 10) / 2; F(248 + i * 3, 71 - h, 2, h, ['#ff6fb5', '#ffd36b', '#5fd4ff', '#6fe39a', '#a57bff'][i]); }
+    for (let i = 0; i < 3; i++) { const y = 57 + ((time * 14 + i * 14) % 41); F(243, y, 2, 4, '#ffffff'); F(265, 154 - y, 2, 4, '#ffffff'); }
+    // arcade 1: pong plays itself. arcade 2: loading, 99 %
+    const px = Math.abs((time * 14) % 24 - 12), py = Math.abs((time * 9) % 22 - 11); F(553, 56, 16, 14, '#0d1a2e'); for (let i = 0; i < 4; i++) F(560.5, 57 + i * 3.5, 0.5, 2, '#3d6f9a'); F(554, 56.5 + Math.min(9, py), 1, 4, '#5fd4ff'); F(567, 56.5 + Math.min(9, 11 - py), 1, 4, '#ff6fb5'); F(555.5 + px * 0.85, 57 + py, 1, 1, '#ffffff');
+    F(579, 56, 16, 14, '#1c0d2e'); F(581, 64, 12, 3, '#57256e'); F(581.5, 64.5, 10.5 - (time % 9 < 1 ? 2 : 0), 2, '#ffd36b'); for (let i = 0; i < 3; i++) if (Math.floor(time * 2) % 4 > i) F(584 + i * 3, 59, 1.5, 1.5, '#ff6fb5');
+    // dance floor: one ready picture per beat, and coloured spots that run over it
+    g.drawImage(scene.dance[Math.floor(beat) % 6], DANCE.x, DANCE.y, DANCE.w, DANCE.h);
+    for (let i = 0; i < 7; i++) { const a = time * 0.6 + i * 0.9; g.drawImage(scene.spots[i % 4], snap(DANCE.x + DANCE.w / 2 - 8 + Math.cos(a) * (45 + i * 8)), snap(DANCE.y + DANCE.h / 2 - 3 + Math.sin(a * 1.3) * (34 + i * 5)), 16, 7); }
+    // footlights breathe with the song
+    g.fillStyle = hit ? '#ffffff' : '#ffd36b'; for (let x = 654; x < 796; x += 14) if (x < 700 || x > 732) g.fillRect(x - 1, 137, 3, 0.5);
+    drawWallEvents(g);
   }
-  const DANCE_COLS = ['#ff6fb5', '#00d2ff', '#ffd32a', '#7bed9f', '#9b59b6'];
-  let danceCache, discoCache, danceKey = -1, discoKey = -1;
-  function drawDanceTiles(g, dk) {
-    const D = DANCE, cols = DANCE_COLS;
-    g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, D.w, D.h);
-    for (let j = 0; j < D.rows; j++) for (let i = 0; i < D.cols; i++) {
-      const k = (dk + i + j * 2) % 5, on = (i + j + dk) % 3 === 0;
-      const x = i * D.tw, y = j * D.th;
-      g.fillStyle = on ? cols[k] : shade(cols[k], 0.18);
-      g.globalAlpha = on ? 0.38 : 0.9; g.fillRect(x, y, D.tw - 1, D.th - 1); g.globalAlpha = 1;
-      g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x, y, D.tw - 1, 0.5); g.fillRect(x, y, 0.5, D.th - 1);
-      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, y + D.th - 1.5, D.tw - 1, 0.5);
-    }
+  // things in front of people: beams, mirror ball, dust, pulses
+  function drawAir(g) {
+    const beat = time * BEAT, hit = beat % 1 < 0.22, B = Scene.BEAM;
+    if (!slowMode && !CALM) g.drawImage(scene.beams[Math.floor(time * 5) % B.n], B.x, B.y, B.w, B.h);
+    g.drawImage(scene.ball[Math.floor(time * 5) & 3], 662.5, 186, 15, 40);
+    if (hit) { g.fillStyle = '#8a6ae0'; for (const s of Scene.SPEAKERS) { g.fillRect(s.x - 2.5, s.y - 13.5, 5, 5); g.fillRect(s.x - 1.5, s.y - 26.5, 3, 3); } }
+    for (const t of Scene.TABLES) if (t.k === 0) flame(g, t.x - 1, t.y - 23.5, t.x); flame(g, 405, 266.5, 1);
+    g.fillStyle = '#e8c890';                  // dust in the lamp light
+    for (let i = 0; i < 18; i++) { const c = i % 3 === 0 ? 716 : i % 3 === 1 ? 340 : 480, p = (time * (0.02 + (i % 5) * 0.006) + i * 0.137) % 1, y = 30 + p * 74; if (Math.sin(time * 1.7 + i) > -0.3) g.fillRect(snap(c + Math.sin(time * 0.5 + i * 2.1) * (4 + p * 18)), snap(y), 0.5, 0.5); }
+    // music notes over the jukebox and the piano when someone plays
+    const notes = (x, y) => { for (let i = 0; i < 2; i++) { const p = (time * 0.4 + i * 0.5) % 1, nx = snap(x + Math.sin(p * 7 + i) * 3), ny = snap(y - p * 18); g.fillStyle = p > 0.75 ? 'rgba(255,111,181,0.5)' : '#ff9fd0'; g.fillRect(nx, ny, 2, 1.5); g.fillRect(nx + 1.5, ny - 3.5, 0.5, 4); g.fillRect(nx + 1.5, ny - 3.5, 1.5, 0.5); } };
+    notes(255, 46); if (SPOTS.stage[0].taken && SPOTS.stage[0].taken.state === 'sitBack') notes(680, 62);
+    // a dart flies
+    const d = SPOTS.games[6].taken; if (d && d.state === 'darts') { const t = (time + d.phase) % 3.2; if (t > 0.15 && t < 0.45) { const p = (t - 0.15) / 0.3; g.fillStyle = '#ffd36b'; g.fillRect(snap(106 - p * 3), snap(128 - p * 84), 0.5, 2); } }
   }
-  function drawDisco(g, bk) {
-    g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, 13, 13);
-    const bx = 6, by = 2;
-    g.fillStyle = '#9ca0ae'; g.fillRect(bx - 5, by, 11, 10); g.fillRect(bx - 4, by - 1, 9, 12);
-    for (let y = 0; y < 10; y += 1) for (let x = 0; x < 11; x += 1) {
-      if ((x + y) % 2) continue;
-      g.fillStyle = ((x + y) / 2 + bk) % 4 ? '#e6e8f0' : '#ffffff';
-      g.fillRect(bx - 5 + x + 0.25, by + y + 0.25, 0.5, 0.5);
-    }
-  }
+
 
   // ---------- frame ----------
   function frame(ts) {
-    if (!onScreen || document.hidden) { last = 0; requestAnimationFrame(frame); return; }
-    if (last && ts - last < (veryslow ? 48 : 31)) { requestAnimationFrame(frame); return; } // ~30 fps is plenty for pixel art
+    if (!scene || !onScreen || document.hidden) { last = 0; requestAnimationFrame(frame); return; }
+    // every screen frame while the camera can move (the room, zooming, dragging); 30 a second for the quiet bar on the page
+    const lively = !slowMode && (full || drag || pinch || anim || cam.z > 1.01);
+    if (last && ts - last < (slowMode === 2 ? 48 : lively ? 7 : 31)) { requestAnimationFrame(frame); return; }
     const t0 = performance.now();
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0);
     last = ts; time += dt;
+    const warming = sprQueue.length > 0 || time < 3;      // loading frames say nothing about the device
     if (sprQueue.length) buildSomeSprites(6);
     for (const a of agents.values()) update(a, dt);
-    updateKeep(dt);
+    updateKeep(dt); updateEmotes(dt); updateEvents(dt);
 
-    const g = wctx;
-    g.setTransform(K, 0, 0, K, 0, 0);
+    const bob = Math.floor(time * 4) % 2;
+    const me = mySeat != null ? agents.get(mySeat) : null;
+    const foc = focusSeat != null && ts < focusUntil ? agents.get(focusSeat) : null;
+    moveCam(dt, foc || (full && followMe ? me : null));
+    const vs = viewSize();
+    SC = vs.s;
+    const ox = Math.round(cam.x * SC), oy = Math.round(cam.y * SC);      // whole pixels: the picture slides, it never shimmers
+    const g = vctx; OX = ox; OY = oy;
+    g.setTransform(SC, 0, 0, SC, -ox, -oy);
     g.imageSmoothingEnabled = false;
-    g.drawImage(bg, 0, 0, W, H);
+    g.drawImage(scene.bg, 0, 0, W, H);
     drawDynamic(g);
     drawKeep(g);
-    g.drawImage(counterLayer, 280 * K, 100 * K, 260 * K, 30 * K, 280, 100, 260, 30);
+    g.drawImage(scene.counter.img, scene.counter.x, scene.counter.y, scene.counter.w, scene.counter.h);
     drawMugs(g);
     // beers of seated guests stand on the counter between sips
-    for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0)) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
-    g.fillStyle = 'rgba(0,0,0,0.32)';
-    g.beginPath();
-    for (const a of agents.values()) {
-      if (a.state === 'sitBack' || a.state === 'sitFront') continue;
-      const x = half(a.x), y = half(a.y) + 0.5;
-      g.moveTo(x + 7, y); g.ellipse(x, y, 7, 2.2, 0, 0, Math.PI * 2);
-    }
-    g.fill();
-    const list = [];
-    for (const t of TABLES) list.push({ y: t.y, draw: () => g.drawImage(t.img, t.x - 14, t.y - 32, 28, 35) });
-    for (const p of PLANTS) list.push({ y: p.y, draw: () => g.drawImage(p.img, p.x - 11, p.y - 32, 22, 35) });
-    list.push({ y: POOL.y + POOL.h, draw: () => g.drawImage(POOL.img, POOL.x - 2, POOL.y - 1, POOL.w + 4, POOL.h + 13) });
-    const vs = viewSize(), vx0 = cam.x - 20, vy0 = cam.y - 40, vx1 = cam.x + vs.w / vs.s + 20, vy1 = cam.y + vs.h / vs.s + 40;
+    for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0) && a.y === 143) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
+    drawFloorEvents(g);
+    const list = drawList; list.length = 0;
+    const vx0 = cam.x - 20, vy0 = cam.y - 40, vx1 = cam.x + vs.w / vs.s + 20, vy1 = cam.y + vs.h / vs.s + 40;
+    for (const p of scene.pieces) if (p.x < vx1 && p.x + p.w > vx0 && p.y0 < vy1 && p.sy > vy0) list.push(p);
+    if (ev.k === 'weed') list.push(weed);
     for (const a of agents.values()) {
       if (!a.spr || a.x < vx0 || a.x > vx1 || a.y < vy0 || a.y > vy1) continue;
-      // pool players stand at the table's sides: drawn over its edge
-      list.push({ y: a.state === 'pool' ? POOL.y + POOL.h + 0.5 : a.y, a });
+      a.sy = a.state === 'pool' ? POOL.y + POOL.h + 0.5 : a.y;                              // pool players are drawn over the table's edge
+      list.push(a);
     }
-    list.sort((p, q) => p.y - q.y);
+    list.sort((p, q) => p.sy - q.sy);
     const cues = [];
+    painted = 0; buildUntil = performance.now() + 2.5;
     for (const it of list) {
-      if (it.draw) { it.draw(); continue; }
-      const a = it.a, b = box(a), fr = frameOf(a);
-      g.drawImage(a.spr, FI[fr] * PW, 0, PW, PH, b.x, b.y, UW, UH);
-      if (a.beer > 0 && fr !== 'drink') {
-        if (a.state === 'sitBack') { if (a.sip > 0) g.drawImage(mugImg, b.x + 12.5, b.y + 5, 5, 6); }
-        else if (a.state !== 'sitFront' && a.state !== 'pool' && a.state !== 'dance') g.drawImage(mugImg, b.x + 12.5, b.y + 17.5, 5, 6);
-      }
+      if (it.img) { g.drawImage(it.img, it.sx, it.sy0, it.w * K, it.h * K, it.x, it.bob ? snap(it.y0 + Math.sin(time * 1.3 + it.x) * 1.5) : it.y0, it.w, it.h); continue; }
+      if (it.fx) { drawWeed(g); continue; }
+      const a = it, b = drawPerson(g, a);
       if (a.state === 'pool' && a.spot) {
-        const [cx, cy] = a.spot.cue, hx = b.x + UW / 2, hy = b.y + 18, pull = Math.sin(time * 3 + a.phase) * 2;
+        const cx = a.spot.face, cy = 0, hx = b.x + UW / 2, hy = b.y + 18, pull = Math.sin(time * 3 + a.phase) * 2;
         cues.push([hx - cx * (9 + pull), hy - cy * (9 + pull), hx + cx * (16 - pull), hy + cy * (11 - pull)]);
       }
     }
     // cues are drawn last, so they always lie over the pool table, never under it
     for (const c of cues) { line(g, c[0], c[1] + 0.5, c[2], c[3] + 0.5, 1, 'rgba(0,0,0,0.35)'); line(g, c[0], c[1], c[2], c[3], 1, '#d9b27a'); g.fillStyle = '#f4f1d0'; g.fillRect(c[2] - 0.5, c[3] - 0.5, 1, 1); }
-    if (lightMap) { g.imageSmoothingEnabled = false; g.drawImage(lightMap, 0, 0, W, H); }
-    const bob = Math.floor(time * 4) % 2;
-    const me = mySeat != null ? agents.get(mySeat) : null;
+    if (!slowMode) g.drawImage(scene.veil, 0, 0, W, H);
+    drawAir(g);
+    drawEmotes(g);
     if (me) arrow(g, me, bob, '#ffd32a');
-    const foc = focusSeat != null && ts < focusUntil ? agents.get(focusSeat) : null;
     if (foc && foc !== me) arrow(g, foc, bob, '#00d2ff');
-    if (foc && drag == null) followCam(foc, dt);
-    else if (full && followMe && me && drag == null && !pinch) followCam(me, dt, true);
-    // slow device: fewer pixels (never raised again in this visit)
-    slowMs = slowMs * 0.95 + (performance.now() - t0) * 0.05;
-    if (slowMs > 14 && budgetScale > 0.4) { budgetScale *= 0.75; slowMs = 0; }
-
-    render(me, foc);
-    Bar._ms = performance.now() - t0;
-    veryslow = budgetScale <= 0.4 && slowMs > 20;   // very slow device: about 20 frames a second
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    render(me, foc, vs, ox / SC, oy / SC);
+    const ms = performance.now() - t0;
+    Bar._ms = ms;
+    // slow device: first 30 frames a second, then fewer pixels, then 20 a second (never raised again in this visit)
+    if (!warming) slowMs = slowMs * 0.97 + Math.min(ms, 40) * 0.03;
+    if (slowMs > 9 && !slowMode) { slowMode = 1; slowMs = 0; }
+    else if (slowMs > 14 && budgetScale > 0.3) { budgetScale *= 0.6; slowMs = 0; }
+    else if (slowMs > 20) slowMode = 2;
     requestAnimationFrame(frame);
   }
   function arrow(g, a, bob, c) {
@@ -971,37 +1676,59 @@
   }
 
   // ---------- camera + rendering to the screen ----------
-  let budgetScale = 1, slowMs = 0, veryslow = false;
+  let budgetScale = 1, slowMs = 0, slowMode = 0, density = 0;
+  let anim = null, velX = 0, velY = 0;               // running zoom/move, and the follow camera's speed
+  const baseScale = () => Math.max(Math.max(1, view.clientWidth) / W, Math.max(1, view.clientHeight) / H); // CSS pixels per unit at zoom 1
+  const BUDGET = (navigator.hardwareConcurrency || 4) >= 8 && !COARSE.matches ? 5.3e6 : 2.6e6;
+  // The canvas always holds a whole number of screen pixels per art pixel (every art pixel is the same size);
+  // the browser then scales the finished picture to the page. While zooming the density stays put and settles at the end.
   function viewSize() {
-    const cw = Math.max(1, view.clientWidth), ch = Math.max(1, view.clientHeight);
-    const raw = Math.min(2, window.devicePixelRatio || 1);
-    const dpr = Math.max(1, Math.min(raw, Math.sqrt(((full ? 2.4e6 : 1.6e6) * budgetScale) / (cw * ch))));
-    const w = Math.round(cw * dpr), h = Math.round(ch * dpr);
-    if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
-    return { w, h, s: Math.max(w / W, h / H) * cam.z, dpr };
+    const cw = Math.max(1, view.clientWidth), ch = Math.max(1, view.clientHeight), cs = baseScale() * cam.z;
+    if (!density || !(anim || pinch)) {
+      const want = cs * Math.min(2, window.devicePixelRatio || 1);
+      let n = Math.max(1, Math.ceil(want / K - 0.15));
+      while (n > 1 && cw * ch * (n * K / cs) ** 2 > BUDGET * budgetScale) n--;
+      density = n * K / cs;
+      if (cw * ch * density * density > BUDGET * 1.2) density = Math.sqrt(BUDGET * 1.2 / (cw * ch));
+    }
+    const w = Math.round(cw * density), h = Math.round(ch * density);
+    if (view.width !== w || view.height !== h) { view.width = w; view.height = h; labFont = 0; }
+    return { w, h, s: cs * density, dpr: density, vw: cw / cs, vh: ch / cs };
   }
-  function clampCam(v) {
-    const vw = v.w / v.s, vh = v.h / v.s;
-    cam.x = Math.max(0, Math.min(W - vw, cam.x)); cam.y = Math.max(0, Math.min(H - vh, cam.y));
+  const boundX = (x, vw) => Math.max(0, Math.min(W - vw, x)), boundY = (y, vh) => Math.max(0, Math.min(H - vh, y));
+  function clampCam(v) { cam.x = boundX(cam.x, v.vw); cam.y = boundY(cam.y, v.vh); }
+  // critically damped spring: starts softly, stops softly, never overshoots
+  function spring(cur, target, vel, smooth, dt) {
+    const o = 2 / smooth, x = o * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), d = cur - target, t = (vel + o * d) * dt;
+    return [target + (d + t) * e, (vel - o * t) * e];
   }
-  function followCam(a, dt, dead) {
-    const v = viewSize(), vw = v.w / v.s, vh = v.h / v.s;
-    if (vw >= W - 1 && vh >= H - 1) return;
-    const dx = a.x - vw / 2 - cam.x, dy = a.y - 14 - vh / 2 - cam.y;
-    const k = Math.min(1, dt * 4);
-    if (!dead || Math.abs(dx) > vw * 0.18) cam.x += dx * k;
-    if (!dead || Math.abs(dy) > vh * 0.18) cam.y += dy * k;
+  const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  function moveCam(dt, who) {
+    if (anim) {                                       // smooth zoom (also while following someone)
+      anim.t += dt;
+      const p = Math.min(1, anim.t / anim.dur), e = ease(p);
+      if (who) { anim.x1 = who.x; anim.y1 = who.y - 14; }
+      cam.z = anim.z0 * Math.pow(anim.z1 / anim.z0, e);
+      const cs = baseScale() * cam.z, vw = Math.max(1, view.clientWidth) / cs, vh = Math.max(1, view.clientHeight) / cs;
+      cam.x = boundX(anim.x0 + (anim.x1 - anim.x0) * e - vw / 2, vw); cam.y = boundY(anim.y0 + (anim.y1 - anim.y0) * e - vh / 2, vh);
+      velX = velY = 0;
+      if (p >= 1) { cam.z = anim.z1; anim = null; }
+      return;
+    }
+    if (!who || drag || pinch || dt <= 0) { velX = velY = 0; return; }
+    const cs = baseScale() * cam.z, vw = Math.max(1, view.clientWidth) / cs, vh = Math.max(1, view.clientHeight) / cs;
+    // a small calm zone in the middle; its edge moves with the person, so the camera never stops dead or jumps
+    const soft = (c, t, zone) => (Math.abs(t - c) <= zone ? c : t - Math.sign(t - c) * zone);
+    const tx = boundX(soft(cam.x + vw / 2, who.x, vw * 0.05) - vw / 2, vw), ty = boundY(soft(cam.y + vh / 2, who.y - 14, vh * 0.05) - vh / 2, vh);
+    [cam.x, velX] = spring(cam.x, tx, velX, 0.55, dt);
+    [cam.y, velY] = spring(cam.y, ty, velY, 0.55, dt);
   }
   const labW = new Map(); let labFont = 0;
   const cleanNick = (s) => { s = String(s || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''); return s.length > 24 ? s.slice(0, 23) + '…' : s; };
-  function render(me, foc) {
-    const v = viewSize();
-    clampCam(v);
-    vctx.imageSmoothingEnabled = false;
-    vctx.drawImage(world, cam.x * K, cam.y * K, (v.w / v.s) * K, (v.h / v.s) * K, 0, 0, v.w, v.h);
-    const toS = (wx, wy) => [(wx - cam.x) * v.s, (wy - cam.y) * v.s];
-    const size = Math.round(Math.max(9, Math.min(13, (v.s / v.dpr) * 4.2)) * v.dpr);
-    vctx.font = size + 'px "Press Start 2P", monospace';
+  function render(me, foc, v, camX, camY) {
+    const toS = (wx, wy) => [(wx - camX) * v.s, (wy - camY) * v.s];
+    const size = 8 * Math.max(1, Math.round(2 * v.dpr)); // the font's own 8-pixel grid: 16 CSS px
+    vctx.font = size + 'px "Last Call", monospace';
     if (labFont !== size) { labFont = size; labW.clear(); }
     const lab = (raw, wx, wy, strong) => {
       const [x, y] = toS(wx, wy);
@@ -1017,7 +1744,7 @@
     };
     if (!agents.size && emptyText) {
       const s2 = Math.max(12, Math.round(v.s * 6));
-      vctx.font = s2 + 'px "Press Start 2P", monospace';
+      vctx.font = s2 + 'px "Last Call", monospace';
       const tw = vctx.measureText(emptyText).width;
       labFont = 0;
       const [, ey] = toS(0, 300);
@@ -1028,7 +1755,7 @@
     if (hover && hover !== 'barkeep' && hover !== me) { const b = box(hover); lab(hover.g.nick, b.x + UW / 2, b.y - 1, false); }
     if (foc && foc !== me) { const b = box(foc); lab(foc.g.nick, b.x + UW / 2, b.y - 10, false); }
     if (me) { const b = box(me); lab(me.g.nick, b.x + UW / 2, b.y - 10, true); }
-    if (keep.sayT > 0 && keep.say) lab(keep.say, keep.x, 73, false);
+    if (keep.sayT > 0 && keep.say) lab(keep.say, keep.x, 61, false);
   }
 
   // ---------- input ----------
@@ -1042,7 +1769,7 @@
       const b = box(a);
       if (wx >= b.x + 2 && wx <= b.x + b.w - 2 && wy >= b.y && wy <= b.y + b.h - 1) if (!best || a.y > best.y) best = a;
     }
-    if (!best && Math.abs(wx - keep.x) < 9 && wy >= 77 && wy <= 112) return 'barkeep';
+    if (!best && Math.abs(wx - keep.x) < 14 && wy >= 66 && wy <= 112) return 'barkeep';
     return best;
   }
   const touches = new Map();
@@ -1053,7 +1780,7 @@
     const r = view.getBoundingClientRect(), s0 = scaleNow();
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: cam.z, wx: cam.x + (mx - r.left) / s0, wy: cam.y + (my - r.top) / s0 };
-    drag = null; gestureUsed = true; focusUntil = 0; stopFollow();
+    drag = null; gestureUsed = true; focusUntil = 0; anim = null; stopFollow();
   }
   function stopFollow() { if (followMe) { followMe = false; if (opts.onFollow) opts.onFollow(false); } }
   function onMove(e) {
@@ -1065,6 +1792,7 @@
       cam.z = Math.max(1, Math.min(4, pinch.z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0));
       const s1 = scaleNow(), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       cam.x = pinch.wx - (mx - r.left) / s1; cam.y = pinch.wy - (my - r.top) / s1;
+      clampCam({ vw: r.width / s1, vh: r.height / s1 });
       view.style.touchAction = full ? 'none' : 'pan-y';
       return;
     }
@@ -1072,13 +1800,13 @@
       const r = view.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H) * cam.z;
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
-      if (drag.moved) { cam.x = drag.cx - dx / s; cam.y = drag.cy - dy / s; focusUntil = 0; stopFollow(); }
+      if (drag.moved) { anim = null; cam.x = drag.cx - dx / s; cam.y = drag.cy - dy / s; clampCam({ vw: r.width / s, vh: r.height / s }); focusUntil = 0; stopFollow(); }
       return;
     }
     const [wx, wy] = toWorld(e);
     hover = pick(wx, wy);
     pointer = { x: e.clientX, y: e.clientY };
-    view.style.cursor = hover ? 'pointer' : (cam.z > 1 ? 'grab' : 'default');
+    view.style.cursor = hover ? 'var(--cur-hand)' : 'var(--cur-arrow)';
     renderTip();
   }
   function onDown(e) {
@@ -1087,6 +1815,7 @@
     if (touches.size === 1) gestureUsed = false;
     if (touches.size >= 2) { startPinch(); return; }
     drag = { sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+
     if (view.setPointerCapture) try { view.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   }
   function onUp(e) {
@@ -1119,64 +1848,42 @@
     const y = Math.max(6, Math.min(pointer.y + 14, window.innerHeight - tip.offsetHeight - 6));
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   }
-  function setZoom(z, cx, cy) {
-    const v = viewSize();
-    const old = v.s, nz = Math.max(1, Math.min(4, z));
-    const wcx = cx == null ? cam.x + v.w / old / 2 : cx, wcy = cy == null ? cam.y + v.h / old / 2 : cy;
-    cam.z = nz;
-    const ns = Math.max(v.w / W, v.h / H) * cam.z;
-    cam.x = wcx - v.w / ns / 2; cam.y = wcy - v.h / ns / 2;
-    view.style.touchAction = full ? 'none' : (COARSE.matches ? 'pan-y' : (cam.z > 1 ? 'none' : 'pan-y'));
-    if (opts.onZoom) opts.onZoom(cam.z);
+  function setZoom(z, cx, cy, glide) {
+    const nz = Math.max(1, Math.min(4, z)), v = viewSize();
+    const x0 = cam.x + v.vw / 2, y0 = cam.y + v.vh / 2, x1 = cx == null ? x0 : cx, y1 = cy == null ? y0 : cy;
+    if (glide && !document.hidden && onScreen) anim = { t: 0, dur: 0.35, z0: cam.z, z1: nz, x0, y0, x1, y1 };
+    else {
+      anim = null; velX = velY = 0; cam.z = nz;
+      const n = viewSize(); cam.x = x1 - n.vw / 2; cam.y = y1 - n.vh / 2; clampCam(n);
+    }
+    view.style.touchAction = full ? 'none' : (COARSE.matches ? 'pan-y' : (nz > 1 ? 'none' : 'pan-y'));
+    if (opts.onZoom) opts.onZoom(nz);
   }
 
   // ---------- public API ----------
   Bar.init = function (canvasEl, tipEl, options) {
     view = canvasEl; tip = tipEl; opts = options || {};
     vctx = view.getContext('2d');
-    world = document.createElement('canvas'); world.width = W * K; world.height = H * K;
-    wctx = world.getContext('2d');
-    const layer = (fn) => { const c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const g = c.getContext('2d'); g.scale(K, K); fn(g); return c; };
-    bg = layer(drawBackground);
-    counterLayer = layer(drawCounter);
-    const piece = (x0, y0, w, h, fn) => { const c = document.createElement('canvas'); c.width = w * K; c.height = h * K; const g = c.getContext('2d'); g.scale(K, K); g.translate(-x0, -y0); fn(g); return c; };
-    for (const t of TABLES) t.img = piece(t.x - 14, t.y - 32, 28, 35, (g) => drawTable(g, t));
-    for (const p of PLANTS) p.img = piece(p.x - 11, p.y - 32, 22, 35, (g) => drawPlant(g, p));
-    POOL.img = piece(POOL.x - 2, POOL.y - 1, POOL.w + 4, POOL.h + 13, drawPool);
-    danceCache = document.createElement('canvas'); danceCache.width = DANCE.w * K; danceCache.height = DANCE.h * K;
-    discoCache = document.createElement('canvas'); discoCache.width = 13 * K; discoCache.height = 13 * K;
+    mugImg = buildMug();
+    const job = Scene.build();
+    const paint = () => { const r = job.next(); if (!r.done) { setTimeout(paint, 0); return; } for (const p of r.value.pieces) p.sy = p.y; scene = r.value; };
+    paint();
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; }, { threshold: 0.15 }).observe(view);
-    raccoon = window.Raccoons ? Raccoons.build('plain', {}) : buildRaccoon(false);
-    raccoonBlink = window.Raccoons ? Raccoons.build('plain', { blink: true }) : buildRaccoon(true); mugImg = buildMug();
-    const neon = (on) => {
-      const c = document.createElement('canvas'); c.width = 96 * K; c.height = 24 * K;
-      const g = c.getContext('2d'); g.scale(K, K); g.translate(-362, 0);
-      g.shadowColor = '#ff4fa8'; g.shadowBlur = 8;
-      pixelText(g, 'ST', 371, 7, 2, '#ff6fb5');
-      pixelText(g, 'I', 371 + 2 * 8, 7, 2, on ? '#ff6fb5' : '#4a1d38');
-      pixelText(g, 'LL HERE', 371 + 3 * 8, 7, 2, '#ff6fb5');
-      g.shadowBlur = 0;
-      pixelText(g, 'ST', 371.5, 7.5, 2, 'rgba(255,220,240,0.35)');
-      if (on) pixelText(g, 'I', 371.5 + 2 * 8, 7.5, 2, 'rgba(255,220,240,0.35)');
-      pixelText(g, 'LL HERE', 371.5 + 3 * 8, 7.5, 2, 'rgba(255,220,240,0.35)');
-      return c;
-    };
-    neonOn = neon(true); neonOff = neon(false);
-    try { buildLightMap(); } catch (e) { lightMap = null; }
     view.addEventListener('pointermove', onMove);
     view.addEventListener('pointerdown', onDown);
     view.addEventListener('pointerup', onUp);
     view.addEventListener('pointercancel', (e) => { tapStart = null; drag = null; touches.delete(e.pointerId); if (touches.size < 2) pinch = null; });
     view.addEventListener('pointerleave', () => { if (!drag) { hover = null; renderTip(); } });
-    view.addEventListener('dblclick', (e) => { if (preview() || (hover && hover !== 'barkeep')) return; const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy); });
+    view.addEventListener('dblclick', (e) => { if (preview() || (hover && hover !== 'barkeep')) return; const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy, true); });
     inlineView();
+    if (document.fonts) document.fonts.load('16px "Last Call"').then(() => { labFont = 0; }).catch(() => {});
     if ('ResizeObserver' in window) new ResizeObserver(() => { const v = viewSize(); clampCam(v); }).observe(view);
     requestAnimationFrame(frame);
   };
   Bar.setGuests = function (guests, fresh) {
     const next = new Map();
     if (fresh) {
-      for (const l of [STOOLS, SOFA, TABLE_SPOTS, POOL_SPOTS, JUKE_SPOTS, ORDER_SPOTS]) for (const s of l) s.taken = null;
+      for (const s of ALL_SPOTS) s.taken = null;
       keep.orders = []; mugs.length = 0; keep.queue.length = 0; keep.target = null; keep.act = 'idle'; keep.t = 0.5;
     }
     const seen = new Set();
@@ -1195,6 +1902,7 @@
     sprQueue.length = 0;
     for (const a of next.values()) if (!a.spr) sprQueue.push(a);
     agents = next;
+    if (arrivals.length) for (const a of agents.values()) if (a.g.nick === arrivals[arrivals.length - 1]) { keep.lookAt = a; keep.lookT = 5; emote(a, 'gm', 3); }
     if (arrivals.length && opts.welcome) keepQueue({ act: 'wave', t: 2, say: opts.welcome(arrivals[arrivals.length - 1]) });
     // bug 5: a tooltip for someone who is no longer here goes away
     if (hover && hover !== 'barkeep' && agents.get(hover.g.seat) !== hover) { hover = null; renderTip(); }
@@ -1206,16 +1914,22 @@
     const spr = buildPerson(makeLook(nick || 'guest', look), 'stand', false);
     const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, canvas.width, canvas.height);
-    const k = Math.floor(Math.min(canvas.width / PW, canvas.height / PH));
-    g.drawImage(spr, Math.floor((canvas.width - PW * k) / 2), Math.floor((canvas.height - PH * k) / 2), PW * k, PH * k);
+    const k = Math.floor(Math.min(canvas.width / PW, canvas.height / 61));                    // 61 rows of person; the last 3 rows are only shadow
+    g.drawImage(spr, Math.floor((canvas.width - PW * k) / 2), Math.floor((canvas.height - 61 * k) / 2), PW * k, PH * k);
   };
-  Bar.say = function (text, pour) { keepSay(text); if (pour) keepQueue({ act: 'shake', t: 2 }); };
-  Bar.focus = function (seat) { focusSeat = seat; focusUntil = performance.now() + 6000; if (cam.z < 2) setZoom(2.5); };
+  Bar.emote = (seat, name) => emote(agents.get(seat), name, 3);
+  Bar.lookAt = (seat, sec) => { const a = agents.get(seat); if (a) { keep.lookAt = a; keep.lookT = sec || 5; } };
+  Bar.say = function (text, pour) { if (mySeat != null) Bar.lookAt(mySeat, 6); keepSay(text); if (pour) keepQueue({ act: 'shake', t: 2 }); };
+  Bar.focus = function (seat) {
+    focusSeat = seat; focusUntil = performance.now() + 6000;
+    const a = agents.get(seat);
+    if (cam.z < 2) setZoom(2.5, a && a.x, a && a.y - 14, true);
+  };
   Bar.setShowAll = function (v) { showAll = !!v; };
   Bar.setEmptyText = function (t) { emptyText = t || ''; };
-  Bar.zoomBy = function (d) { focusUntil = 0; setZoom(cam.z + d); };
+  Bar.zoomBy = function (d) { focusUntil = 0; setZoom((anim ? anim.z1 : cam.z) + d, null, null, true); };
   // full screen: the bar fills the whole screen (CSS), plus the browser's real full screen where it exists
-  function inlineView() { setZoom(COARSE.matches ? 1 : (view.clientWidth < 700 ? 2 : 1), COARSE.matches ? 410 : W * 0.45, COARSE.matches ? 210 : H * 0.45); }
+  function inlineView() { setZoom(COARSE.matches ? 1 : (view.clientWidth < 700 ? 2 : 1), 410, COARSE.matches ? 210 : 112); }                  // the sign, the raccoon and the stools are always in the first picture
   // room mode: the bar fills the screen like an app (CSS overlay, works everywhere incl. iPhone)
   Bar.setFull = function (on) {
     full = !!on;
@@ -1247,8 +1961,13 @@
   }
   if (window.visualViewport) { visualViewport.addEventListener('resize', placeControls); visualViewport.addEventListener('scroll', placeControls); }
   Bar.PER_FLOOR = 100;
+  Bar._cam = () => ({ x: cam.x, y: cam.y, z: cam.z, s: SC, density, w: view.width, h: view.height, slowMode, budgetScale });
   Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };
-  Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); } };
+  Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); updateEmotes(0.05); updateEvents(0.05); } };
+  Bar._event = (k) => { ev.k = null; ev.next = 0; if (k) { ev.k = k; ev.t = 0; if (k === 'bottle') { ev.x = keep.x + 25; keep.act = 'catch'; keep.t = 99; } } };
+  Bar._kx = () => keep.x;
+  Bar._keep = (act, t) => { keep.act = act; keep.t = t || 5; };
+  Bar._grid = () => ({ blocked, GW, GH, CELL, isFree, findPath });
   Bar._debug = () => ({ agents: [...agents.values()].map((a) => ({ s: a.state, x: Math.round(a.x), y: Math.round(a.y), next: a.next, beer: a.beer, path: a.path && a.path.map((p) => p.map(Math.round)), tx: Math.round(a.tx), ty: Math.round(a.ty), from: a.from })), keep: { act: keep.act, orders: keep.orders.length }, mugs: mugs.length });
   window.Bar = Bar;
 })();
