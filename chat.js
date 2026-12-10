@@ -425,7 +425,7 @@ window.Chat = (function () {
         const a = r.text;
         localPush(g, { nick: t('bk_short'), body: a });
         const said = a.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/\s+/g, ' ').trim();
-        if (window.Bar && Bar.say) Bar.say(said.length > 34 ? said.slice(0, 32) + '…' : said, r.pour);
+        if (window.Bar && Bar.say) Bar.say(said.length > 110 ? said.slice(0, 108) + '…' : said, r.pour);
       } else localPush(g, { nick: g.nick, body: demoAnswer() });
     }, delay);
   }

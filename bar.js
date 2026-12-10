@@ -1211,7 +1211,13 @@
   // ---------- guests ----------
   function freeSpot(list) { const f = list.filter((s) => !s.taken); return f.length ? f[Math.floor(Math.random() * f.length)] : null; }
   function release(a) { if (a.spot) { a.spot.taken = null; a.spot = null; } }
+  let already = false;                                        // true while a freshly opened floor is being filled
   function goTo(a, x, y, then, spot, dur) {
+    if (already) {
+      a.next = then; a.dur = dur * rnd(0.3, 1); a.x = x; a.y = y; a.exit = null;
+      if (spot) { spot.taken = a; a.spot = spot; }
+      arrive(a); return;
+    }
     let x0 = a.x, y0 = a.y; const path = [];
     if (a.exit) { path.push(a.exit); x0 = a.exit[0]; y0 = a.exit[1]; a.exit = null; }        // stand up: first step to the free point next to the seat
     for (const p of findPath(x0, y0, x, y)) path.push(p);
@@ -1363,7 +1369,7 @@
   // ---------- barkeep ----------
   const keep = { x: 410, tx: 410, act: 'idle', t: 2, say: '', sayT: 0, target: null, queue: [], orders: [], then: null, lookAt: null, lookT: 0 };
   const mugs = [];
-  function keepSay(text) { keep.say = text; keep.sayT = 3.5; }
+  function keepSay(text) { keep.say = String(text || ''); keep.sayT = Math.min(9, 3 + keep.say.length * 0.06); }
   function keepQueue(item) {
     if (keep.queue.length < 2 && !keep.queue.some((q) => q.act === item.act)) keep.queue.push(item);
     else if (item.say) keepSay(item.say);
@@ -1755,7 +1761,34 @@
     if (hover && hover !== 'barkeep' && hover !== me) { const b = box(hover); lab(hover.g.nick, b.x + UW / 2, b.y - 1, false); }
     if (foc && foc !== me) { const b = box(foc); lab(foc.g.nick, b.x + UW / 2, b.y - 10, false); }
     if (me) { const b = box(me); lab(me.g.nick, b.x + UW / 2, b.y - 10, true); }
-    if (keep.sayT > 0 && keep.say) lab(keep.say, keep.x, 61, false);
+    if (keep.sayT > 0 && keep.say) bubble(keep.say);
+    function bubble(raw) {
+      const u = Math.max(1, Math.round(size / 8)), lh = size + 4 * u, pad = 5 * u;      // u = one font pixel
+      const [hx, hy] = toS(keep.x, 70), gap = 13 * v.s;
+      if (hx < -60 || hx > v.w + 60 || hy < -60 || hy > v.h) return;
+      const right = v.w - hx - gap > hx - gap || v.w - hx - gap > 170 * u;
+      const room = Math.min(132 * u, (right ? v.w - hx : hx) - gap - 2 * pad - 4 * u);
+      if (room < 40 * u) return;
+      const lines = ['']; let w = 0;
+      for (const word of raw.split(' ')) {
+        const t = lines[lines.length - 1], n = t ? t + ' ' + word : word;
+        if (t && vctx.measureText(n).width > room) lines.push(word); else lines[lines.length - 1] = n;
+      }
+      if (lines.length > 4) { lines.length = 4; lines[3] = lines[3].slice(0, -1) + '…'; }
+      for (const t of lines) w = Math.max(w, Math.ceil(vctx.measureText(t).width));
+      const bw = w + 2 * pad, bh = lines.length * lh + 2 * pad - 4 * u;
+      const x = Math.round(right ? hx + gap : hx - gap - bw), y = Math.round(Math.max(4 * u, hy - bh / 2));
+      const box = (c, d) => { vctx.fillStyle = c; vctx.fillRect(x - d, y - d + 2 * u, bw + 2 * d, bh + 2 * d - 4 * u); vctx.fillRect(x - d + 2 * u, y - d, bw + 2 * d - 4 * u, bh + 2 * d); };
+      box('#0b0717', u); box('#f4ecff', 0);
+      const ty = Math.round(Math.min(Math.max(hy, y + 5 * u), y + bh - 6 * u));
+      for (let i = 0; i < 4; i++) {                                                     // the tail, pixel steps towards his mouth
+        const tx = right ? x - (i + 1) * u : x + bw + i * u;
+        vctx.fillStyle = '#0b0717'; vctx.fillRect(tx, ty - (4 - i) * u, u, (9 - 2 * i) * u);
+        if (i < 3) { vctx.fillStyle = '#f4ecff'; vctx.fillRect(tx, ty - (3 - i) * u, u, (7 - 2 * i) * u); }
+      }
+      vctx.fillStyle = '#22103a';
+      lines.forEach((t, i) => vctx.fillText(t, x + pad, y + pad + size - u + i * lh));
+    }
   }
 
   // ---------- input ----------
@@ -1902,6 +1935,7 @@
     sprQueue.length = 0;
     for (const a of next.values()) if (!a.spr) sprQueue.push(a);
     agents = next;
+    if (fresh) { already = true; try { for (const a of agents.values()) if (Math.random() < 0.82) decide(a); } finally { already = false; } }
     if (arrivals.length) for (const a of agents.values()) if (a.g.nick === arrivals[arrivals.length - 1]) { keep.lookAt = a; keep.lookT = 5; emote(a, 'gm', 3); }
     if (arrivals.length && opts.welcome) keepQueue({ act: 'wave', t: 2, say: opts.welcome(arrivals[arrivals.length - 1]) });
     // bug 5: a tooltip for someone who is no longer here goes away
