@@ -4,7 +4,7 @@ const CONFIG = {
   xLink: '',   // new X link (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
-  rules: { minSol: 0, minTxs: 0, minDays: 0 }, // shown in the modal; the server has its own copy in public.config
+  rules: { minSol: 0.18, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
   pollMs: 45000
 };
 const PER_FLOOR = 100;
@@ -31,7 +31,7 @@ const T = {
     why3_t: 'The barkeep', why3: 'The raccoon behind the bar is ours. He\'s not a guest and never counts as one. He just stays.',
     disclaimer: '$STILLHERE is a memecoin with no intrinsic value and no promises of profit. Not financial advice: you can lose everything you put in. Bar coins are internal points with no monetary value. The team never DMs first and never asks for your seed phrase.',
     reg_t: 'Take a seat', reg_intro: 'The door checks that your wallet is real:',
-    rule_sol: 'at least {n} SOL on it', rule_txs: 'at least {n} transactions', rule_days: 'first transaction more than {n} days ago',
+    rule_sol: 'at least {n} SOL on it (about $10)', rule_txs: 'at least {n} transactions', rule_days: 'first transaction more than {n} days ago',
     reg_sign: 'Signing is free and only proves the wallet is yours. No funds move.',
     connect_phantom: 'Connect Phantom', connect_solflare: 'Connect Solflare',
     nick_label: 'Your nick: 3–16 Latin letters, digits, _',
@@ -89,7 +89,7 @@ const T = {
     why3_t: 'Бармен', why3: 'Енот за стойкой — наш. Он не гость и никогда не считается гостем. Он просто остаётся.',
     disclaimer: '$STILLHERE — мемкоин без внутренней ценности и без обещаний прибыли. Не финансовый совет: можно потерять всё вложенное. Монеты бара — внутренние очки без денежной стоимости. Команда никогда не пишет первой и никогда не просит seed-фразу.',
     reg_t: 'Занять место', reg_intro: 'На входе проверяем, что кошелёк настоящий:',
-    rule_sol: 'на нём не меньше {n} SOL', rule_txs: 'не меньше {n} транзакций', rule_days: 'первая транзакция больше {n} дней назад',
+    rule_sol: 'на нём не меньше {n} SOL (около $10)', rule_txs: 'не меньше {n} транзакций', rule_days: 'первая транзакция больше {n} дней назад',
     reg_sign: 'Подпись бесплатная и только доказывает, что кошелёк твой. Деньги не двигаются.',
     connect_phantom: 'Подключить Phantom', connect_solflare: 'Подключить Solflare',
     nick_label: 'Твой ник: 3–16, латиница, цифры, _',
@@ -136,7 +136,7 @@ Object.assign(T.en, {
   bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
   bk_buy: 'Not yet. When it launches: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site.',
   bk_seat: 'Press "Take a seat", connect Phantom or Solflare, sign a free message, pick a nick. The door only lets in real, active wallets.',
-  bk_bots: 'The door check is there to stop bots: a real wallet with some SOL, a history and some age. Right now it is in test mode, so any wallet gets in. We never add fake guests.',
+  bk_bots: 'The door check is there to stop bots: a real wallet with some SOL, a history and some age. You need at least 0.18 SOL (about $10), 20 transactions and 30 days of history. We never add fake guests.',
   bk_safety: 'Never share your seed phrase. The team never DMs first. Links and wallet addresses are blocked in chats.',
   bk_music: 'Press the note button in the corner of the bar. The music is made right here in code, so it belongs to no one else.',
   bk_who: 'I\'m the raccoon behind the bar. Everyone left after the party. I stayed. Someone has to.',
@@ -156,7 +156,7 @@ Object.assign(T.ru, {
   bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
   bk_buy: 'Пока нельзя. После запуска: Phantom или Solflare, немного SOL, потом pump.fun и адрес с этого сайта.',
   bk_seat: 'Нажми «Занять место», подключи Phantom или Solflare, подпиши бесплатное сообщение и выбери ник. На входе пускают только настоящие живые кошельки.',
-  bk_bots: 'Фейсконтроль нужен против ботов: настоящий кошелёк с SOL, историей и возрастом. Сейчас он в тестовом режиме, пускаем любой кошелёк. Фейковых гостей мы не добавляем.',
+  bk_bots: 'Фейсконтроль нужен против ботов: настоящий кошелёк с SOL, историей и возрастом. Нужно хотя бы 0.18 SOL (около $10), 20 транзакций и 30 дней истории. Фейковых гостей мы не добавляем.',
   bk_safety: 'Никому не давай seed-фразу. Команда никогда не пишет первой. Ссылки и адреса кошельков в чатах запрещены.',
   bk_music: 'Нажми кнопку с нотой в углу бара. Музыка сочиняется прямо в коде, поэтому она ничья, кроме нашей.',
   bk_who: 'Я енот за стойкой. После вечеринки все ушли. Я остался. Кто-то же должен.',
