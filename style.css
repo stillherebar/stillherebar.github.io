@@ -620,7 +620,7 @@ footer { margin-top: 40px; }
 
 /* ========== tip jar ========== */
 .tips .tip-art { height: 176px; overflow: hidden; background: #160d24; }
-.tips .tip-art canvas { display: block; width: 416px; height: 176px; margin-left: calc(50% - 208px); image-rendering: pixelated; }
+.tips .tip-art img { display: block; width: 416px; height: 176px; max-width: none; margin-left: calc(50% - 208px); image-rendering: pixelated; }
 .tips h3 { margin-bottom: 0; }
 .tip-sums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .tip-sums .chip { min-width: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }

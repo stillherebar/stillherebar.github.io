@@ -15,16 +15,6 @@
   const amount = () => { const s = $('tipAmount').value.trim().replace(',', '.'); const n = /^\d+(\.\d{1,9})?$/.test(s) ? Number(s) : NaN; return n >= 0.001 && n <= 100 ? n : null; };
   const say = (text, bad) => { $('tipMsg').textContent = text || ''; $('tipMsg').classList.toggle('info', !bad); $('tipMsg').dataset.ico = bad ? 'warn' : 'info'; };
 
-  function paint() {
-    const c = $('tipArt'), g = c.getContext('2d'), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-    R(0, 0, 208, 88, '#1c1030');
-    for (let y = 0; y < 70; y += 2) for (let x = (y / 2) % 2 * 2; x < 208; x += 4) { const d = Math.hypot((x - 104) / 96, (y - 34) / 48); if (d < 1) R(x, y, 2, 2, d < 0.55 ? '#5a2c4c' : '#3a1c40'); }
-    const B = ['#2a8f6a', '#c9821e', '#7a4fd0', '#b03a83', '#2a86c8'];
-    for (let i = 0; i < 13; i++) { if (i > 4 && i < 8) continue; const x = 4 + i * 16, h = 18 + (i * 7) % 9; R(x, 60 - h, 8, h, '#0b0717'); R(x + 1, 61 - h, 6, h - 1, B[i % 5]); R(x + 1, 61 - h, 1, h - 1, '#f4ecff'); R(x + 2, 52 - h, 4, 9, '#0b0717'); R(x + 3, 53 - h, 2, 9, B[i % 5]); }
-    R(0, 60, 208, 2, '#6b3a26'); R(0, 68, 208, 20, '#8a4c2c'); R(0, 68, 208, 2, '#e09a58'); R(0, 86, 208, 2, '#4a2418'); for (let i = 0; i < 14; i++) R((i * 53) % 200, 72 + (i * 5) % 12, 10 + (i * 3) % 14, 1, '#6b3a26');
-    g.setTransform(2, 0, 0, 2, 0, 0); Bar.drawJar(g, 38.5, 6, 0.6, false, 0); g.setTransform(1, 0, 0, 1, 0, 0);
-  }
   function render() {
     const n = amount(), ph = walletProvider('phantom'), sf = walletProvider('solflare'), mob = isMobile && !ph && !sf, open = !!CONFIG.tipAddress;
     $('tipPay').hidden = !open; $('tipSoon').hidden = open; if (!open) return;
@@ -42,7 +32,7 @@
   function open() {
     if (!$('tipModal').hidden) return;
     back = document.activeElement; say(''); $('tipTx').hidden = true; $('tipModal').hidden = false; $('personCard').hidden = true; $('tip').hidden = true;
-    document.body.classList.add('modal-open'); paint(); render();
+    document.body.classList.add('modal-open'); render();
     setTimeout(() => { try { $('closeTips').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 30);
   }
   function close() {
