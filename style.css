@@ -160,10 +160,9 @@ input::-webkit-inner-spin-button { display: none; }
 .hero h1 span { color: var(--pink); text-shadow: 0 4px 0 var(--pink-lo); }
 .hero .sub { max-width: 460px; color: var(--muted); text-wrap: pretty; }
 /* the coin slip: a paper ticket, and the raccoon who holds it. His paws are the two dark blocks on the top edge */
-.ticket { position: relative; grid-column: 3; grid-row: 1 / span 2; align-self: end; margin-top: 104px; padding: 12px 16px 8px; background: var(--paper); color: var(--paper-ink); }
-.ticket::before { content: ""; position: absolute; z-index: 1; left: 44px; top: -6px; width: 20px; height: 18px; background: #26242c; box-shadow: 0 -2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink), inset 0 2px 0 #4a4854, 156px 0 0 #26242c, 156px -2px 0 var(--ink), 154px 0 0 var(--ink), 158px 0 0 var(--ink); }
-.holder { position: absolute; left: 50%; bottom: 100%; width: 160px; height: 112px; margin-left: -80px; overflow: hidden; }
-.holder canvas, .peek canvas { display: block; width: 160px; height: 288px; margin-top: -36px; image-rendering: pixelated; }
+.ticket { position: relative; grid-column: 3; grid-row: 1 / span 2; align-self: end; margin-top: 180px; padding: 20px 16px 8px; background: var(--paper); color: var(--paper-ink); }
+.holder { position: absolute; z-index: 2; left: 50%; bottom: calc(100% - 17px); width: 264px; height: 204px; margin-left: -132px; pointer-events: none; }   /* the sign is his counter: the towel and the fingers hang over it */
+.holder img, .peek img { display: block; width: 264px; height: 204px; max-width: none; }
 .peek { display: none; }
 .ticket::after, .tab-paper::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23f3e3c3' d='M0 0h8v2h-8zm1 2h6v1h-6zm1 1h4v1h-4zm1 1h2v1h-2z'/%3E%3C/svg%3E") 0 0 / 16px 10px repeat-x; }
 .soon { padding-bottom: 8px; font-weight: 700; font-size: 24px; line-height: 32px; text-align: center; color: var(--paper-pink); }
@@ -273,8 +272,8 @@ body.seated .seat-big { display: none; }
 .steps p { margin-right: 24px; color: var(--muted); }
 
 /* ========== 13. why the door check: the board behind the bar, and the one who wrote it ========== */
-.why { display: grid; grid-template-columns: 176px 1fr; align-items: end; }
-.keeper { position: relative; z-index: 1; width: 160px; height: 288px; margin: 0 0 -2px; image-rendering: pixelated; }
+.why { display: grid; grid-template-columns: 244px 1fr; align-items: end; }
+.keeper { position: relative; z-index: 1; width: 236px; height: 284px; margin: 0 0 -2px; }
 .board { margin: 10px; padding: 24px 32px 28px; background: #16202c; box-shadow: inset 0 4px 0 #0c121b, 0 0 0 2px var(--ink), 0 0 0 8px var(--wood-mid), 0 -2px 0 8px var(--wood), 0 0 0 12px var(--ink); }
 .block .board h2 { margin-bottom: 16px; padding-bottom: 12px; font-size: 24px; line-height: 32px; color: #f7f3e6; text-shadow: none; background: linear-gradient(90deg, #8fa3ad 75%, transparent 0) 0 100% / 16px 2px repeat-x; }
 .board ul { display: grid; gap: 16px; padding: 0; list-style: none; }
@@ -429,7 +428,7 @@ body.bar-full .modal { z-index: 90; }
   .hero .wrap { grid-template-columns: auto 1fr; }
   .hero h1 { grid-column: 1 / -1; } .ticket { grid-column: 1 / -1; grid-row: auto; justify-self: start; width: 264px; }
   .why { grid-template-columns: 1fr; justify-items: center; }
-  .keeper { height: 116px; object-fit: cover; object-position: 50% 8%; margin-bottom: -8px; z-index: 0; }   /* he looks over the board */
+  .keeper { height: 124px; object-fit: cover; object-position: 0 0; margin: 0 0 -10px 60px; z-index: 0; }   /* he looks over the board */
   .board { z-index: 1; position: relative; justify-self: stretch; }
   .foot { grid-template-columns: 1fr; }
   .legal-links { justify-content: flex-start; }
@@ -572,7 +571,7 @@ html { overflow-x: clip; }
 @media (max-width: 640px) {
   .hero h1 span { display: block; max-width: 250px; text-wrap: balance; }
   .peek { right: 0; width: 144px; height: 112px; }
-  .peek canvas { margin-left: -8px; }
+  .peek img { margin-left: -14px; }
 }
 @media (max-width: 374px) { .peek { right: -14px; } }
 
