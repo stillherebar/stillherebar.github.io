@@ -544,11 +544,28 @@
     R(x + 2, 112, w - 4, 17, P.w3); R(x + 2, 112, w - 4, 1, P.w1);
     for (let i = 0; i < 8; i++) { const a = x + 6 + i * 30; R(a, 114.5, 27, 10, P.w2); R(a, 114.5, 27, F, P.w1); R(a, 124, 27, F, P.w5); R(a + 26.5, 114.5, F, 10, P.w5); R(a + 11, 117, 5, 5, P.w3); R(a + 13, 116, 1, 7, P.w4); R(a + 10, 119, 7, 1, P.w4); }
     R(x + 2, 126, w - 4, 1.5, P.br2); R(x + 2, 126, w - 4, F, P.br3); R(x + 2, 128, w - 4, 1.5, P.w0); for (let i = 0; i < 9; i++) R(x + 8 + i * 29, 125.5, 1.5, 3, P.br1);
-    // register, taps, tip jar, peanuts: the raccoon walks behind them
+    // register, taps, peanuts (the tip jar is drawn live, see drawJar): the raccoon walks behind them
     R(288, 93, 11, 11, P.steelD); R(288, 93, 11, 1, P.steelL); R(289, 88, 9, 5, P.ink); textC(g, '0.00', 293.5, 89.5, F, P.mint); for (let i = 0; i < 6; i++) R(289.5 + (i % 3) * 3, 95.5 + Math.floor(i / 3) * 2.5, 2, 1.5, P.paper); R(288, 101.5, 11, F, P.ink);
     R(352, 97, 18, 2, P.br1); R(352, 97, 18, F, P.br3); R(359, 99, 4, 5, P.br1); R(359, 99, 1, 5, P.br3); for (const [a, c] of [[353, P.red3], [360, P.paper], [367, '#3f7cc4']]) { R(a, 90, 2, 7, c); R(a, 90, F, 7, '#ffffff'); R(a + F, 99, 1, 2, P.steelL); }
-    R(451, 95, 9, 9, 'rgba(210,235,255,0.5)'); R(451, 95, 9, F, '#ffffff'); R(452, 101.5, 7, 2, P.br2); R(451, 97, 9, 4, P.paper); textC(g, 'TIPS', 455.5, 97.5, F, P.ink);
     R(488, 101, 9, 3, P.paper); R(488, 101, 9, F, '#ffffff'); for (let i = 0; i < 5; i++) R(489 + i * 1.5, 99.5 + (i % 2) * F, 1.5, 1.5, '#d9a860');
+  }
+
+  // ---------- the tip jar: big, glass, half full ----------
+  const JAR = { x: 506, y: 77, w: 27, h: 31 };
+  const JCOINS = (() => { const r = rng(31), o = []; for (let row = 0; row < 8; row++) for (let i = 0; i < 6; i++) o.push([2 + i * 3.6 + (row % 2) * 1.6 + Math.floor(r() * 2) / 2, 27 - row * 1.5 - (i > 1 && i < 5 ? 1 : 0), r()]); return o; })();
+  function drawJar(g, x, y, t, on, drop) {
+    const R = pen(g), w = JAR.w, h = JAR.h;
+    R(x + 1, y + h - 1, w, 2, 'rgba(10,5,18,0.45)');
+    if (on) { R(x - 1, y + 5, w + 2, h - 6, '#ffd23f'); R(x + 1, y - 1, w - 2, 6, '#ffd23f'); R(x + 1, y + h - 1, w - 2, 1, '#ffd23f'); }
+    R(x, y + 6, w, h - 8, P.ink); R(x + 1, y + 5, w - 2, h - 5, P.ink); R(x + 2, y, w - 4, 5, P.ink);                           // outline
+    R(x + 0.5, y + 6.5, w - 1, h - 9, '#54739a'); R(x + 1.5, y + 5.5, w - 3, h - 6, '#54739a'); R(x + 1.5, y + 6.5, w - 3, 8, '#6f93b8');    // glass
+    R(x + 2.5, y + 0.5, w - 5, 4, '#a9c9e2'); R(x + 2.5, y + 0.5, w - 5, 1, '#ffffff'); R(x + 3.5, y + 1.5, w - 7, 1, '#2c3a5c'); R(x + 2.5, y + 4, w - 5, F, '#54739a');
+    for (const [cx, cy, q] of JCOINS) { R(x + cx, y + cy, 4, 1.5, q > 0.86 ? '#9a6bff' : q > 0.72 ? '#5be1c8' : '#f2b632'); R(x + cx, y + cy, 4, F, q > 0.86 ? '#d3b8ff' : q > 0.72 ? '#c4fff0' : '#ffe79a'); R(x + cx + 3.5, y + cy + F, F, 1, '#8a5214'); }
+    R(x + 8, y + 8.5, 9, 6, '#3d8a5c'); R(x + 8, y + 8.5, 9, F, '#9be0b4'); R(x + 11.5, y + 10, 2, 3, '#9be0b4'); R(x + 15, y + 10.5, 7, 4, '#2f7350'); R(x + 15, y + 10.5, 7, F, '#7cc79a'); // notes
+    if (drop > 0) { const k = 1 - drop, cy = y - 22 + k * k * 34; if (cy < y + 12) { R(x + w / 2 - 2, cy, 4, 4, '#c9821e'); R(x + w / 2 - 2, cy, 3.5, 3.5, '#ffd23f'); R(x + w / 2 - 1.5, cy + F, 1, 1.5, '#fff6cf'); } }
+    R(x + 1.5, y + 7, 1.5, h - 11, '#d6ecff'); R(x + 3.5, y + 7, F, 5, '#d6ecff'); R(x + w - 2, y + 8, F, h - 13, '#8fb4d6');
+    R(x - 0.5, y + 15, w + 1, 10, P.ink); R(x, y + 15.5, w, 9, '#f6ead8'); R(x, y + 24, w, F, '#c9a986'); R(x, y + 15.5, w, F, '#ffffff'); textC(g, 'TIPS', x + w / 2 + F, y + 16.5, 1, '#a52a52');
+    const s = (t * 0.55) % 3; if (s < 0.5) { const q = [[4, 9], [21, 27], [17, 1]][Math.floor(t * 0.55 / 3) % 3], a = s < 0.12 || s > 0.38 ? 1 : 2; R(x + q[0] - a + F, y + q[1], a * 2, F * 1, '#ffffff'); R(x + q[0], y + q[1] - a + F, F, a * 2, '#ffffff'); } // a glint
   }
 
   // ---------- string lights: the cable is baked, the bulbs are live ----------
@@ -756,7 +773,7 @@
     return S;
   }
 
-  window.Scene = { build, text, textC, textW, P, DANCE, POOL, FOOS, TABLES, BARRELS, BLOCKS, SPOTS, WIN, JUKE, ARCADES, SPEAKERS, PARTY, LOW, BALL, BEAM, BULBS, EMOTES, ell, pen, rf, mix, make };
+  window.Scene = { build, JAR, drawJar, text, textC, textW, P, DANCE, POOL, FOOS, TABLES, BARRELS, BLOCKS, SPOTS, WIN, JUKE, ARCADES, SPEAKERS, PARTY, LOW, BALL, BEAM, BULBS, EMOTES, ell, pen, rf, mix, make };
 })();
 
 /* Still Here: the pixel bar. Everything is drawn in code, no image files.
@@ -768,6 +785,7 @@
   const W = 800, H = 450, K = 2, WALL = 96;
   // touch screens: the bar on the page is a live preview; one tap opens the room (no fighting with page scroll)
   const COARSE = window.matchMedia ? matchMedia('(hover: none) and (pointer: coarse)') : { matches: false };
+  const { JAR, drawJar } = window.Scene;
 
   // ---------- helpers ----------
   function rng(seed) {
@@ -1240,6 +1258,7 @@
 
   // ---------- engine state ----------
   const Bar = {};
+  let tipDrop = 0;
   let view, vctx, scene, tip, opts = {}, mugImg, OX = 0, OY = 0;
   const drawList = [];
   let agents = new Map();
@@ -1707,6 +1726,8 @@
     drawDynamic(g);
     drawKeep(g);
     g.drawImage(scene.counter.img, scene.counter.x, scene.counter.y, scene.counter.w, scene.counter.h);
+    if (tipDrop > 0) tipDrop = Math.max(0, tipDrop - dt * 1.6);
+    drawJar(g, JAR.x, JAR.y, time, hover === 'tips', tipDrop);
     drawMugs(g);
     // beers of seated guests stand on the counter between sips
     for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0) && a.y === 143) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
@@ -1833,7 +1854,7 @@
       vctx.fillStyle = '#ffffff'; vctx.fillText(emptyText, (v.w - tw) / 2, ey);
     }
     if (showAll) for (const a of agents.values()) if (a.spr && a !== me && a !== hover && a !== foc) { const b = box(a); lab(a.g.nick, b.x + UW / 2, b.y - 1, false); }
-    if (hover && hover !== 'barkeep' && hover !== me) { const b = box(hover); lab(hover.g.nick, b.x + UW / 2, b.y - 1, false); }
+    if (hover && hover.g && hover !== me) { const b = box(hover); lab(hover.g.nick, b.x + UW / 2, b.y - 1, false); }
     if (foc && foc !== me) { const b = box(foc); lab(foc.g.nick, b.x + UW / 2, b.y - 10, false); }
     if (me) { const b = box(me); lab(me.g.nick, b.x + UW / 2, b.y - 10, true); }
     if (keep.sayT > 0 && keep.say) bubble(keep.say);
@@ -1877,6 +1898,7 @@
       const b = box(a);
       if (wx >= b.x + 2 && wx <= b.x + b.w - 2 && wy >= b.y && wy <= b.y + b.h - 1) if (!best || a.y > best.y) best = a;
     }
+    if (!best && wx >= JAR.x - 3 && wx <= JAR.x + JAR.w + 3 && wy >= JAR.y - 4 && wy <= JAR.y + JAR.h + 3) return 'tips';
     if (!best && Math.abs(wx - keep.x) < 11 && wy >= 76 && wy <= 112) return 'barkeep';
     return best;
   }
@@ -1931,7 +1953,7 @@
       const st = tapStart; tapStart = null;
       if (!st || st.id !== e.pointerId || Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10 || performance.now() - st.t > 500) return;
       const [wx, wy] = toWorld(e), hit = pick(wx, wy);
-      if (opts.onPreviewTap) opts.onPreviewTap(hit && hit !== 'barkeep' ? hit.g : null, hit === 'barkeep');
+      if (opts.onPreviewTap) opts.onPreviewTap(hit && hit.g ? hit.g : null, hit === 'barkeep', hit === 'tips');
       return;
     }
     touches.delete(e.pointerId);
@@ -1943,13 +1965,14 @@
     const hit = pick(wx, wy);
     hover = hit; pointer = { x: e.clientX, y: e.clientY };
     if (hit === 'barkeep') { keepQueue({ act: 'wave', t: 1.6 }); if (!keep.orders.length && keep.act !== 'walk') keep.t = 0; if (opts.onBarkeep) opts.onBarkeep(); else if (opts.barkeepSay) keepSay(opts.barkeepSay()); }
-    if (opts.onSelect) opts.onSelect(hit && hit !== 'barkeep' ? hit.g : null, e.clientX, e.clientY);
+    if (hit === 'tips' && opts.onTips) { hover = null; renderTip(); opts.onTips(); return; }
+    if (opts.onSelect) opts.onSelect(hit && hit.g ? hit.g : null, e.clientX, e.clientY);
     renderTip();
   }
   function renderTip() {
     if (!tip) return;
     if (!hover || !pointer || drag) { tip.hidden = true; return; }
-    const lines = hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
+    const lines = hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
     tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 0) d.className = 'tip-title'; return d; }));
     tip.hidden = false;
     const x = Math.max(6, Math.min(pointer.x + 14, window.innerWidth - tip.offsetWidth - 6));
@@ -1982,7 +2005,7 @@
     view.addEventListener('pointerup', onUp);
     view.addEventListener('pointercancel', (e) => { tapStart = null; drag = null; touches.delete(e.pointerId); if (touches.size < 2) pinch = null; });
     view.addEventListener('pointerleave', () => { if (!drag) { hover = null; renderTip(); } });
-    view.addEventListener('dblclick', (e) => { if (preview() || (hover && hover !== 'barkeep')) return; const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy, true); });
+    view.addEventListener('dblclick', (e) => { if (preview() || hover) return; const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy, true); });
     inlineView();
     if (document.fonts) document.fonts.load('16px "Last Call"').then(() => { labFont = 0; }).catch(() => {});
     if ('ResizeObserver' in window) new ResizeObserver(() => { const v = viewSize(); clampCam(v); }).observe(view);
@@ -2014,7 +2037,7 @@
     if (arrivals.length) for (const a of agents.values()) if (a.g.nick === arrivals[arrivals.length - 1]) { keep.lookAt = a; keep.lookT = 5; emote(a, 'gm', 3); }
     if (arrivals.length && opts.welcome) keepQueue({ act: 'wave', t: 2, say: opts.welcome(arrivals[arrivals.length - 1]) });
     // bug 5: a tooltip for someone who is no longer here goes away
-    if (hover && hover !== 'barkeep' && agents.get(hover.g.seat) !== hover) { hover = null; renderTip(); }
+    if (hover && hover.g && agents.get(hover.g.seat) !== hover) { hover = null; renderTip(); }
   };
   Bar.setMe = function (seat) { mySeat = seat; };
   // small standing preview of a character (registration window, my card)
@@ -2061,6 +2084,7 @@
   Bar.hasMe = () => mySeat != null && agents.has(mySeat);
   Bar.isFull = () => full;
   function placeControls() {
+    if (!view) return;
     const box = view.parentElement.querySelector('.zoom'), vv = window.visualViewport;
     if (!box) return;
     if (!full || !vv || vv.scale <= 1.01) { box.style.transform = ''; return; }
@@ -2069,6 +2093,8 @@
     box.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + (1 / vv.scale) + ')';
   }
   if (window.visualViewport) { visualViewport.addEventListener('resize', placeControls); visualViewport.addEventListener('scroll', placeControls); }
+  Bar.tipped = () => { tipDrop = 1; };
+  Bar.drawJar = drawJar;
   Bar.PER_FLOOR = 100;
   Bar._cam = () => ({ x: cam.x, y: cam.y, z: cam.z, s: SC, density, w: view.width, h: view.height, slowMode, budgetScale });
   Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };

@@ -4,6 +4,7 @@ const CONFIG = {
   xLink: '',   // new X link (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
+  tipAddress: '9ohwgzmQ2zFLRezJEZKJzybe3TWUZWWwDZCL6eYs1ABi',   // the team's Solana wallet for tips (empty = tips are closed)
   rules: { minSol: 0.18, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
   pollMs: 45000
 };
@@ -185,6 +186,10 @@ Object.assign(T.en, {
   e_nick_reserved: 'That nick looks like staff or the barkeep. Pick another one.',
   ph_err: 'Could not load the history. Try again later.',
   why1_t_test: 'No fake crowds',
+  tips_h: 'Tip jar', tips_hover: 'Click to tip the team', tips_t: 'Tips for the team', tips_intro: 'Like the bar? Drop something in the jar. It goes straight to the team\'s Solana wallet.',
+  tips_amount: 'Your amount, SOL', tips_note: 'A tip is a gift: voluntary, with no refunds and nothing in return. No tokens, no perks.', tips_addr: 'Team wallet (Solana)', tips_send: '{n} SOL with {w}',
+  tips_nowallet: 'No wallet found in this browser. Copy the address and send SOL from any wallet.', tips_open: 'Open in {w}', tips_wait: 'Confirm in your wallet…', tips_ok: 'Sent: {n} SOL. Thank you! The raccoon pretends not to be touched.', tips_see: 'See the transfer on Solscan',
+  tips_bad: 'Enter an amount from 0.001 to 100 SOL.', tips_no: 'You cancelled the transfer. Nothing was sent.', tips_fail: 'The transfer did not go through. Check your balance and the history in your wallet before trying again.', tips_net: 'Solana is not answering right now. Nothing was sent. Try again in a minute.', tips_soon: 'The jar is not open yet. Come back a little later.', tips_thanks: 'Thanks for the tip. I saw nothing. But I\'ll remember.',
   how2_test: 'Test mode right now: any wallet can take a seat. Before launch the check comes back: some SOL on it, a real transaction history, not created yesterday.',
   why1_test: 'The door check is in test mode right now, so any wallet can get in. Before launch it comes back to keep bots out. We never add fake people or inflate numbers.'
 });
@@ -205,6 +210,10 @@ Object.assign(T.ru, {
   e_nick_reserved: 'Такой ник похож на администрацию или бармена. Выбери другой.',
   ph_err: 'Не удалось загрузить историю. Попробуй позже.',
   why1_t_test: 'Без накрученной толпы',
+  tips_h: 'Банка для чаевых', tips_hover: 'Нажми, чтобы оставить чаевые', tips_t: 'Чаевые команде', tips_intro: 'Нравится бар? Кинь что-нибудь в банку. Чаевые идут сразу на кошелёк команды в Solana.',
+  tips_amount: 'Своя сумма, SOL', tips_note: 'Чаевые — это подарок: по желанию, без возврата и ничего взамен. Ни токенов, ни привилегий.', tips_addr: 'Кошелёк команды (Solana)', tips_send: '{n} SOL через {w}',
+  tips_nowallet: 'В этом браузере нет кошелька. Скопируй адрес и отправь SOL из любого кошелька.', tips_open: 'Открыть в {w}', tips_wait: 'Подтверди в кошельке…', tips_ok: 'Отправлено: {n} SOL. Спасибо! Енот делает вид, что не растрогался.', tips_see: 'Посмотреть перевод на Solscan',
+  tips_bad: 'Введи сумму от 0.001 до 100 SOL.', tips_no: 'Ты отменил перевод. Ничего не отправлено.', tips_fail: 'Перевод не прошёл. Прежде чем пробовать снова, проверь баланс и историю в кошельке.', tips_net: 'Solana сейчас не отвечает. Ничего не отправлено. Попробуй через минуту.', tips_soon: 'Банка пока закрыта. Загляни чуть позже.', tips_thanks: 'Спасибо за чаевые. Я ничего не видел. Но запомню.',
   how2_test: 'Сейчас тестовый режим: сесть может любой кошелёк. Перед запуском проверка вернётся: немного SOL, настоящая история транзакций, кошелёк не вчерашний.',
   why1_test: 'Сейчас фейсконтроль в тестовом режиме, пускаем любой кошелёк. Перед запуском он вернётся, чтобы не пускать ботов. Фейковых людей и накрученных цифр здесь не будет никогда.'
 });
@@ -251,13 +260,15 @@ let total = 0, floor = 1, me = null, user = null, walletKind = null, demoList = 
 // ---------- bar ----------
 Bar.init($('bar'), $('tip'), {
   tipLines: (g) => [g.nick, t('tip_seat', { n: g.seat }), t('tip_bal', { v: g.balance == null ? t('soon_short') : fmt(g.balance) })],
+  tipsLines: () => [t('tips_h'), t('tips_hover')],
+  onTips: () => window.Tips && window.Tips.open(),
   barkeepLines: () => [t('barkeep1'), t('barkeep2'), t('barkeep3')],
   barkeepSay: () => { const s = t('say'); return s[Math.floor(Math.random() * s.length)]; },
   welcome: (nick) => t('welcome', { nick }),
   cheers: () => (lang === 'ru' ? 'держи!' : 'here you go!'),
   onSelect: showPerson,
   onBarkeep: () => window.Chat && window.Chat.openBarkeep(),
-  onPreviewTap: (g, barkeep) => { enterRoom(); if (g) setTimeout(() => { Bar.focus(g.seat); showPerson(g, innerWidth / 2, innerHeight / 2); }, 120); else if (barkeep && window.Chat) setTimeout(() => window.Chat.openBarkeep(), 120); },
+  onPreviewTap: (g, barkeep, tips) => { if (tips && window.Tips) { window.Tips.open(); return; } enterRoom(); if (g) setTimeout(() => { Bar.focus(g.seat); showPerson(g, innerWidth / 2, innerHeight / 2); }, 120); else if (barkeep && window.Chat) setTimeout(() => window.Chat.openBarkeep(), 120); },
   onFollow: (on) => { $('rMe').hidden = on || !Bar.hasMe(); }
 });
 $('zoomIn').addEventListener('click', () => Bar.zoomBy(1));
@@ -605,6 +616,7 @@ $('regModal').addEventListener('click', (e) => { if (e.target === $('regModal'))
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('regModal').hidden) { closeReg(); return; }
+  if (!$('tipModal').hidden) { window.Tips.close(); return; }
   if (!$('personCard').hidden) { $('personCard').hidden = true; return; }
   if (!$('chatPanel').hidden) { $('chatClose').click(); return; }
   if (Bar.isFull()) exitRoom();

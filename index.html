@@ -8,7 +8,7 @@
 <meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <script src="icons.js?v=2"></script>
 </head>
 <body>
@@ -162,6 +162,7 @@
 <footer>
   <div class="wrap foot">
     <div class="links-row">
+      <button class="chip" id="tipLink" data-ico="coin" type="button" data-i="tips_h">Tip jar</button>
       <span class="chip link-soon" data-ico="x" aria-disabled="true">X <small data-i="soon_short">soon</small></span>
       <span class="chip link-soon" data-ico="pill" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
     </div>
@@ -218,6 +219,31 @@
   </div>
 </div>
 
+<div class="modal" id="tipModal" hidden>
+  <div class="sheet tips" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
+    <button class="close" id="closeTips" data-ico="close" type="button" aria-label="Close"></button>
+    <div class="tip-art" aria-hidden="true"><canvas id="tipArt" width="208" height="88"></canvas></div>
+    <div class="in stack">
+      <h3 id="tipTitle" data-i="tips_t">Tips for the team</h3>
+      <p data-i="tips_intro">Like the bar? Drop something in the jar. It goes straight to the team's Solana wallet.</p>
+      <p class="note" id="tipSoon" data-ico="info" data-i="tips_soon" hidden></p>
+      <div id="tipPay" class="stack">
+        <div class="tip-sums" id="tipSums"></div>
+        <div class="field"><label for="tipAmount" data-i="tips_amount">Your amount, SOL</label><input id="tipAmount" inputmode="decimal" maxlength="9" autocomplete="off"></div>
+        <button class="btn" id="tipPhantom" data-ico="wallet" type="button"></button>
+        <button class="btn ghost" id="tipSolflare" data-ico="wallet" type="button"></button>
+        <a class="btn" id="tipOpenPhantom" data-ico="wallet" href="#"></a>
+        <a class="btn ghost" id="tipOpenSolflare" data-ico="wallet" href="#"></a>
+        <p class="err" id="tipMsg" data-ico="info" role="status" aria-live="polite"></p>
+        <a class="small-link" id="tipTx" target="_blank" rel="noopener" data-i="tips_see" hidden>See the transfer on Solscan</a>
+        <p class="note" id="tipNoWallet" data-ico="info" data-i="tips_nowallet"></p>
+        <div class="tip-addr"><span data-i="tips_addr">Team wallet (Solana)</span><code id="tipAddr"></code><button class="chip" id="tipCopy" data-ico="copy" type="button" data-i="copy">Copy</button></div>
+        <p class="note" data-ico="info" data-i="tips_note">A tip is a gift: voluntary, with no refunds and nothing in return.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="chat-toast" id="chatToast" hidden></div>
 <aside class="chat-panel" id="chatPanel" hidden>
   <header class="chat-head">
@@ -245,9 +271,10 @@
 <script src="wallet-link.js?v=3"></script>
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=24"></script>
-<script src="app.js?v=34"></script>
-<script src="chat.js?v=18"></script>
+<script src="bar.js?v=25"></script>
+<script src="app.js?v=35"></script>
+<script src="tips.js?v=1"></script>
+<script src="chat.js?v=19"></script>
 <script src="art.js?v=1"></script>
 </body>
 </html>

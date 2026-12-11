@@ -617,3 +617,16 @@ footer { margin-top: 40px; }
 .ca-label { white-space: nowrap; }
 @media (min-width: 641px) { .top #seatBtn { order: -1; } }                       /* when it hides, nothing moves and no hole stays */
 @media (hover: hover) and (min-width: 701px) { body.bar-full .chat-panel { bottom: calc(var(--room-bar-h) + 14px); height: min(560px, calc(100dvh - var(--room-bar-h) - 90px)); } }
+
+/* ========== tip jar ========== */
+.tips .tip-art { height: 176px; overflow: hidden; background: #160d24; }
+.tips .tip-art canvas { display: block; width: 416px; height: 176px; margin-left: calc(50% - 208px); image-rendering: pixelated; }
+.tips h3 { margin-bottom: 0; }
+.tip-sums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tip-sums .chip { min-width: 0; padding-left: 4px; padding-right: 4px; justify-content: center; }
+.tip-addr { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; background: var(--ink); }
+.tip-addr span { color: var(--muted); }
+.tip-addr code { min-width: 0; font: inherit; color: var(--yellow); overflow-wrap: anywhere; user-select: all; }
+.tips .btn[hidden], .tips .small-link[hidden] { display: none; }
+.tips p.err { margin-top: 0; }
+.tips [hidden] { display: none; }

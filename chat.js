@@ -392,7 +392,7 @@ window.Chat = (function () {
   function loadBrain() {
     if (window.BarkeepBrain) return Promise.resolve();
     brainLoad = brainLoad || new Promise((done) => {
-      const s = document.createElement('script'); s.src = 'barkeep-brain.js?v=8';
+      const s = document.createElement('script'); s.src = 'barkeep-brain.js?v=9';
       s.onload = done; s.onerror = () => { brainLoad = null; s.remove(); done(); };
       document.head.append(s);
     });
