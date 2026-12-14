@@ -15,7 +15,8 @@
 <meta name="twitter:site" content="@STILL_HERE_BAR">
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=32">
 <script src="icons.js?v=3"></script>
 </head>
 <body class="home">
@@ -44,12 +45,13 @@
         <a class="btn ghost big" id="enterLink" href="#room" data-ico="down" data-i="enter_link">Enter the bar</a>
       </div>
     </div>
-    <div class="hero-stage">
-      <div class="hero-scene" aria-hidden="true"><i class="sc-shelf"></i><i class="sc-clock"></i><i class="sc-lamp"></i></div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="neon" aria-hidden="true">OP<i>E</i>N</div>
-      <div class="hero-keeper" aria-hidden="true"><img src="hero-top.png?v=2" data-live="top" width="264" height="204" alt="" decoding="async" fetchpriority="high"></div>
-      <div class="hero-counter" aria-hidden="true"></div>
+    <div class="hero-stage has-art">
+      <div class="hero-scene" aria-hidden="true">
+        <img class="hero-art" src="hero-scene.png?v=1" width="720" height="360" alt="" fetchpriority="high">
+        <div class="hero-glow"></div>
+        <div class="neon art">OPEN</div>
+        <div class="hero-keeper"><img src="hero-top.png?v=3" data-live="top" width="264" height="204" alt="" decoding="async"></div>
+      </div>
       <div class="rain" aria-hidden="true"></div>
       <div class="ticket">
         <div class="soon" data-i="soon">COMING SOON</div>
@@ -182,7 +184,7 @@
         <button class="btn big seat-again" data-ico="stool" type="button" data-click="seatBtn">Take a seat</button>
       </div>
       <div class="board-box" data-rise>
-        <div class="peeker" aria-hidden="true"><img class="keeper" data-live="door" src="hero-door.png?v=2" width="236" height="284" alt="" loading="lazy" decoding="async"></div>
+        <div class="peeker" aria-hidden="true"><img class="keeper" data-live="door" src="hero-door.png?v=3" width="236" height="284" alt="" loading="lazy" decoding="async"></div>
         <div class="board">
           <ul>
             <li><i class="ico x2" data-ico="shield" aria-hidden="true"></i><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></li>
@@ -314,10 +316,10 @@
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=26"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script src="tips.js?v=3"></script>
 <script src="chat.js?v=21"></script>
 <script src="art.js?v=1"></script>
-<script src="hero.js?v=2"></script>
+<script src="hero.js?v=3"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@
   function go() {
     const imgs = [...document.querySelectorAll('img[data-live]')]; if (!imgs.length) return;
     const need = [...new Set(imgs.map((i) => i.dataset.live))];
-    Promise.all(need.map((k) => new Promise((ok, no) => { const a = new Image(); a.onload = () => { atlas[k] = a; ok(); }; a.onerror = no; a.src = 'hero-' + k + '-live.png?v=1'; }))).then(() => imgs.forEach(live), () => { /* the still picture stays */ });
+    Promise.all(need.map((k) => new Promise((ok, no) => { const a = new Image(); a.onload = () => { atlas[k] = a; ok(); }; a.onerror = no; a.src = 'hero-' + k + '-live.png?v=3'; }))).then(() => imgs.forEach(live), () => { /* the still picture stays */ });
   }
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
 })();

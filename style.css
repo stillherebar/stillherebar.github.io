@@ -145,7 +145,7 @@ input::-webkit-inner-spin-button { display: none; }
 
 /* ========== 7. type: kicker, section heads ========== */
 .kicker { display: flex; align-items: center; gap: 12px; color: var(--dim); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
-.kicker i { flex: none; width: 6px; height: 6px; margin-left: 2px; background: var(--green); box-shadow: 0 -2px 0 #c4ffd8, 0 2px 0 var(--green-lo), -2px 0 0 var(--green), 2px 0 0 var(--green); }
+.kicker i { flex: none; align-self: flex-start; width: 6px; height: 6px; margin: 9px 0 0 2px; background: var(--green); box-shadow: 0 -2px 0 #c4ffd8, 0 2px 0 var(--green-lo), -2px 0 0 var(--green), 2px 0 0 var(--green); }
 h2 { font-size: 40px; line-height: 48px; text-shadow: 0 4px 0 #2a1f3f; }
 .kicker + h2 { margin-top: 12px; }
 .lead { max-width: 60ch; color: var(--muted); text-wrap: pretty; }
@@ -165,7 +165,7 @@ h2 + .lead { margin-top: 16px; }
 .clock b { color: var(--lamp); }
 .clock i { font-style: normal; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-@media (min-width: 1024px) { .clock { display: inline; } }
+@media (min-width: 1200px) { .clock { display: inline; } }
 .top nav { margin-left: auto; display: flex; gap: 12px; align-items: center; }
 #langBtn { min-width: 44px; padding-left: 8px; padding-right: 8px; }
 /* one yellow key per screen: the header one is quiet, and hides while the big one is in view (nothing moves, no hole) */
@@ -184,9 +184,10 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 /* The scene is one box in art pixels (720 x 360) shown at --s (2 on wide screens, 1 on a phone). Everything on it is placed in art pixels,
    so the lamp, the raccoon and the counter stay together at every width. --sx is where the box starts. */
 .hero { position: relative; height: clamp(640px, 82svh, 760px); background: var(--hero-bg); overflow: hidden; }
-.hero-copy { position: relative; z-index: 6; padding-top: 168px; }
+.hero-copy { position: relative; z-index: 6; width: 100%; padding-top: 168px; }
 .hero-copy > * { max-width: 640px; }
 .hero h1 { margin-top: 16px; font-size: 64px; line-height: 72px; text-shadow: 0 4px 0 #2a1f3f; }
+.hero-copy > h1 { max-width: 720px; }
 .hero h1 span { display: block; color: var(--pink); text-shadow: 0 4px 0 var(--pink-lo); }
 .hero .sub { max-width: 440px; margin-top: 24px; color: var(--muted); text-wrap: pretty; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 32px; }
@@ -197,45 +198,21 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 @media (min-width: 1440px) { .hero-stage { --sx: calc((100% - 1440px) / 2); } }
 .hero-scene { position: absolute; left: var(--sx); bottom: 0; width: calc(720px * var(--s)); height: calc(360px * var(--s)); }
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-/* stand-in for hero-scene.png until it lands: the back wall, two shelves of dim bottles, the clock and the lamp, the dark left side for the words */
-.hero-scene:not(.has-art) {
-  background:
-    linear-gradient(90deg, var(--hero-bg) 0 3%, rgba(8, 6, 15, .9) 0 14%, rgba(8, 6, 15, .7) 0 30%, rgba(8, 6, 15, .4) 0 44%, transparent 0 94%, rgba(8, 6, 15, .7) 0 97%, var(--hero-bg) 0),
-    linear-gradient(#2a1622 0 0) 0 calc(120px * var(--s)) / 100% calc(3px * var(--s)) no-repeat,
-    linear-gradient(#1a0d14 0 0) 0 calc(123px * var(--s)) / 100% calc(2px * var(--s)) no-repeat,
-    linear-gradient(#2a1622 0 0) 0 calc(210px * var(--s)) / 100% calc(3px * var(--s)) no-repeat,
-    linear-gradient(#1a0d14 0 0) 0 calc(213px * var(--s)) / 100% calc(2px * var(--s)) no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 calc(11px * var(--s)), #1b1830 0 calc(19px * var(--s)), transparent 0 calc(29px * var(--s)), #24161f 0 calc(36px * var(--s)), transparent 0 calc(48px * var(--s)), #16222a 0 calc(55px * var(--s)), transparent 0 calc(70px * var(--s))) 0 calc(76px * var(--s)) / 100% calc(44px * var(--s)) no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 calc(7px * var(--s)), #231a2e 0 calc(15px * var(--s)), transparent 0 calc(26px * var(--s)), #1a1d2c 0 calc(33px * var(--s)), transparent 0 calc(46px * var(--s)), #2a1a16 0 calc(53px * var(--s)), transparent 0 calc(64px * var(--s))) 0 calc(166px * var(--s)) / 100% calc(44px * var(--s)) no-repeat,
-    #0b0814; }
-.hero-scene.has-art > i { display: none; }
-.sc-clock { position: absolute; left: calc(356px * var(--s)); top: calc(62px * var(--s)); width: calc(48px * var(--s)); height: calc(48px * var(--s)); background: var(--paper);
-  box-shadow: 0 0 0 calc(2px * var(--s)) var(--lamp-lo), 0 0 0 calc(4px * var(--s)) #3a2418; }
-.sc-clock::before, .sc-clock::after { content: ""; position: absolute; left: calc(23px * var(--s)); bottom: calc(24px * var(--s)); width: calc(2px * var(--s)); background: var(--paper-ink); transform-origin: 50% 100%; }
-.sc-clock::before { height: calc(11px * var(--s)); transform: rotate(122deg); }   /* 4 o'clock */
-.sc-clock::after { height: calc(17px * var(--s)); transform: rotate(24deg); }     /* :04 */
-.sc-lamp { position: absolute; left: calc(529px * var(--s)); top: 0; width: calc(2px * var(--s)); height: calc(44px * var(--s)); background: #2a1d2a; }
-.sc-lamp::after { content: ""; position: absolute; left: calc(-9px * var(--s)); top: 100%; width: calc(20px * var(--s)); height: calc(8px * var(--s)); background: #3a2418; box-shadow: 0 calc(4px * var(--s)) 0 0 var(--lamp-hi); }
 /* the lamp's light: hard rings, no blur. It flickers now and then (steps, opacity only) */
-.hero-glow { position: absolute; left: calc(410px * var(--s)); top: 0; width: calc(240px * var(--s)); height: calc(300px * var(--s)); pointer-events: none;
-  background: radial-gradient(ellipse calc(120px * var(--s)) calc(110px * var(--s)) at 50% calc(56px * var(--s)), rgba(255, 179, 92, .2) 0 36%, rgba(255, 179, 92, .12) 0 60%, rgba(255, 179, 92, .06) 0 84%, transparent 0);
+.hero-glow { position: absolute; left: calc(428px * var(--s)); top: 0; width: calc(240px * var(--s)); height: calc(300px * var(--s)); pointer-events: none;   /* centred on the bulb (548, 52) */
+  background: radial-gradient(ellipse calc(120px * var(--s)) calc(110px * var(--s)) at 50% calc(52px * var(--s)), rgba(255, 179, 92, .12) 0 36%, rgba(255, 179, 92, .07) 0 60%, rgba(255, 179, 92, .03) 0 84%, transparent 0);
   animation: flicker 9.4s steps(1) infinite; }
 @keyframes flicker { 0%, 93%, 95%, 100% { opacity: 1; } 94%, 96% { opacity: .82; } }
 /* neon OPEN on the glass: the E is dead, and flashes twice every 9 s */
-.neon { position: absolute; left: calc(318px * var(--s)); top: calc(134px * var(--s)); color: var(--pink-hi); font-size: calc(16px * var(--s)); line-height: calc(20px * var(--s)); font-weight: 700; letter-spacing: calc(2px * var(--s));
+.neon { position: absolute; left: calc(612px * var(--s)); top: calc(58px * var(--s)); color: var(--pink-hi); font-size: calc(16px * var(--s)); line-height: calc(20px * var(--s)); font-weight: 700; letter-spacing: calc(2px * var(--s));
   text-shadow: 2px 2px 0 var(--pink-lo), -2px -2px 0 var(--pink-deep); pointer-events: none; }
 .neon i { font-style: normal; color: var(--pink-deep); text-shadow: none; animation: neon-e 9s steps(1) infinite; }
 @keyframes neon-e { 0%, 88%, 90%, 92%, 100% { color: var(--pink-deep); text-shadow: none; } 89%, 91% { color: var(--pink-hi); text-shadow: 2px 2px 0 var(--pink-lo), -2px -2px 0 var(--pink-deep); } }
 .neon.art { width: calc(64px * var(--s)); height: calc(24px * var(--s)); background: url("neon-open.png") 100% 0 / 200% 100%; font-size: 0; text-shadow: none; animation: neon-art 9s steps(1) infinite; }
 @keyframes neon-art { 0%, 88%, 90%, 92%, 100% { background-position: 100% 0; } 89%, 91% { background-position: 0 0; } }
 /* the barkeep: the same raccoon, twice as big, behind the counter (hero.js keeps him alive at the size of his art) */
-.hero-keeper { position: absolute; left: calc(410px * var(--s)); bottom: calc(59px * var(--s)); width: calc(264px * var(--s)); height: calc(204px * var(--s)); }
+.hero-keeper { position: absolute; left: calc(410px * var(--s)); bottom: calc(60px * var(--s)); width: calc(264px * var(--s)); height: calc(204px * var(--s)); }
 .hero-keeper > * { display: block; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; }
-/* the counter (stand-in until it comes with hero-scene.png): a lit edge, then the wooden front with panels */
-.hero-counter { position: absolute; left: 0; right: 0; bottom: 0; height: calc(60px * var(--s));
-  background: repeating-linear-gradient(90deg, transparent 0 176px, rgba(44, 24, 32, .7) 176px 180px) 0 16px / 100% 100% no-repeat,
-    linear-gradient(var(--lamp-hi) 0 2px, var(--wood) 0 8px, var(--wood-mid) 0 14px, var(--wood-ink) 0 16px, var(--wood-lo) 0); }
-.hero-stage.has-art .hero-counter { display: none; }
 /* rain on the glass, over the room and under the words */
 .rain { position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none; }
 .rain::before { content: ""; position: absolute; left: 0; right: 0; top: -128px; bottom: 0; opacity: .28; animation: rain 1.2s steps(16) infinite;
@@ -619,25 +596,27 @@ body.bar-full .modal { z-index: 90; }
 #myPoints.up { animation: coin .48s steps(4); }
 @keyframes coin { 50% { transform: translateY(-6px); } }
 /* sections come in once, in three steps (the class is set by JS only, so without JS all is visible) */
-[data-rise].pre { opacity: 0; transform: translateY(8px); }
-[data-rise].pre.in { opacity: 1; transform: none; transition: opacity .18s steps(3), transform .18s steps(3); }
+/* transform only: the words are never invisible, even if a frame is missed */
+[data-rise].pre { transform: translateY(8px); }
+[data-rise].pre.in { transform: none; transition: transform .18s steps(3); }
 [data-rise].pre.in + [data-rise].pre.in { transition-delay: .06s; }
 /* nothing moves off screen */
 .paused, .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
 
 /* ========== 23. tablets (641 to 1023) ========== */
+@media (min-width: 641px) and (max-width: 1199px) { .neon { display: none; } }
 @media (max-width: 1279px) and (min-width: 1024px) {
   .hero h1 { font-size: 48px; line-height: 56px; }
   .hero-copy > * { max-width: 520px; }
 }
 @media (max-width: 1023px) {
   :root { --gut: 24px; }
-  .hero { height: 600px; }
-  .hero-copy { padding-top: 136px; }
-  .hero-copy > * { max-width: calc(100% - 340px); }
+  /* tablets: the words on top, then the raccoon x2 behind his counter, the right part of the scene in view */
+  .hero { height: auto; display: flex; flex-direction: column; }
+  .hero-copy { padding-top: calc(var(--head) + var(--sat) + 48px); }
+  .hero-copy > * { max-width: 640px; }
   .hero h1 { font-size: 48px; line-height: 56px; }
-  .hero-stage { --sx: calc(100% - 1308px); }        /* the raccoon keeps to the right edge; his tail may leave the frame */
-  .neon { display: none; }
+  .hero-stage { --sx: calc(100% - 1308px); position: relative; inset: auto; height: 456px; margin-top: 16px; overflow: hidden; }   /* his tail may leave the frame */
   .room-head { display: block; }
   .room-head .lead { margin-top: 16px; max-width: 60ch; }
   .find { margin-left: 0; }
@@ -677,16 +656,14 @@ body.bar-full .modal { z-index: 90; }
   /* the scene x1, its right side in view; under it the counter front goes on a little, and the slip hangs there, clear of the raccoon */
   .hero-stage { --s: 1; --sx: calc(100% - 696px); position: relative; inset: auto; height: 344px; margin-top: 8px; overflow: hidden; }
   .hero-scene { bottom: 48px; }
-  .hero-counter { height: 108px; }
   .hero-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--wood-lo); box-shadow: inset 0 2px 0 var(--wood-ink); }
-  .hero-stage:not(.has-art)::after { display: none; }
   .ticket { left: var(--gut); right: var(--gut); bottom: 10px; width: auto; max-width: 360px; padding: 6px 12px 6px; }
   .soon { font-size: 16px; line-height: 24px; }
   .ca-box { padding-top: 4px; }
 
   .room { padding: 40px 0 56px; }
   .room .wrap { padding-left: 0; padding-right: 0; }
-  .room-head { margin-bottom: 24px; padding: 0 var(--gut); }
+  .room .room-head { margin-bottom: 24px; padding: 0 var(--gut); }
   .awning { margin: 0; }
   .bar-scroll { box-shadow: 0 -4px 0 var(--wood-mid), 0 6px 0 var(--wood-mid), 0 8px 0 var(--ink); }
   .bar-controls { margin: 8px 0 0; padding: 20px var(--gut) 16px; gap: 10px 16px; box-shadow: inset 0 2px 0 var(--wood-hi), inset 0 8px 0 var(--wood), inset 0 10px 0 var(--wood-ink), 0 2px 0 var(--ink); }
@@ -756,7 +733,7 @@ body.bar-full .modal { z-index: 90; }
   .rain { display: none; }
   .neon i { color: var(--pink-hi); text-shadow: 2px 2px 0 var(--pink-lo), -2px -2px 0 var(--pink-deep); }
   .neon.art { background-position: 0 0; }
-  [data-rise].pre { opacity: 1; transform: none; }
+  [data-rise].pre { transform: none; }
   /* the ticker stands still: the first three lines, in the middle */
   .ticker-in { width: auto; justify-content: center; transform: none !important; }
   .ticker p + p, .ticker p span:nth-of-type(n+4), .ticker p i:nth-of-type(n+3) { display: none; }

@@ -217,7 +217,7 @@ Object.assign(T.ru, {
 });
 // the redesign: the window at 4:04, the night-shift ticker, the door check plates, the end of the counter
 Object.assign(T.en, {
-  clock: 'AM · open', hero_k: 'The bar is open · 4:04 AM', enter_link: 'Enter the bar',
+  clock: 'AM · open', hero_k: 'The bar is open · 4:04\u00a0AM', enter_link: 'Enter the bar',
   ticker: ['4:04 AM', 'everyone left', 'the bar is open', 'no bots at the door', 'the raccoon is not a guest. he just stays', 'gm to the ones who stayed', '{n} still here'],
   bar_k: 'The room · live', bar_k_demo: 'The room · demo', bar_t: 'Who\'s still here',
   my_k: 'Your tab', how_k: 'How to get in',
@@ -230,7 +230,7 @@ Object.assign(T.en, {
   ch_guest_t: 'Chats open with a seat. Until then, the barkeep talks to everyone.'
 });
 Object.assign(T.ru, {
-  clock: 'ночи · открыто', hero_k: 'Бар открыт · 4:04 ночи', enter_link: 'Войти в бар',
+  clock: 'ночи · открыто', hero_k: 'Бар открыт · 4:04\u00a0ночи', enter_link: 'Войти в бар',
   ticker: ['4:04 ночи', 'все ушли', 'бар открыт', 'на входе нет ботов', 'енот не гость, он просто остаётся', 'gm тем, кто остался', 'всё ещё здесь: {n}'],
   bar_k: 'Зал · вживую', bar_k_demo: 'Зал · демо', bar_t: 'Кто ещё здесь',
   my_k: 'Твой счёт', how_k: 'Как попасть внутрь',
@@ -793,10 +793,18 @@ if ('IntersectionObserver' in window) {
   const pause = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)));
   document.querySelectorAll('.hero, .ticker, .closing').forEach((n) => pause.observe(n));
   // sections rise in once; the .pre class is set only here, so without JS everything is simply visible
-  if (!calm) {
-    const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('[data-rise]').forEach((n) => { if (n.getBoundingClientRect().top > innerHeight) { n.classList.add('pre'); rise.observe(n); } });
-  }
+}
+// sections rise in once. A plain scroll check (a handful of elements), so nothing can stay hidden if an observer never fires;
+// the .pre class is set only here, so without JS everything is simply visible
+if (!calm) {
+  let waiting = [...document.querySelectorAll('[data-rise]')].filter((n) => n.getBoundingClientRect().top > innerHeight);
+  waiting.forEach((n) => n.classList.add('pre'));
+  const check = () => {
+    if (!waiting.length) return;
+    waiting = waiting.filter((n) => { if (n.getBoundingClientRect().top < innerHeight * 0.94) { n.classList.add('in'); return false; } return true; });
+    if (!waiting.length) window.removeEventListener('scroll', check);
+  };
+  window.addEventListener('scroll', check, { passive: true }); window.addEventListener('resize', check);
 }
 
 // ---------- start ----------
