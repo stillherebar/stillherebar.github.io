@@ -443,7 +443,9 @@ function showPerson(g, cx, cy) {
   if (DEMO) {
     const b = mk('button', 'btn', t('p_demo_invite')); b.dataset.ico = 'chat'; b.type = 'button';
     b.addEventListener('click', () => { card.hidden = true; window.Chat.demoInvite(g); });
-    stack.append(b); say(t('demo', { n: fmt(DEMO) }), true);
+    stack.append(b);
+    if (window.Games) { const gb = mk('button', 'btn ghost', Games.tx('inv_game')); gb.dataset.ico = 'dice'; gb.type = 'button'; gb.disabled = true; gb.title = Games.tx('inv_demo'); stack.append(gb); }
+    say(t('demo', { n: fmt(DEMO) }), true);
   } else if (!me) {
     const b = mk('button', 'btn', t('seat_btn')); b.dataset.ico = 'stool'; b.type = 'button'; b.addEventListener('click', () => { card.hidden = true; openReg(); });
     stack.append(b); say(t('p_need_seat'));
@@ -454,6 +456,8 @@ function showPerson(g, cx, cy) {
     const inv = mk('button', 'btn', t('p_new_chat')); inv.dataset.ico = 'chat'; inv.type = 'button';
     inv.addEventListener('click', async () => { const e = await act(() => window.Chat.invite(g.seat, null)); if (e === 'opened') { card.hidden = true; return; } if (e === 'exists') { say(t('c_exists')); return; } say(e ? t('c_' + e) : t('p_sent'), !!e); });
     stack.append(inv);
+    const dm = window.Chat && window.Games && window.Chat.dmWith ? window.Chat.dmWith(g.seat) : null;   // a game: only with someone you already chat with
+    if (dm) { const gb = mk('button', 'btn', Games.tx('inv_game')); gb.dataset.ico = 'dice'; gb.type = 'button'; gb.addEventListener('click', () => { card.hidden = true; window.Chat.gameInvite(dm); }); stack.append(gb); }
     for (const room of (window.Chat ? window.Chat.rooms() : [])) {
       if (room.members.length >= 10 || room.members.some((m) => m.seat === g.seat)) continue;
       const b = mk('button', 'btn ghost', t('p_to_group', { name: window.Chat.name(room) })); b.dataset.ico = 'plus'; b.type = 'button';

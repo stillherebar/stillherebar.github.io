@@ -453,13 +453,13 @@ body.modal-open { overflow: hidden; }
 
 /* games */
 /* ========== 18b. games: chess, PONG, pool (games.js). The board is drawn on a small canvas and scaled by whole pixels ========== */
-.sheet.game-sheet { width: min(608px, 100%); --ln: var(--cyan); }
-#gameModal[data-game="pool"] .game-sheet, #gameModal[data-game="pong"] .game-sheet { width: min(816px, 100%); }
+.sheet.game-sheet { width: min(680px, 100%); --ln: var(--cyan); }
+#gameModal[data-game="pool"] .game-sheet, #gameModal[data-game="pong"] .game-sheet { width: min(1000px, 100%); }
 .game-sheet .in { gap: 10px; }
 .game-sheet h3 { margin: 0 44px 0 0; color: var(--cyan); }
 .game-status { min-height: 24px; color: var(--cream); font-weight: 700; }
 .game-stage { position: relative; display: flex; justify-content: center; padding: 8px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
-#gameCanvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#gameCanvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 @media (hover: hover) and (pointer: fine) { #gameCanvas { cursor: var(--cur-hand); } }
 .game-promo { position: absolute; inset: auto 8px 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px 12px; background: var(--panel);
   box-shadow: 0 -2px 0 var(--yellow), 0 2px 0 var(--yellow), -2px 0 0 var(--yellow), 2px 0 0 var(--yellow); }
@@ -474,6 +474,16 @@ body.modal-open { overflow: hidden; }
 .game-link input { flex: 1; color: var(--yellow); }
 .game-note { min-height: 24px; }
 @media (max-width: 480px) { .game-sheet .in { padding: 14px 12px 16px; } .game-stage { padding: 4px; } }
+/* game invites inside the chats (chat.js) and the picker under the chat head */
+.msg.game-inv { --f: #1f2a4a; max-width: 92%; box-shadow: inset 0 0 0 2px var(--cyan-lo); }
+.msg.game-inv.mine { --f: #3a1f4a; box-shadow: inset 0 0 0 2px var(--pink-lo); }
+.gm-card { display: grid; gap: 8px; padding-top: 4px; justify-items: start; }
+.gm-card .gm-t { color: var(--cream); font-weight: 700; }
+.gm-card .btn { min-height: 36px; padding: 4px 14px 8px; }
+.transfer.gm .gm-row { flex-wrap: wrap; }
+.transfer.gm .gm-row .btn { flex: 1 1 auto; min-width: 0; padding-left: 10px; padding-right: 10px; }
+.transfer.gm .gm-row .btn.ghost { flex: 0 0 auto; }
+.chat-members .gm-demo { flex: 1 1 100%; color: var(--dim); }
 
 /* ========== 19. chats ========== */
 .chat-panel { position: fixed; z-index: 40; right: max(20px, var(--sar)); bottom: max(26px, var(--sab)); display: flex; flex-direction: column;

@@ -37,11 +37,11 @@ window.Chat = (function () {
   const baseTitle = document.title;
   // ---------- live notifications: requests to me and messages in my chats ----------
   let inboxCh = null, toastT = null;
-  function toast(text, onOpen) {
+  function toast(text, onOpen, label) {
     const box = $('chatToast');
     box.replaceChildren();
     box.dataset.ico = 'chat'; const span = document.createElement('span'); span.textContent = text;
-    const open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.textContent = t('toast_open');
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'btn'; open.textContent = label || t('toast_open');
     open.addEventListener('click', () => { box.hidden = true; onOpen(); });
     const x = document.createElement('button'); x.type = 'button'; x.className = 'close'; x.dataset.ico = 'close'; x.setAttribute('aria-label', 'Close');
     x.addEventListener('click', () => { box.hidden = true; });
@@ -77,9 +77,23 @@ window.Chat = (function () {
         if (m.seat == null || m.seat === me.seat) { if (m.seat == null) refresh(); return; }
         await refresh();                                            // refresh() also plays the ding for new unread
         const g = inbox.groups.find((x) => x.id === gid);
-        if (g) toast(t('toast_msg', { nick: m.nick }), () => { openPanel(); openRoom(g); });
+        if (!g) return;
+        const inv = await peekInvite(gid, lastId);                  // a game invite gets its own toast with "Play"
+        if (inv) toast(GT('inv_in', { nick: m.nick, game: GT(inv.type) }), () => window.Games.open(inv.type, inv.room), GT('play'));
+        else toast(t('toast_msg', { nick: m.nick }), () => { openPanel(); openRoom(g); });
       })
       .subscribe();
+  }
+  // games (games.js): an invite is a chat message with a token like 'game:chess:abc123' (no link, so the server filter lets it through)
+  const GT = (k, v) => (window.Games ? window.Games.tx(k, v) : k);
+  const gameOf = (body) => (window.Games ? window.Games.parse(body) : null);
+  async function peekInvite(gid, id) {
+    if (!window.Games || !sb) return null;
+    try {
+      const { data } = await sb.rpc('chat_history', { p_group: gid, p_after: Math.max(0, id - 1) });
+      const m = (data || []).find((x) => Number(x.id) === Number(id));
+      return m && m.seat != null && !(me && m.seat === me.seat) ? gameOf(m.body) : null;
+    } catch (e) { return null; }
   }
   function stopInbox() { inboxGen++; if (inboxCh) { sb.removeChannel(inboxCh); inboxCh = null; } }
   const unread = (g) => g.last_id && g.last_id > g.last_read && !(room && room.id === g.id);
@@ -177,7 +191,14 @@ window.Chat = (function () {
     if (!room) return;
     $('chatTitle').textContent = name(room);
     const box = $('chatMembers');
-    if (room.local) { box.replaceChildren(mk('span', '', room.kind === 'bot' ? t(CONFIG.aiBarkeep ? 'bk_note_ai' : 'bk_note') : t('demo_note'))); return; }
+    if (room.local) {
+      const note = mk('span', '', room.kind === 'bot' ? t(CONFIG.aiBarkeep ? 'bk_note_ai' : 'bk_note') : t('demo_note'));
+      if (room.kind === 'demo' && window.Games) {   // the demo: the key is there, but off, and says why
+        const gb = mk('button', 'chip tr-btn gm-btn', GT('inv_game')); gb.dataset.ico = 'dice'; gb.type = 'button'; gb.disabled = true; gb.title = GT('inv_demo');
+        box.replaceChildren(note, gb, mk('span', 'gm-demo', GT('inv_demo'))); return;
+      }
+      box.replaceChildren(note); return;
+    }
     const kids = [mk('span', '', t('ch_members', { n: room.members.length }))];
     for (const m of room.members) {
       const s = mk('span', 'm', m.nick);
@@ -193,6 +214,11 @@ window.Chat = (function () {
       if (!await PX.ask(t('ch_leave_q'), { yes: t('ch_leave'), no: t('stay'), danger: true })) return;
       await sb.rpc('chat_leave', { p_group: room.id }); closeRoom(); refresh();
     });
+    if (others(room).length && window.Games) {
+      const gb = mk('button', 'chip tr-btn gm-btn', GT('inv_game')); gb.dataset.ico = 'dice'; gb.type = 'button';
+      gb.addEventListener('click', () => ($('transferBox').hidden || !$('transferBox').classList.contains('gm') ? showGamePick() : hideTransfer()));
+      kids.push(gb);
+    }
     if (others(room).length) {
       const tr = mk('button', 'chip tr-btn', t('tr_btn')); tr.dataset.ico = 'coin'; tr.type = 'button';
       tr.addEventListener('click', () => ($('transferBox').hidden ? showTransfer() : hideTransfer()));
@@ -217,13 +243,23 @@ window.Chat = (function () {
         if (String(m.body).startsWith('transfer|')) { const [, n, to] = String(m.body).split('|'); return mk('div', 'msg sys transfer', t('ch_transfer', { nick: m.nick, to, n: fmt(Number(n)) })); }
         return mk('div', 'msg sys', t('ch_' + m.body, { nick: m.nick }));
       }
-      const d = mk('div', 'msg' + (m.mine || (me && m.seat === me.seat) ? ' mine' : '') + (m.typing ? ' typing' : ''));
+      const mine = !!(m.mine || (me && m.seat === me.seat));
+      const d = mk('div', 'msg' + (mine ? ' mine' : '') + (m.typing ? ' typing' : ''));
       const who = mk('div', 'who', m.nick); who.append(mk('span', 'when', fmtTime(m.created_at)));
+      const gi = gameOf(m.body);
+      if (gi) { d.classList.add('game-inv'); d.append(who, gameCard(gi, m, mine)); return d; }
       d.append(who, PX.rich(mk('div'), m.body));
       if (room && room.kind === 'bot' && !m.mine) { d.classList.add('has-face'); d.prepend(keeperFace(m.body)); }
       return d;
     }));
     if (atBottom || msgs.length < 3) box.scrollTop = box.scrollHeight;
+  }
+  function gameCard(gi, m, mine) {   // a game invite in the chat: what it is and a key that opens that table
+    const card = mk('div', 'gm-card'); card.dataset.game = gi.type;
+    const txt = mk('span', 'gm-t', mine ? GT('inv_out', { game: GT(gi.type) }) : GT('inv_in', { nick: m.nick, game: GT(gi.type) }));
+    const go = mk('button', 'btn', mine ? GT('open_table') : GT('play')); go.type = 'button'; go.dataset.ico = 'dice';
+    go.addEventListener('click', () => window.Games.open(gi.type, gi.room));
+    card.append(txt, go); return card;
   }
   let readT = null, readPending = null;
   function markRead(gid, id) {
@@ -334,7 +370,40 @@ window.Chat = (function () {
   }
 
   // ---------- send bar coins to someone in this chat ----------
-  function hideTransfer() { const b = document.getElementById('transferBox'); if (b) b.hidden = true; }
+  function hideTransfer() { const b = document.getElementById('transferBox'); if (b) { b.hidden = true; b.classList.remove('gm'); } }
+  // ---------- invite this chat to a game: pick one, a room is made, the invite goes into the chat, the table opens ----------
+  function showGamePick() {
+    if (!room || room.local || !window.Games) return;
+    const box = $('transferBox'), g = room;
+    const row = mk('div', 'tr-row gm-row');
+    for (const type of window.Games.TYPES) {
+      const b = mk('button', 'btn', GT(type)); b.type = 'button'; b.dataset.game = type;
+      b.addEventListener('click', async () => {
+        row.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        const e = await sendGameInvite(g, type);
+        row.querySelectorAll('button').forEach((x) => { x.disabled = false; });
+        if (e) { $('chatErr').textContent = t('c_' + e); return; }
+        hideTransfer();
+      });
+      row.append(b);
+    }
+    const cancel = mk('button', 'btn ghost', '×'); cancel.type = 'button'; cancel.setAttribute('aria-label', 'Close'); cancel.addEventListener('click', hideTransfer); row.append(cancel);
+    box.replaceChildren(mk('div', 'tr-have', GT('inv_which')), row, mk('div', 'tr-note', GT('fun')));
+    box.classList.add('gm'); box.hidden = false;
+  }
+  const gamePayload = (g, type, code) => ({ p_group: g.id, p_body: window.Games.inviteBody(type, code), p_client: newId() });
+  async function sendGameInvite(g, type) {
+    if (!sb || !me || !g || g.local) return 'no_seat';
+    const code = window.Games.newRoom(), args = gamePayload(g, type, code);
+    try {
+      const { data, error } = await sb.rpc('chat_send', args);
+      if (error || !data) return 'send_fail';
+      if (!data.ok) return data.error || 'send_fail';
+      if (room && room.id === g.id) addMsgs([data.msg]);
+    } catch (e) { return 'send_fail'; }
+    window.Games.host(type, code);
+    return null;
+  }
   async function showTransfer() {
     if (!room || room.local) return;
     const box = $('transferBox');
@@ -525,6 +594,9 @@ window.Chat = (function () {
       }
       return data && data.ok ? null : (data && data.error) || 'bad_target';
     },
-    block: blockSeat
+    block: blockSeat,
+    dmWith(seat) { return inbox.groups.find((g) => g.members.length === 2 && g.members.some((x) => x.seat === seat)) || null; },
+    gameInvite(g) { openPanel(); openRoom(g); showGamePick(); },
+    _game: { gamePayload, renderFake(list) { msgs = list; renderMsgs(); } }
   };
 })();
