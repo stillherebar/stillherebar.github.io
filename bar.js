@@ -1259,6 +1259,27 @@
   // ---------- engine state ----------
   const Bar = {};
   let tipDrop = 0;
+  // the tip jar on the counter: a detailed picture with see-through glass (tips-jar.png); the old drawing stays as a fallback
+  const JS = 4.6, JIMG = new Image(); let jarRing = null;
+  JIMG.onload = () => {
+    const w = JIMG.naturalWidth, h = JIMG.naturalHeight, o = 3; JAR.w = w / JS; JAR.h = h / JS; JAR.x = 520 - JAR.w / 2; JAR.y = 108 - JAR.h;
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w + o * 2; c.height = h + o * 2; x.drawImage(JIMG, o, o);
+    const d = x.getImageData(0, 0, c.width, c.height), m = new Uint8Array(c.width * c.height); for (let p = 0; p < m.length; p++) m[p] = d.data[p * 4 + 3] > 8 ? 1 : 0;
+    for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) { const p = y * c.width + xx; let near = 0; if (!m[p]) for (let j = -o; j <= o && !near; j++) for (let i = -o; i <= o; i++) { const X = xx + i, Y = y + j; if (X >= 0 && Y >= 0 && X < c.width && Y < c.height && m[Y * c.width + X] && i * i + j * j <= o * o + 1) { near = 1; break; } }
+      const k = p * 4; d.data[k] = 255; d.data[k + 1] = 210; d.data[k + 2] = 63; d.data[k + 3] = near ? 255 : 0; }
+    x.putImageData(d, 0, 0); jarRing = c;
+  };
+  JIMG.src = 'tips-jar.png?v=1';
+  function liveJar(g, on, drop) {
+    if (!jarRing) { drawJar(g, JAR.x, JAR.y, time, on, drop); return; }
+    const { x, y, w, h } = JAR, o = 3 / JS;
+    g.fillStyle = 'rgba(10,5,18,0.45)'; g.fillRect(x + 1, y + h - 1.5, w, 2);
+    if (drop > 0) { const k = 1 - drop, cy = y - 20 + k * k * 30; if (cy < y + h * 0.45) { g.fillStyle = '#c9821e'; g.fillRect(x + w / 2 - 2, cy, 4, 4); g.fillStyle = '#ffd23f'; g.fillRect(x + w / 2 - 2, cy, 3.5, 3.5); g.fillStyle = '#fff6cf'; g.fillRect(x + w / 2 - 1.5, cy + 0.5, 1, 1.5); } }
+    const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = SC < JS;            // zoomed out: smooth; zoomed in: every pixel of the picture is crisp
+    if (on) g.drawImage(jarRing, x - o, y - o, w + o * 2, h + o * 2);
+    g.drawImage(JIMG, x, y, w, h); g.imageSmoothingEnabled = sm;
+    const s = (time * 0.55) % 3; if (s < 0.5) { const q = [[0.2, 0.42], [0.78, 0.6], [0.66, 0.15]][Math.floor(time * 0.55 / 3) % 3], a = s < 0.12 || s > 0.38 ? 1 : 2, px = x + q[0] * w, py = y + q[1] * h; g.fillStyle = '#ffffff'; g.fillRect(px - a / 2, py, a, 0.5); g.fillRect(px, py - a / 2, 0.5, a); }
+  }
   let view, vctx, scene, tip, opts = {}, mugImg, OX = 0, OY = 0;
   const drawList = [];
   let agents = new Map();
@@ -1727,7 +1748,7 @@
     drawKeep(g);
     g.drawImage(scene.counter.img, scene.counter.x, scene.counter.y, scene.counter.w, scene.counter.h);
     if (tipDrop > 0) tipDrop = Math.max(0, tipDrop - dt * 1.6);
-    drawJar(g, JAR.x, JAR.y, time, hover === 'tips', tipDrop);
+    liveJar(g, hover === 'tips', tipDrop);
     drawMugs(g);
     // beers of seated guests stand on the counter between sips
     for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0) && a.y === 143) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
