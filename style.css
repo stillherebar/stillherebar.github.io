@@ -191,6 +191,8 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 .hero h1 { margin-top: 16px; font-size: 64px; line-height: 72px; text-shadow: 0 4px 0 #2a1f3f; }
 .hero-copy > h1 { max-width: 720px; }
 .hero h1 span { display: block; color: var(--pink); text-shadow: 0 4px 0 var(--pink-lo); }
+.hero h1, .hero h1 span { text-wrap: wrap; }
+html[lang="ru"] .hero h1 span { text-wrap: balance; }
 .hero .sub { max-width: 440px; margin-top: 24px; color: var(--muted); text-wrap: pretty; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 32px; }
 .demo-flag { display: inline-flex; gap: 12px; margin-bottom: 16px; padding: 6px 12px 8px; color: #22103a; font-weight: 700; background: var(--yellow); box-shadow: 0 -2px 0 var(--yellow-hi), 0 2px 0 var(--yellow-lo), -2px 0 0 var(--yellow), 2px 0 0 var(--yellow); }
@@ -219,11 +221,13 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 @keyframes rain { to { transform: translate3d(0, 128px, 0); } }
 /* the coin slip hangs on the front of the counter, on a short cord: the raccoon holds nothing */
 /* the coin slip: a paper tag (ticket-tag.png x2) hung from a nail on the counter edge; the words are live text in the tag's clean field */
-.ticket { position: absolute; z-index: 5; left: min(calc(var(--sx) + 444px * var(--s)), calc(100% - 352px - var(--gut))); bottom: 20px; width: 352px; height: 98px; padding: 26px 24px 0 20px; color: var(--paper-ink); text-align: center;
+.ticket { position: absolute; z-index: 5; left: min(calc(var(--sx) + 444px * var(--s)), calc(100% - 352px - var(--gut))); bottom: 20px; width: 352px; height: 98px; padding: 30px 24px 0 20px; color: var(--paper-ink); text-align: center;
   background: url("ticket-tag.png?v=1") 0 0 / 352px 98px no-repeat; image-rendering: pixelated; }
-.soon { font-weight: 700; font-size: 24px; line-height: 32px; color: #9c2340; }
-.ca-box { display: flex; justify-content: center; gap: 0 8px; white-space: nowrap; }
-.ca-label { white-space: nowrap; }
+.soon { position: absolute; right: 28px; top: -14px; padding: 0 8px; font-weight: 700; font-size: 16px; line-height: 24px; letter-spacing: 2px; color: #9c2340; background: var(--paper);
+  box-shadow: 0 0 0 2px #9c2340, 0 4px 0 2px rgba(7, 5, 13, .5); }   /* a stamp: the tag itself carries the address */
+.ca-box { display: block; line-height: 24px; text-wrap: balance; }
+@media (min-width: 641px) { .ca-label { display: block; } }   /* label on one line, the address on the next */
+html[lang="en"] .ca-label { display: block; }                   /* the English address fits one line even on a phone */
 .ca-value { font-weight: 700; }
 
 /* ========== 10. the night-shift ticker: an LED strip on the counter front ========== */
@@ -237,8 +241,8 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 
 /* ========== 11. the room: the bar canvas in its wooden frame ========== */
 .room { position: relative; padding: 64px 0 96px; }
-.room .wrap { max-width: 1088px; padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); }
-@media (min-width: 1560px) and (min-height: 860px) { .room .wrap { max-width: 1376px; } }   /* big screens: the bar gets wider than the text column */
+.room .bar-wrap { max-width: 1088px; padding-left: max(16px, var(--sal)); padding-right: max(16px, var(--sar)); }
+@media (min-width: 1560px) and (min-height: 860px) { .room .bar-wrap { max-width: 1376px; } }   /* big screens: the bar gets wider than the text column */
 .room-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 32px; }
 .room-head .lead { max-width: 420px; }
 /* brick, one step darker than before, so the canvas is the brightest thing on the screen */
@@ -340,7 +344,7 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 .steps li:not(:last-child)::after { content: ""; position: absolute; right: -28px; top: 148px; width: 24px; height: 4px; background: linear-gradient(90deg, var(--line-hi) 50%, transparent 0) 0 0 / 8px 4px; }
 
 /* ========== 15. the door check: the rules on plates, the board, and the one who wrote it ========== */
-.door { padding-top: 256px; }
+.door { padding-top: 96px; }
 .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 .plate { padding: 16px 8px 12px; text-align: center; background: var(--raise); box-shadow: 0 -2px 0 var(--line-hi), 0 2px 0 var(--ink), -2px 0 0 var(--line), 2px 0 0 var(--line), 0 6px 0 var(--ink); }
@@ -348,10 +352,10 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 .plate span { display: block; color: var(--muted); }
 .seat-again { margin-top: 40px; }
 /* the board's top is on the line of the h2; the raccoon looks over it, up in the kicker's gap */
-.board-box { position: relative; padding-top: 26px; }
+.board-box { position: relative; padding-top: 198px; }
 /* the doorman x2, like the barkeep in the hero, cut at the shoulders, looking over the board */
-.peeker { position: absolute; z-index: 0; right: 24px; top: -244px; width: 472px; height: 280px; overflow: hidden; pointer-events: none; }
-.peeker .keeper { display: block; width: 472px; height: 568px; max-width: none; image-rendering: pixelated; }
+.peeker { position: absolute; z-index: 0; right: 32px; top: 0; width: 360px; height: 208px; overflow: hidden; pointer-events: none; }
+.peeker .keeper { display: block; width: 472px; height: 568px; max-width: none; margin-left: -40px; image-rendering: pixelated; }
 .board { position: relative; z-index: 1; margin: 10px; padding: 28px 32px 32px; background: var(--panel); box-shadow: inset 0 4px 0 var(--ink), 0 0 0 2px var(--ink), 0 0 0 8px var(--wood-mid), 0 -2px 0 8px var(--wood), 0 0 0 12px var(--ink); }
 .board ul { display: grid; gap: 20px; padding: 0; list-style: none; }
 .board li { display: grid; grid-template-columns: 48px 1fr; gap: 0 20px; }
@@ -409,13 +413,13 @@ body.modal-open { overflow: hidden; }
 .check-list li.skip { color: var(--dim); }
 .check-list li.skip::before { content: "·"; color: var(--dim); }
 .check-list li.pass, .check-list li.fail { animation: pop .16s steps(3); }
+#regModal:not([hidden]) .shot canvas { animation: thunk .24s steps(3) .1s; }
+@keyframes thunk { 33% { transform: translateX(-2px); } 66% { transform: translateX(2px); } }
 .field label, .look-label { display: block; margin-bottom: 4px; }
 #stepConnect.linked > p, #stepConnect.linked > ul { display: none; }
 .big-ok { font-weight: 700; }
 #signBtn, #takeSeat, #connectPhantom { min-height: 48px; padding-top: 10px; padding-bottom: 14px; }
 /* registration: everything in one view, the last key always in reach */
-.sheet:has(#stepNick:not([hidden])) .shot { height: 60px; align-items: flex-start; }
-.sheet:has(#stepNick:not([hidden])) .shot canvas { margin-top: -28px; }
 .sheet:has(#stepNick:not([hidden])) h3 { margin-bottom: 4px; }
 #stepNick { gap: 10px; }
 #stepNick .look-btn { padding: 4px 8px 8px; }
@@ -583,7 +587,7 @@ body.bar-full .modal { z-index: 90; }
 }
 @media (max-width: 359px) { .rtab { font-size: 0; } .rtab #rBadge { font-size: 16px; } }
 .bar-stage.full { grid-template-columns: minmax(0, 1fr); }
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1024px) and (orientation: landscape) {
   .bar-stage.full { background: var(--ink) var(--brick) 50% 0 / 192px 48px; }
   .bar-stage.full #bar { justify-self: center; align-self: center; width: min(100%, calc((100vh - 60px - var(--sat) - var(--room-bar-h) - var(--sab)) * 16 / 9)); height: auto; aspect-ratio: 16 / 9;
     box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--wood-mid), 0 0 0 8px var(--wood); }
@@ -631,19 +635,14 @@ body.bar-full .modal { z-index: 90; }
   .steps .num { font-size: 40px; line-height: 48px; }
   .steps b { margin-top: 8px; }
   .steps li::after { display: none; }
-  /* the door check in one column: words and plates, then the board at full width */
-  .door { padding-top: 96px; }
-  .why { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .why-copy { max-width: 720px; }
-  .board-box { padding-top: 270px; }
-  .peeker { top: 0; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  /* the door check: words left, the plates and the key right, then the board under both */
-  .why-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; max-width: none; }
-  .why-copy > .kicker, .why-copy > h2, .why-copy > .lead { grid-column: 1; }
-  .why-copy .rules { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin-top: 0; }
-  .why-copy .seat-again { grid-column: 2; justify-self: start; margin-top: 24px; }
+  /* the door check keeps its two columns; the plates become rows so no word is cut */
+  .why { gap: 48px; }
+  .rules { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .plate { display: flex; align-items: baseline; gap: 16px; padding: 8px 16px 10px; text-align: left; }
+  .plate b { flex: none; min-width: 104px; }
+  .hero-copy > .hero-cta { max-width: none; }       /* both hero keys on one line */
   .hero h1 { font-size: 48px; line-height: 56px; }
   .hero-stage { --sx: calc(100% - 1240px); }      /* the scene moves right: the clock stays clear of the words */
   .hero-copy > * { max-width: 480px; }
@@ -658,7 +657,9 @@ body.bar-full .modal { z-index: 90; }
   .hero h1 { font-size: 48px; line-height: 56px; }
   .hero-stage { --sx: calc(100% - 1308px); position: relative; inset: auto; height: 664px; margin-top: 16px; overflow: hidden; }
   .ticket { left: auto; right: var(--gut); }
-  .door { padding-top: 96px; }
+  /* the door check in one column: words and plates, then the board at full width */
+  .why { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .why-copy { max-width: 720px; }
   .room-head { display: block; }
   .room-head .lead { margin-top: 16px; max-width: 60ch; }
   .find { margin-left: 0; }
@@ -693,16 +694,16 @@ body.bar-full .modal { z-index: 90; }
   .hero-cta { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 24px; }
   .hero-cta .btn { margin: 2px; }
   /* the scene x1, its right side in view; under it the counter front goes on a little, and the slip hangs there, clear of the raccoon */
-  .hero-stage { --s: 1; --sx: calc(100% - 696px); height: 344px; margin-top: 8px; }
+  .hero-stage { --s: 1; --sx: calc(100% - 696px); height: 376px; margin-top: 8px; }   /* the scene's top at art y 32: the lampshade (34-49) is whole */
   .hero-scene { bottom: 48px; }
   .hero-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--wood-lo); box-shadow: inset 0 2px 0 var(--wood-ink); }
   .neon { top: 0; }                          /* the sign whole at the top edge of the frame; its chains go up out of it */
   .ticket { left: var(--gut); bottom: 40px; width: 300px; height: 68px; padding: 12px 14px 0 12px; background-image: url("ticket-tag-m.png?v=1"); background-size: 300px 68px; }   /* x1: the nail on the counter edge */
-  .soon { font-size: 16px; line-height: 24px; }
+  .soon { right: 16px; }
 
   .room { padding: 40px 0 56px; }
-  .room .wrap { padding-left: 0; padding-right: 0; }
-  .room .room-head { margin-bottom: 24px; padding: 0 var(--gut); }
+  .room .bar-wrap { padding-left: 0; padding-right: 0; }
+  .room .room-head { margin-bottom: 24px; }
   .awning { margin: 0; }
   .bar-scroll { box-shadow: 0 -4px 0 var(--wood-mid), 0 6px 0 var(--wood-mid), 0 8px 0 var(--ink); }
   .bar-controls { margin: 8px 0 0; padding: 20px var(--gut) 16px; gap: 10px 16px; box-shadow: inset 0 2px 0 var(--wood-hi), inset 0 8px 0 var(--wood), inset 0 10px 0 var(--wood-ink), 0 2px 0 var(--ink); }
@@ -729,7 +730,7 @@ body.bar-full .modal { z-index: 90; }
   .seat-again { width: calc(100% - 4px); margin-top: 32px; }
   .board-box { padding-top: 102px; }
   .peeker { left: 48px; right: auto; width: 236px; height: 114px; }
-  .peeker .keeper { width: 236px; height: 284px; }
+  .peeker .keeper { width: 236px; height: 284px; margin-left: 0; }
   .board { padding: 20px 16px 24px; } .board li { grid-template-columns: 24px 1fr; gap: 0 12px; } .board li .ico { width: 24px; height: 24px; margin: 0; background-size: 24px 24px; }
 
   /* the end: the words above, the scene x2 cropped around the jar (it stays a jar you can hit with a thumb) */

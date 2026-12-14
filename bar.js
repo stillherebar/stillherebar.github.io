@@ -785,6 +785,8 @@
   const W = 800, H = 450, K = 2, WALL = 96;
   // touch screens: the bar on the page is a live preview; one tap opens the room (no fighting with page scroll)
   const COARSE = window.matchMedia ? matchMedia('(hover: none) and (pointer: coarse)') : { matches: false };
+  const FIT = window.matchMedia ? matchMedia('(min-width: 1024px) and (orientation: landscape)') : { matches: false };   // the same query as the letterbox in style.css
+  const REDUCED = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const { JAR, drawJar } = window.Scene;
 
   // ---------- helpers ----------
@@ -2095,8 +2097,11 @@
       if (full) {
         const me = mySeat != null ? agents.get(mySeat) : null;
         const portrait = view.clientHeight > view.clientWidth;
-        // a mouse screen gets the whole hall first (the canvas is letterboxed to 16:9 by CSS); a phone keeps its closer view
-        setZoom(portrait || !COARSE.matches ? 1 : 1.25, me ? me.x : 410, me ? me.y - 14 : 200);
+        // a wide landscape screen has the canvas letterboxed to 16:9 by CSS: it shows the whole hall at rest.
+        // On the way in the camera starts at the counter and pulls back to the whole hall (no motion when motion is reduced).
+        const fit = FIT.matches, calm = REDUCED.matches;
+        if (fit && !me && !calm) { setZoom(1.4, 410, 190); setTimeout(() => { if (full) setZoom(1, 400, 225, true); }, 160); }
+        else setZoom(fit || portrait ? 1 : 1.25, me ? me.x : 410, me ? me.y - 14 : 200);
         followMe = !!me; if (opts.onFollow) opts.onFollow(followMe);
       } else { followMe = false; inlineView(); }
     });
