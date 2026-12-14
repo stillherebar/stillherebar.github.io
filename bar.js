@@ -1693,7 +1693,7 @@
     g.fillStyle = '#a8642e'; const tw = Math.floor(time * 1.5); Scene.BULBS.forEach((b, i) => { if ((i * 7 + tw) % 4 === 0) g.fillRect(b[0], b[1], 1, 1.5); });
     // jukebox
     for (let i = 0; i < 5; i++) { const h = 2 + Math.floor((Math.sin(time * 6 + i * 1.7) + 1) * 10) / 2; F(248 + i * 3, 71 - h, 2, h, ['#ff6fb5', '#ffd36b', '#5fd4ff', '#6fe39a', '#a57bff'][i]); }
-    for (let i = 0; i < 3; i++) { const y = 57 + ((time * 14 + i * 14) % 41); F(243, y, 2, 4, '#ffffff'); F(265, 154 - y, 2, 4, '#ffffff'); }
+    for (let i = 0; i < 3; i++) { const y = 57 + ((time * 14 + i * 13) % 38); F(243, y, 2, 4, "#ffffff"); F(265, 152 - y, 2, 4, "#ffffff"); }   // side lights stay inside the tubes (y 57..99)
     // arcade 1: pong plays itself. arcade 2: loading, 99 %
     const px = Math.abs((time * 14) % 24 - 12), py = Math.abs((time * 9) % 22 - 11); F(553, 56, 16, 14, '#0d1a2e'); for (let i = 0; i < 4; i++) F(560.5, 57 + i * 3.5, 0.5, 2, '#3d6f9a'); F(554, 56.5 + Math.min(9, py), 1, 4, '#5fd4ff'); F(567, 56.5 + Math.min(9, 11 - py), 1, 4, '#ff6fb5'); F(555.5 + px * 0.85, 57 + py, 1, 1, '#ffffff');
     F(579, 56, 16, 14, '#1c0d2e'); F(581, 64, 12, 3, '#57256e'); F(581.5, 64.5, 10.5 - (time % 9 < 1 ? 2 : 0), 2, '#ffd36b'); for (let i = 0; i < 3; i++) if (Math.floor(time * 2) % 4 > i) F(584 + i * 3, 59, 1.5, 1.5, '#ff6fb5');
@@ -1924,6 +1924,7 @@
     }
     if (!best && wx >= JAR.x - 3 && wx <= JAR.x + JAR.w + 3 && wy >= JAR.y - 4 && wy <= JAR.y + JAR.h + 3) return 'tips';
     if (!best && Math.abs(wx - keep.x) < 11 && wy >= 76 && wy <= 112) return 'barkeep';
+    if (!best && wx >= Scene.JUKE - 1 && wx <= Scene.JUKE + 27 && wy >= 47 && wy <= 101) return 'juke';
     if (!best && opts.onGame) for (const k in GAMEHOT) { const r = GAMEHOT[k]; if (wx >= r[0] && wx <= r[2] && wy >= r[1] && wy <= r[3]) return 'game:' + k; }
     return best;
   }
@@ -1989,6 +1990,7 @@
       const st = tapStart; tapStart = null;
       if (!st || st.id !== e.pointerId || Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10 || performance.now() - st.t > 500) return;
       const [wx, wy] = toWorld(e), hit = pick(wx, wy);
+      if (hit === 'juke' && opts.onJuke) { opts.onJuke(); return; }
       if (gameHit(hit) && opts.onGame) { opts.onGame(gameHit(hit)); return; }
       if (opts.onPreviewTap) opts.onPreviewTap(hit && hit.g ? hit.g : null, hit === 'barkeep', hit === 'tips');
       return;
@@ -2003,6 +2005,7 @@
     hover = hit; pointer = { x: e.clientX, y: e.clientY };
     if (hit === 'barkeep') { keepQueue({ act: 'wave', t: 1.6 }); if (!keep.orders.length && keep.act !== 'walk') keep.t = 0; if (opts.onBarkeep) opts.onBarkeep(); else if (opts.barkeepSay) keepSay(opts.barkeepSay()); }
     if (hit === 'tips' && opts.onTips) { hover = null; renderTip(); opts.onTips(); return; }
+    if (hit === 'juke' && opts.onJuke) { hover = null; renderTip(); opts.onJuke(); return; }
     if (gameHit(hit) && opts.onGame) { hover = null; renderTip(); opts.onGame(gameHit(hit)); return; }
     if (opts.onSelect) opts.onSelect(hit && hit.g ? hit.g : null, e.clientX, e.clientY);
     renderTip();
@@ -2010,7 +2013,7 @@
   function renderTip() {
     if (!tip) return;
     if (!hover || !pointer || drag) { tip.hidden = true; return; }
-    const lines = gameHit(hover) && opts.gameLines ? opts.gameLines(gameHit(hover)) : hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
+    const lines = hover === 'juke' && opts.jukeLines ? opts.jukeLines() : gameHit(hover) && opts.gameLines ? opts.gameLines(gameHit(hover)) : hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
     tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 0) d.className = 'tip-title'; return d; }));
     tip.hidden = false;
     const x = Math.max(6, Math.min(pointer.x + 14, window.innerWidth - tip.offsetWidth - 6));

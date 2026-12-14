@@ -22,7 +22,7 @@
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 <script src="icons.js?v=3"></script>
 </head>
 <body class="home">
@@ -58,7 +58,6 @@
         <div class="hero-keeper"><img src="hero-top.png?v=3" data-live="top" width="264" height="204" alt="" decoding="async"></div>
       </div>
       <div class="neon art" aria-hidden="true"></div>
-      <div class="rain" aria-hidden="true"></div>
       <div class="ticket">
         <div class="soon" data-i="soon">COMING SOON</div>
         <div class="ca-box">
@@ -270,6 +269,17 @@
   </div>
 </div>
 
+<div class="modal" id="jukeModal" hidden>
+  <div class="sheet juke" role="dialog" aria-modal="true" aria-labelledby="jukeTitle">
+    <button class="close" id="closeJuke" data-ico="close" type="button" aria-label="Close"></button>
+    <div class="in stack">
+      <h3 id="jukeTitle" data-i="juke_t">Jukebox</h3>
+      <p data-i="juke_intro">Pick a track. Every song here is ours: written and played right in code.</p>
+      <ol class="juke-list" id="jukeList"></ol>
+      <button class="btn ghost" id="jukeStop" type="button" data-i="juke_stop">Stop the music</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="tipModal" hidden>
   <div class="sheet tips" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
     <button class="close" id="closeTips" data-ico="close" type="button" aria-label="Close"></button>
@@ -344,9 +354,9 @@
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js" integrity="sha384-05+sicyRJQ56XpL4U9HJ8YbtSzFDvAg7apPKOGV6A0JsAJKFM68jp5oLnUjG5mEp" crossorigin="anonymous"></script>
 <script src="wallet-link.js?v=3"></script>
 <script src="raccoons.js?v=5"></script>
-<script src="music.js?v=1"></script>
-<script src="bar.js?v=30"></script>
-<script src="app.js?v=43"></script>
+<script src="music.js?v=2"></script>
+<script src="bar.js?v=31"></script>
+<script src="app.js?v=44"></script>
 <script src="tips.js?v=3"></script>
 <script src="games.js?v=1"></script>
 <script src="chat.js?v=21"></script>

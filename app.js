@@ -145,7 +145,8 @@ Object.assign(T.en, {
   demo_tag: 'demo', demo_note: 'DEMO: a test character answers with random lines. Nothing is sent anywhere.',
   demo_lines: ['gm!', 'still here 🫡', 'anyone knows when launch?', 'been here since the crash', 'one more beer?', 'this bar is cozy', 'lol same', 'HODL 💎'],
   ch_invited: 'You invited {nick}…', ch_empty_guest: 'Take a seat to chat with real people. The barkeep is here for everyone.',
-  you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off'
+  you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off',
+  juke_t: 'Jukebox', juke_intro: 'Pick a track. Every song here is ours: written and played right in code.', juke_stop: 'Stop the music', juke_hover: 'Click to pick a track', juke_now: 'playing'
 });
 Object.assign(T.ru, {
   bk_note_ai: 'Енот — бот на ИИ: он может ошибаться, никогда не просит ключи и не даёт финансовых советов.',
@@ -165,7 +166,8 @@ Object.assign(T.ru, {
   demo_tag: 'демо', demo_note: 'ДЕМО: тестовый человечек отвечает случайными фразами. Ничего никуда не отправляется.',
   demo_lines: ['gm!', 'всё ещё здесь 🫡', 'кто знает, когда запуск?', 'я тут с самого обвала', 'ещё по пиву?', 'уютный бар', 'ахах, тоже', 'HODL 💎'],
   ch_invited: 'Ты позвал {nick}…', ch_empty_guest: 'Займи место, чтобы общаться с живыми людьми. Бармен доступен всем.',
-  you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена'
+  you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена',
+  juke_t: 'Музыкальный автомат', juke_intro: 'Выбери мелодию. Все песни тут наши: сочинены и играют прямо в коде.', juke_stop: 'Выключить музыку', juke_hover: 'Нажми, чтобы выбрать мелодию', juke_now: 'играет'
 });
 Object.assign(T.en, {
   mob_note: 'On a phone you take your seat inside the wallet app: the site opens in the Phantom (or Solflare) browser, you connect there and take your seat. Later open the site through that same browser: your seat is there. In Safari you can watch the bar, but without signing in.',
@@ -303,6 +305,8 @@ Bar.init($('bar'), $('tip'), {
   tipLines: (g) => [g.nick, t('tip_seat', { n: g.seat }), t('tip_bal', { v: g.balance == null ? t('soon_short') : fmt(g.balance) })],
   tipsLines: () => [t('tips_h'), t('tips_hover')],
   onTips: () => window.Tips && window.Tips.open(),
+  jukeLines: () => [t('juke_t'), t('juke_hover')],
+  onJuke: () => openJuke(),
   gameLines: (k) => (window.Games ? window.Games.lines(k) : [k]),
   onGame: (k) => { if (window.Games) window.Games.open(k); },
   barkeepLines: () => [t('barkeep1'), t('barkeep2'), t('barkeep3')],
@@ -321,6 +325,36 @@ function renderSound() {
   $('soundBtn').dataset.ico = on ? 'note' : 'note-off'; $('soundBtn').classList.toggle('on', !!on); $('soundBtn').title = on ? t('sound_on') : t('sound_off');
   $('tSound').classList.toggle('on', !!on); $('tSound').dataset.ico = on ? 'note' : 'note-off';
 }
+// ---------- jukebox ----------
+let jukeBack = null;
+function renderJuke() {
+  if (!window.Music) return;
+  const cur = Music.current(), on = Music.isOn();
+  $('jukeList').replaceChildren(...Music.songs().map((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'juke-track' + (on && i === cur ? ' on' : '');
+    const n = document.createElement('span'); n.className = 'juke-n'; n.textContent = String(i + 1).padStart(2, '0');
+    const nm = document.createElement('span'); nm.className = 'juke-name'; nm.textContent = s.name;
+    b.append(n, nm);
+    if (on && i === cur) { const p = document.createElement('small'); p.textContent = t('juke_now'); b.append(p); b.setAttribute('aria-current', 'true'); }
+    b.addEventListener('click', () => { Music.play(i); renderSound(); renderJuke(); });
+    li.append(b); return li;
+  }));
+  $('jukeStop').hidden = !on;
+}
+function openJuke() {
+  if (!window.Music || !$('jukeModal').hidden) return;
+  jukeBack = document.activeElement; renderJuke(); $('jukeModal').hidden = false; document.body.classList.add('modal-open');
+  const f = $('jukeList').querySelector('.on') || $('jukeList').querySelector('button'); if (f) f.focus();
+}
+function closeJuke() {
+  if ($('jukeModal').hidden) return;
+  $('jukeModal').hidden = true; document.body.classList.remove('modal-open'); if (jukeBack && jukeBack.focus) jukeBack.focus();
+}
+$('closeJuke').addEventListener('click', closeJuke);
+$('jukeModal').addEventListener('click', (e) => { if (e.target === $('jukeModal')) closeJuke(); });
+$('jukeStop').addEventListener('click', () => { if (Music.isOn()) Music.toggle(); renderSound(); renderJuke(); });
+if (window.Music && Music.onChange) Music.onChange(() => { renderSound(); if (!$('jukeModal').hidden) renderJuke(); });
 $('tSound').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
 $('soundBtn').addEventListener('click', () => { if (window.Music) Music.toggle(); renderSound(); });
 // ---------- room mode: the bar opens full screen like an app; Back closes it ----------
@@ -687,6 +721,7 @@ $('regModal').addEventListener('click', (e) => { if (e.target === $('regModal'))
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('regModal').hidden) { closeReg(); return; }
+  if (!$('jukeModal').hidden) { closeJuke(); return; }
   if (!$('tipModal').hidden) { window.Tips.close(); return; }
   if (!$('personCard').hidden) { $('personCard').hidden = true; return; }
   if (!$('chatPanel').hidden) { $('chatClose').click(); return; }

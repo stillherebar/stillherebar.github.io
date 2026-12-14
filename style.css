@@ -354,8 +354,8 @@ html[lang="en"] .ca-label { display: block; }                   /* the English a
 /* the board's top is on the line of the h2; the raccoon looks over it, up in the kicker's gap */
 .board-box { position: relative; padding-top: 198px; }
 /* the doorman x2, like the barkeep in the hero, cut at the shoulders, looking over the board */
-.peeker { position: absolute; z-index: 0; right: 32px; top: 0; width: 360px; height: 208px; overflow: hidden; pointer-events: none; }
-.peeker .keeper { display: block; width: 472px; height: 568px; max-width: none; margin-left: -40px; image-rendering: pixelated; }
+.peeker { position: absolute; z-index: 0; right: 32px; top: 0; width: 472px; max-width: calc(100% - 32px); height: 208px; overflow: hidden; pointer-events: none; }
+.peeker .keeper { display: block; width: 472px; height: 568px; max-width: none; image-rendering: pixelated; }
 .board { position: relative; z-index: 1; margin: 10px; padding: 28px 32px 32px; background: var(--panel); box-shadow: inset 0 4px 0 var(--ink), 0 0 0 2px var(--ink), 0 0 0 8px var(--wood-mid), 0 -2px 0 8px var(--wood), 0 0 0 12px var(--ink); }
 .board ul { display: grid; gap: 20px; padding: 0; list-style: none; }
 .board li { display: grid; grid-template-columns: 48px 1fr; gap: 0 20px; }
@@ -810,3 +810,16 @@ body.bar-full .modal { z-index: 90; }
   .ticker-in { width: auto; justify-content: center; transform: none !important; }
   .ticker p + p, .ticker p span:nth-of-type(n+4), .ticker p i:nth-of-type(n+3) { display: none; }
 }
+
+/* jukebox: the track list */
+.juke-list { display: grid; gap: 8px; margin: 4px 0 8px; padding: 0; list-style: none; }
+.juke-track { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; background: var(--ink); color: var(--cream, #f6ebd9); text-align: left; cursor: pointer;
+  box-shadow: 0 -2px 0 var(--line), 0 2px 0 var(--line), -2px 0 0 var(--line), 2px 0 0 var(--line); }
+.juke-track:hover, .juke-track:focus-visible { box-shadow: 0 -2px 0 var(--cyan), 0 2px 0 var(--cyan), -2px 0 0 var(--cyan), 2px 0 0 var(--cyan); outline: none; }
+.juke-track.on { background: #2a0f3a; box-shadow: 0 -2px 0 var(--pink), 0 2px 0 var(--pink), -2px 0 0 var(--pink), 2px 0 0 var(--pink); }
+.juke-n { font-weight: 700; color: var(--yellow); }
+.juke-name { flex: 1; font-weight: 700; }
+.juke-track small { color: var(--green); font-size: 14px; }
+.juke-track.on small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--green); vertical-align: 1px; animation: juke-blink 1s steps(2) infinite; }
+@keyframes juke-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .juke-track.on small::before { animation: none; } }
