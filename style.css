@@ -45,6 +45,7 @@ a:not([class]):hover, a.small-link:hover { color: var(--ink); background: var(--
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 .wrap { max-width: 1280px; margin: 0 auto; padding: 0 max(var(--gut), var(--sar)) 0 max(var(--gut), var(--sal)); }
+.home main section[id] { scroll-margin-top: calc(var(--head) + var(--sat) + 8px); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 ::-webkit-scrollbar { width: 12px; height: 12px; }
@@ -356,24 +357,19 @@ body.cta-in-view .top #seatBtn { visibility: hidden; }
 .board p { color: #c9d6d8; line-height: 24px; }
 
 /* ========== 16. the end of the counter: the last frame, the jar you can tip ========== */
-.closing { position: relative; height: 280px; margin-top: 96px; overflow: hidden; background: var(--hero-bg); }
+.closing { position: relative; height: 320px; margin-top: 96px; overflow: hidden; background: var(--hero-bg); }
 .closing-scene { position: absolute; left: 50%; bottom: 0; width: 1440px; height: 240px; margin-left: -720px; }
-.closing-scene:not(.has-art) {
-  background: radial-gradient(ellipse 260px 170px at 50% 96px, rgba(255, 179, 92, .2) 0 34%, rgba(255, 179, 92, .12) 0 58%, rgba(255, 179, 92, .06) 0 82%, transparent 0) 0 0 / 100% 100% no-repeat,
-    linear-gradient(90deg, var(--hero-bg) 0 4%, transparent 0 96%, var(--hero-bg) 0) 0 0 / 100% 100% no-repeat,
-    linear-gradient(var(--lamp-hi) 0 2px, var(--wood) 0 8px, var(--wood-mid) 0 14px, var(--wood-ink) 0 16px, var(--wood-lo) 0) 0 100% / 100% 80px no-repeat; }
-.closing-scene .end-art { display: block; width: 1440px; height: 240px; image-rendering: pixelated; }
-.end-jar { position: absolute; left: 672px; bottom: 72px; width: 95px; height: 156px; image-rendering: pixelated; }
+.end-art { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .end-t { position: absolute; z-index: 2; left: 0; right: 0; top: 24px; padding: 0 16px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--cream); text-align: center; text-shadow: 0 4px 0 #2a1f3f; }
-.jar-hit { position: absolute; z-index: 3; left: 50%; bottom: 64px; width: 112px; height: 172px; margin-left: -56px; padding: 0; border: 0; background: none; }
+/* the jar in footer-counter.png: x 332-388, y 24-88 (art px); the key lies over it */
+.jar-hit { position: absolute; z-index: 3; left: 50%; top: 120px; width: 112px; height: 136px; margin-left: -56px; padding: 0; border: 0; background: none; }
 .jar-hit:focus-visible { outline-offset: 0; }
-/* a coin drops in on hover / focus: three frames */
-.coin { position: absolute; left: 708px; top: 60px; width: 24px; height: 32px; opacity: 0; pointer-events: none;
-  background: var(--yellow); box-shadow: inset -4px -4px 0 var(--yellow-lo), inset 4px 4px 0 var(--yellow-hi); }
-.coin.art { background: url("coin-drop.png") 0 0 / 72px 32px; box-shadow: none; }
+/* a coin drops in on hover / focus: three frames of coin-drop.png, then gone */
+.coin { position: absolute; left: 708px; top: 34px; width: 24px; height: 32px; opacity: 0; pointer-events: none; background: url("coin-drop.png") 0 0 / 72px 32px; image-rendering: pixelated; }
 @media (hover: hover) { .jar-hit:hover ~ .closing-scene .coin { animation: drop .3s steps(1) forwards; } }
 .jar-hit:focus-visible ~ .closing-scene .coin { animation: drop .3s steps(1) forwards; }
-@keyframes drop { 0% { opacity: 1; transform: translateY(0); } 33% { opacity: 1; transform: translateY(24px); } 66% { opacity: 1; transform: translateY(48px); } 100% { opacity: 0; transform: translateY(64px); } }
+@keyframes drop { 0% { opacity: 1; background-position: 0 0; } 33.3% { opacity: 1; background-position: 33.333% 0; } 66.6% { opacity: 1; background-position: 66.666% 0; } 100% { opacity: 0; } }
+@media (hover: hover) { .jar-hit { cursor: var(--cur-hand); } }
 
 /* ========== 17. footer ========== */
 footer { padding: 32px 0 calc(48px + var(--sab)); background: var(--ink); color: var(--muted); box-shadow: 0 -2px 0 var(--line); }
@@ -692,12 +688,10 @@ body.bar-full .modal { z-index: 90; }
   .peeker { left: 48px; right: auto; height: 114px; }
   .board { padding: 20px 16px 24px; } .board li { grid-template-columns: 24px 1fr; gap: 0 12px; } .board li .ico { width: 24px; height: 24px; margin: 0; background-size: 24px 24px; }
 
-  .closing { height: 220px; margin-top: 56px; }
-  .closing-scene { width: 720px; margin-left: -360px; height: 200px; }
-  .closing-scene .end-art { width: 720px; height: 120px; position: absolute; bottom: 0; }
-  .end-jar { left: 312px; bottom: 56px; }
-  .coin { left: 348px; }
-  .jar-hit { bottom: 48px; }
+  .closing { height: 200px; margin-top: 56px; }
+  .closing-scene { width: 720px; height: 120px; margin-left: -360px; }    /* x1, cropped around the jar */
+  .jar-hit { top: 96px; width: 72px; height: 84px; margin-left: -36px; }
+  .coin { left: 354px; top: 17px; width: 12px; height: 16px; background-size: 36px 16px; }
 
   .foot { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .links-row { flex-direction: column; align-items: flex-start; }
