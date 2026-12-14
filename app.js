@@ -17,16 +17,15 @@ const T = {
     hero_html: 'Everyone left.<br><span>We\'re still here.</span>',
     sub: 'The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.',
     soon: 'COMING SOON', names: 'Show all names', find: 'Find', find_ph: 'Find a nick',
-    hint: 'Hover over (or tap) anyone in the bar to see who they are.',
     floor: 'Floor {n} / {m}', guests: '{n} still here', empty: 'Everyone left. Be the first one still here.',
     my_t: 'Your seat', my_seat: 'seat', my_floor: 'floor', my_refs: 'friends you brought',
     ref_hint: 'Bring a friend to the bar with your link. They need a real wallet too.',
     copy: 'Copy', copied: 'Copied!', find_me: 'Find me', logout: 'Log out',
-    how_t: 'How to get a seat',
-    how1_t: '1. Connect a wallet', how1: 'Phantom or Solflare. You sign a free message. No funds move, nothing is approved.',
-    how2_t: '2. Pass the door check', how2: 'Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.',
-    how3_t: '3. Pick a nick', how3: 'Your pixel character walks into the bar with your nick. Bring friends with your link.',
-    why_t: 'Why the door check?',
+    how_t: 'Three steps to a stool',
+    how1_t: 'Connect a wallet', how1: 'Phantom or Solflare. You sign a free message. No funds move, nothing is approved.',
+    how2_t: 'Pass the door check', how2: 'Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.',
+    how3_t: 'Pick a nick', how3: 'Your pixel character walks into the bar with your nick. Bring friends with your link.',
+    why_t: 'The raccoon checks wallets, not faces',
     why1_t: 'No bots at the bar', why1: 'Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.',
     why2_t: 'Your wallet stays private', why2: 'Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.',
     why3_t: 'The barkeep', why3: 'The raccoon behind the bar is ours. He\'s not a guest and never counts as one. He just stays.',
@@ -75,16 +74,15 @@ const T = {
     hero_html: 'Все ушли.<br><span>А мы всё ещё здесь.</span>',
     sub: 'Вечеринка закончилась, свет приглушён, бар почти пуст. Это место для тех, кто остался.',
     soon: 'СКОРО', names: 'Показать все ники', find: 'Найти', find_ph: 'Найти ник',
-    hint: 'Наведи мышку (или нажми) на любого в баре, чтобы узнать, кто это.',
     floor: 'Этаж {n} / {m}', guests: 'Всё ещё здесь: {n}', empty: 'Все ушли. Стань первым, кто остался.',
     my_t: 'Твоё место', my_seat: 'место', my_floor: 'этаж', my_refs: 'друзей привёл',
     ref_hint: 'Приведи друга в бар по своей ссылке. Ему тоже нужен настоящий кошелёк.',
     copy: 'Копировать', copied: 'Скопировано!', find_me: 'Найти меня', logout: 'Выйти',
-    how_t: 'Как занять место',
-    how1_t: '1. Подключи кошелёк', how1: 'Phantom или Solflare. Подписываешь бесплатное сообщение. Деньги не двигаются, ничего не одобряется.',
-    how2_t: '2. Пройди фейсконтроль', how2: 'Пускаем только настоящие живые кошельки: есть SOL, есть история транзакций, создан не вчера.',
-    how3_t: '3. Выбери ник', how3: 'Твой пиксельный человечек заходит в бар с твоим ником. Приводи друзей по своей ссылке.',
-    why_t: 'Зачем фейсконтроль?',
+    how_t: 'Три шага до стула',
+    how1_t: 'Подключи кошелёк', how1: 'Phantom или Solflare. Подписываешь бесплатное сообщение. Деньги не двигаются, ничего не одобряется.',
+    how2_t: 'Пройди фейсконтроль', how2: 'Пускаем только настоящие живые кошельки: есть SOL, есть история транзакций, создан не вчера.',
+    how3_t: 'Выбери ник', how3: 'Твой пиксельный человечек заходит в бар с твоим ником. Приводи друзей по своей ссылке.',
+    why_t: 'Енот смотрит на кошелёк, а не на лицо',
     why1_t: 'В баре нет ботов', why1: 'Каждый человек здесь — настоящий кошелёк, прошедший проверку. Никакой массовки и накрученных цифр.',
     why2_t: 'Кошелёк остаётся скрытым', why2: 'Другие видят только твой ник, место и баланс $STILLHERE. Адрес кошелька — никогда.',
     why3_t: 'Бармен', why3: 'Енот за стойкой — наш. Он не гость и никогда не считается гостем. Он просто остаётся.',
@@ -177,7 +175,7 @@ Object.assign(T.en, {
   mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', c_exists: 'You already have a chat with this person: open "Chats".', toast_req: '{nick} wants to chat with you', toast_msg: 'New message from {nick}', toast_open: 'Open', l_terms: 'Terms of use', l_privacy: 'Privacy', l_rules: 'Bar rules', agree_html: 'By taking a seat you agree to the <a href="terms.html" target="_blank">Terms</a>, <a href="rules.html" target="_blank">Rules</a> and <a href="privacy.html" target="_blank">Privacy</a>. 18+', ch_transfer: '{nick} sent {to} {n} bar coins', tr_btn: 'Send coins', tr_amount: 'Amount', tr_send: 'Send', tr_have: 'You have {n} bar coins', tr_note: 'Think twice about who you send to: transfers can\'t be undone, and the team never asks for coins.', tr_confirm: 'Send {n} bar coins to {nick}? This can\'t be undone.', c_no_points: 'Not enough bar coins.', c_bad_amount: 'Enter an amount above zero.', snd_on: 'Message sound on', snd_off: 'Message sound off', ph_transfer_in: 'from {nick}', ph_transfer_out: 'to {nick}', ph_bonus: 'bonus from the bar', my_points: 'bar coins', ca_label: 'Token address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are in-bar points. They can\'t be bought or sold and have no money value. They are not the $STILLHERE token. Later they may be used for things inside the bar — we\'ll announce it here.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? Chosen once, the look is random', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   enter_bar: 'Enter the bar', r_me: 'Me', r_keep: 'Barman', r_sound: 'Sound',
-  names: 'All names', waiting: 'Waiting for the wallet…', ca_soon: 'later', r_sit: 'Sit', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
+  names: 'All names', waiting: 'Waiting for the wallet…', ca_soon: 'here, at launch', r_sit: 'Sit', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
   c_send_fail: 'Not sent: no connection. Press Send again — it will not be posted twice.',
   e_lost: 'Sign-in was interrupted: the wallet sent you back to a different browser or tab. Open the site in Safari or Chrome and try again, or use the Phantom browser.',
   e_wallet_fail: 'The wallet could not finish sign-in. Try again.',
@@ -201,7 +199,7 @@ Object.assign(T.ru, {
   mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', c_exists: 'У вас уже есть чат: открой «Чаты».', toast_req: '{nick} хочет с тобой пообщаться', toast_msg: 'Новое сообщение от {nick}', toast_open: 'Открыть', l_terms: 'Условия использования', l_privacy: 'Конфиденциальность', l_rules: 'Правила бара', agree_html: 'Занимая место, ты принимаешь <a href="terms.html" target="_blank">условия</a>, <a href="rules.html" target="_blank">правила</a> и <a href="privacy.html" target="_blank">конфиденциальность</a>. 18+', ch_transfer: '{nick} перевёл {to} {n} монет бара', tr_btn: 'Перевести', tr_amount: 'Сколько', tr_send: 'Перевести', tr_have: 'У тебя {n} монет бара', tr_note: 'Думай, кому переводишь: перевод не отменить, а команда никогда не просит монеты.', tr_confirm: 'Перевести {n} монет бара игроку {nick}? Отменить будет нельзя.', c_no_points: 'Не хватает монет бара.', c_bad_amount: 'Введи сумму больше нуля.', snd_on: 'Звук сообщений включён', snd_off: 'Звук сообщений выключен', ph_transfer_in: 'перевод от {nick}', ph_transfer_out: 'перевод для {nick}', ph_bonus: 'бонус от бара', my_points: 'монет бара', ca_label: 'Адрес монеты:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренние очки бара. Их нельзя купить или продать, у них нет денежной стоимости. Это не токен $STILLHERE. Позже их можно будет использовать внутри бара — объявим здесь.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? Один раз, образ случайный', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   enter_bar: 'Зайти в бар', r_me: 'Я', r_keep: 'Енот', r_sound: 'Звук',
-  names: 'Все ники', waiting: 'Ждём кошелёк…', ca_soon: 'позже', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
+  names: 'Все ники', waiting: 'Ждём кошелёк…', ca_soon: 'здесь, при запуске', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
   c_send_fail: 'Не отправлено: нет связи. Нажми «Отправить» ещё раз — дважды не уйдёт.',
   e_lost: 'Вход прервался: кошелёк вернул тебя в другой браузер или вкладку. Открой сайт в Safari или Chrome и попробуй ещё раз, или зайди через браузер Phantom.',
   e_wallet_fail: 'Кошелёк не смог завершить вход. Попробуй ещё раз.',
@@ -216,6 +214,33 @@ Object.assign(T.ru, {
   tips_bad: 'Введи сумму от 0.001 до 100 SOL.', tips_no: 'Ты отменил перевод. Ничего не отправлено.', tips_fail: 'Перевод не прошёл. Прежде чем пробовать снова, проверь баланс и историю в кошельке.', tips_net: 'Solana сейчас не отвечает. Ничего не отправлено. Попробуй через минуту.', tips_soon: 'Банка пока закрыта. Загляни чуть позже.', tips_thanks: 'Спасибо за чаевые. Я ничего не видел. Но запомню.',
   how2_test: 'Сейчас тестовый режим: сесть может любой кошелёк. Перед запуском проверка вернётся: немного SOL, настоящая история транзакций, кошелёк не вчерашний.',
   why1_test: 'Сейчас фейсконтроль в тестовом режиме, пускаем любой кошелёк. Перед запуском он вернётся, чтобы не пускать ботов. Фейковых людей и накрученных цифр здесь не будет никогда.'
+});
+// the redesign: the window at 4:04, the night-shift ticker, the door check plates, the end of the counter
+Object.assign(T.en, {
+  clock: 'AM · open', hero_k: 'The bar is open · 4:04 AM', enter_link: 'Enter the bar',
+  ticker: ['4:04 AM', 'everyone left', 'the bar is open', 'no bots at the door', 'the raccoon is not a guest. he just stays', 'gm to the ones who stayed', '{n} still here'],
+  bar_k: 'The room · live', bar_k_demo: 'The room · demo', bar_t: 'Who\'s still here',
+  my_k: 'Your tab', how_k: 'How to get in',
+  how_lead: 'A seat gets you your own pixel guest with your nick, a numbered seat, chats with the other guests and bar coins (in-bar points, not the token).',
+  why_k: 'The door check', why_lead: 'To keep people in the bar and bots out, the door has three rules. The check is free and no funds move.',
+  plate_sol: 'SOL on the wallet', plate_txs: 'transactions', plate_days: 'days of history',
+  end_t: 'The lights are still on.',
+  demo_seat: 'This is the demo: seats are not handed out here. Open the site without “?demo” to take a real seat.',
+  why1_demo: 'Every real guest is a wallet that passed the check. Right now you are looking at the demo: the people in the bar are test characters, not guests.',
+  ch_guest_t: 'Chats open with a seat. Until then, the barkeep talks to everyone.'
+});
+Object.assign(T.ru, {
+  clock: 'ночи · открыто', hero_k: 'Бар открыт · 4:04 ночи', enter_link: 'Войти в бар',
+  ticker: ['4:04 ночи', 'все ушли', 'бар открыт', 'на входе нет ботов', 'енот не гость, он просто остаётся', 'gm тем, кто остался', 'всё ещё здесь: {n}'],
+  bar_k: 'Зал · вживую', bar_k_demo: 'Зал · демо', bar_t: 'Кто ещё здесь',
+  my_k: 'Твой счёт', how_k: 'Как попасть внутрь',
+  how_lead: 'Место — это твой пиксельный человечек с ником, номер места, чаты с другими гостями и монеты бара (внутренние очки, не токен).',
+  why_k: 'Фейсконтроль', why_lead: 'Чтобы в баре сидели люди, а не боты, на входе три правила. Проверка бесплатная, деньги не двигаются.',
+  plate_sol: 'SOL на кошельке', plate_txs: 'транзакций', plate_days: 'дней истории',
+  end_t: 'Свет ещё горит.',
+  demo_seat: 'Это демо: места здесь не выдаются. Открой сайт без «?demo», чтобы занять настоящее место.',
+  why1_demo: 'Каждый настоящий гость — кошелёк, прошедший проверку. Сейчас открыто демо: в баре тестовые человечки, а не гости.',
+  ch_guest_t: 'Чаты открываются вместе с местом. А с барменом можно говорить всем.'
 });
 let lang = localStorage.getItem('sh_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en');
 const t = (k, vars) => {
@@ -239,17 +264,33 @@ function applyLang() {
     rl.minSol ? t('rule_sol', { n: rl.minSol }) : '', rl.minTxs ? t('rule_txs', { n: rl.minTxs }) : '', rl.minDays ? t('rule_days', { n: rl.minDays }) : ''
   ].filter(Boolean)).map((s) => { const li = document.createElement('li'); li.textContent = s; return li; }));
   if (rulesOff) document.querySelectorAll('[data-i="how2"],[data-i="why1"],[data-i="why1_t"]').forEach((n) => { n.textContent = t(n.dataset.i + '_test'); });
-  if (window.matchMedia && matchMedia('(hover: none)').matches) document.querySelectorAll('[data-i="hint"]').forEach((n) => { n.textContent = t('hint_touch'); });
+  // one hint per device: a touch screen has no hover and no + / - keys under the bar
+  if (window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches) document.querySelectorAll('[data-i="hint"]').forEach((n) => { n.textContent = t('hint_touch'); });
+  // the door check plates: the same numbers as the rules in the window (CONFIG.rules), never typed by hand
+  const plates = rulesOff ? [] : [[rl.minSol, '', 'plate_sol'], [rl.minTxs, '+', 'plate_txs'], [rl.minDays, '+', 'plate_days']].filter((p) => p[0]);
+  $('rulePlates').hidden = !plates.length;
+  $('rulePlates').replaceChildren(...plates.map(([v, plus, k]) => {
+    const d = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span');
+    d.className = 'plate'; b.textContent = v + plus; sp.textContent = t(k); d.append(b, sp); return d;
+  }));
+  $('jarHit').setAttribute('aria-label', t('tips_h'));
+  if (DEMO) {
+    $('demoFlag').textContent = t('demo', { n: fmt(DEMO) });
+    $('barKicker').textContent = t('bar_k_demo');
+    if (!rulesOff) document.querySelector('[data-i="why1"]').textContent = t('why1_demo');
+  }
   Bar.setEmptyText(t('empty'));
   $('agreeNote').innerHTML = t('agree_html');
   renderFloor(); renderMe();
+  buildTicker(true);
   renderSound();
   syncRoom();
 }
 
 // ---------- state ----------
 const params = new URLSearchParams(location.search);
-const DEMO = Math.min(5000, parseInt(params.get('demo') || '0', 10) || 0);
+// ?demo alone = 60 test characters; ?demo=N = N of them (up to 5000); ?demo=0 = off
+const DEMO = !params.has('demo') ? 0 : params.get('demo') === '' ? 60 : Math.max(0, Math.min(5000, parseInt(params.get('demo'), 10) || 0));
 const validRef = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 && n <= 2147483647 ? n : null; };
 const refParam = validRef(params.get('ref'));
 if (refParam) localStorage.setItem('sh_ref', String(refParam));
@@ -402,8 +443,32 @@ function renderFloor() {
   $('prevFloor').disabled = floor <= 1;
   $('nextFloor').disabled = floor >= floorsCount();
   $('count').textContent = t('guests', { n: fmt(total) });
-  if (DEMO) { $('demoNote').hidden = false; $('demoNote').textContent = t('demo', { n: fmt(DEMO) }); }
+  if (DEMO) { $('demoNote').hidden = false; $('demoNote').textContent = t('demo', { n: fmt(DEMO) }); $('demoFlag').hidden = false; $('demoBadge').hidden = false; }
   syncRoom();
+  buildTicker();
+}
+// for screen readers: who is on this floor (the canvas itself is only a picture)
+function renderGuestList(list) {
+  $('guestList').replaceChildren(...list.map((g) => { const li = document.createElement('li'); li.textContent = g.nick + ', ' + t('tip_seat', { n: g.seat }); return li; }));
+}
+
+// ---------- the night-shift ticker: only true lines; the guest count is real, never in the demo ----------
+let tickerText = '';
+function buildTicker(force) {
+  const box = $('tickerIn'); if (!box) return;
+  const lines = t('ticker').filter((s) => !s.includes('{n}') || (!DEMO && total > 0)).map((s) => s.split('{n}').join(fmt(total)));
+  const key = lines.join('|');
+  if (key === tickerText && !force) return;
+  tickerText = key;
+  const one = () => { const p = document.createElement('p'); lines.forEach((s, i) => { const span = document.createElement('span'); span.textContent = s; p.append(span); if (i < lines.length) { const star = document.createElement('i'); star.textContent = '★'; p.append(star); } }); return p; };
+  box.replaceChildren(one(), one());
+  const measure = () => {
+    const w = Math.round(box.firstChild.getBoundingClientRect().width / 2) * 2; if (!w) return;
+    box.style.setProperty('--tw', -w + 'px');
+    box.style.animationDuration = (w / 40) + 's';
+    box.style.animationTimingFunction = 'steps(' + (w / 2) + ')';
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure); else measure();
 }
 
 let floorReq = 0;
@@ -421,6 +486,7 @@ async function loadFloor(fresh) {
   }
   if (floor > floorsCount()) { floor = floorsCount(); return loadFloor(true); }
   Bar.setGuests(list.map((g) => ({ seat: g.seat, nick: g.nick, balance: g.balance, look: g.look || null })), fresh);
+  renderGuestList(list);
   renderFloor();
 }
 function goFloor(n, focusSeat) {
@@ -473,7 +539,7 @@ async function loadPointsHistory() {
 // ---------- my card ----------
 let lastPointsKey = '';
 function renderMe() {
-  $('seatBtn').textContent = me ? t('my_seat_btn') : t('seat_btn');
+  document.querySelectorAll('#seatBtn, .seat-big, .seat-again').forEach((b) => { b.textContent = me ? t('my_seat_btn') : t('seat_btn'); });
   $('myCard').hidden = !me; document.body.classList.toggle('seated', !!me);
   if (me) Bar.preview($('myFace'), me.nick, me.look);
   Bar.setMe(me ? me.seat : null);
@@ -584,6 +650,10 @@ function openReg() {
     $('signBtn').textContent = t('sign_btn', { w: WalletLink.name(linkState.kind) });
   }
   showMobileBox(isMobile && noProvider && !linked);
+  if (DEMO) {   // the demo has no server: say so instead of showing keys that cannot work
+    $('connectPhantom').hidden = $('connectSolflare').hidden = true; showMobileBox(false);
+    setErr(t('demo_seat'), true);
+  }
   const addr = myAddress();
   $('walletOk').textContent = signedIn && addr ? '\u2713 ' + t('wallet_ok') + ' ' + shortAddr(addr) : (signedIn ? '\u2713 ' + t('wallet_ok') : '');
   const ref = storedRef();
@@ -608,7 +678,6 @@ function closeReg() {
 }
 $('seatBtn').addEventListener('click', () => {
   if (me) { goFloor(me.floor, me.seat); $('myCard').scrollIntoView({ behavior: 'smooth' }); return; }
-  if (DEMO) return;
   openReg();
 });
 $('closeReg').addEventListener('click', closeReg);
@@ -714,13 +783,29 @@ $('stepNick').addEventListener('submit', async (e) => {
 // on a desktop the header key appears only when the big yellow one has scrolled away: one main action at a time
 if ('IntersectionObserver' in window) new IntersectionObserver((es) => document.body.classList.toggle('cta-in-view', es[0].isIntersecting)).observe(document.querySelector('.seat-big'));
 
+// ---------- the page around the bar: header over the scene, the ticker, sections coming in ----------
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 24);
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+$('enterLink').addEventListener('click', (e) => { e.preventDefault(); $('room').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); });
+if ('IntersectionObserver' in window) {
+  // animations stop when they are off screen
+  const pause = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('paused', !e.isIntersecting)));
+  document.querySelectorAll('.hero, .ticker, .closing').forEach((n) => pause.observe(n));
+  // sections rise in once; the .pre class is set only here, so without JS everything is simply visible
+  if (!calm) {
+    const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-rise]').forEach((n) => { if (n.getBoundingClientRect().top > innerHeight) { n.classList.add('pre'); rise.observe(n); } });
+  }
+}
+
 // ---------- start ----------
 $('langBtn').addEventListener('click', () => { lang = lang === 'ru' ? 'en' : 'ru'; localStorage.setItem('sh_lang', lang); applyLang(); });
 if (CONFIG.xLink) { $('xLink').href = CONFIG.xLink; $('xLink').hidden = false; }
 
 if (DEMO) {
-  const words = ['still', 'here', 'hodl', 'gm', 'night', 'bar', 'last', 'call', 'moon', 'cope', 'stay', 'ape'];
-  for (let i = 1; i <= DEMO; i++) demoList.push({ seat: i, nick: 'demo_' + words[i % words.length] + i, balance: i % 3 ? Math.floor(Math.random() * 2e6) : null });
+  const words = ['still', 'here', 'hodl', 'gm', 'night', 'bar', 'last', 'call', 'stool', 'cope', 'stay', 'lamp'];
+  for (let i = 1; i <= DEMO; i++) demoList.push({ seat: i, nick: 'demo_' + words[i % words.length] + i, balance: null });   // no token yet: test characters show "soon", never a made-up balance
   total = DEMO;
 }
 applyLang();

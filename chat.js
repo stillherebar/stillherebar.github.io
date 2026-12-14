@@ -114,7 +114,8 @@ window.Chat = (function () {
     $('chatBadge').textContent = n ? String(n) : '';
     const rb = document.getElementById('rBadge'); if (rb) rb.textContent = n ? String(n) : '';
     document.title = (n ? '(' + n + ') ' : '') + baseTitle;
-    $('chatBtn').hidden = !$('chatPanel').hidden;
+    const isOpen = !$('chatPanel').hidden;   // the key stays in the header and shows that the panel is open
+    $('chatBtn').classList.toggle('on', isOpen); $('chatBtn').setAttribute('aria-expanded', String(isOpen));
   }
 
   // ---------- list ----------
@@ -142,7 +143,13 @@ window.Chat = (function () {
       b.addEventListener('click', () => openRoom(g));
       kids.push(b);
     }
-    if (!inbox.groups.length) kids.push(mk('p', 'chat-empty', me ? t('ch_empty') : t('ch_empty_guest')));
+    if (me && !inbox.groups.length) kids.push(mk('p', 'chat-empty', t('ch_empty')));
+    if (!me) {   // before a seat: one clear way in, not a grey sentence
+      const box = mk('div', 'chat-guest'), go = mk('button', 'btn', t('seat_btn'));
+      go.type = 'button'; go.dataset.ico = 'stool';
+      go.addEventListener('click', () => { closePanel(); $('seatBtn').click(); });
+      box.append(mk('p', '', t('ch_guest_t')), go); kids.push(box);
+    }
     $('chatList').replaceChildren(...kids);
   }
   async function blockSeat(seat) {
@@ -474,7 +481,7 @@ window.Chat = (function () {
   // ---------- panel ----------
   function openPanel() { $('chatPanel').hidden = false; if (!room) { $('chatTitle').textContent = t('chats'); renderList(); } badge(); refresh(); }
   function closePanel() { $('chatPanel').hidden = true; closeRoom(true); $('chatRoom').hidden = true; $('chatList').hidden = false; $('chatBack').hidden = true; badge(); }
-  $('chatBtn').addEventListener('click', openPanel);
+  $('chatBtn').addEventListener('click', () => { if ($('chatPanel').hidden) openPanel(); else closePanel(); });
   $('chatClose').addEventListener('click', closePanel);
   $('chatBack').addEventListener('click', () => closeRoom());
 

@@ -3,52 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0717">
+<meta name="theme-color" content="#07050d">
 <title>Still Here ($STILLHERE)</title>
 <meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Still Here">
+<meta property="og:title" content="Still Here ($STILLHERE)">
+<meta property="og:description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
+<meta property="og:url" content="https://stillherebar.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@STILL_HERE_BAR">
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=29">
-<script src="icons.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=30">
+<script src="icons.js?v=3"></script>
 </head>
-<body>
-<div class="sky" aria-hidden="true"></div>
+<body class="home">
 <header class="top">
   <div class="wrap">
     <div class="brand" data-ico="raccoon">STILL HERE<small>$STILLHERE</small></div>
+    <span class="clock" aria-hidden="true"><b>4<i>:</i>04</b> <span data-i="clock">AM · open</span></span>
     <nav>
+      <button class="btn" id="seatBtn" data-ico="stool" type="button" data-i="seat_btn">Take a seat</button>
       <a class="chip sq" id="xLink" data-ico="x" href="#" target="_blank" rel="noopener" aria-label="X" hidden></a>
       <button class="chip" id="langBtn" type="button">RU</button>
-      <button class="btn chat-btn" id="chatBtn" data-ico="chat" type="button"><span data-i="chats">Chats</span><b id="chatBadge"></b></button>
-      <button class="btn" id="seatBtn" data-ico="stool" type="button" data-i="seat_btn">Take a seat</button>
+      <button class="btn chat-btn" id="chatBtn" data-ico="chat" type="button" aria-expanded="false" aria-controls="chatPanel"><span data-i="chats">Chats</span><b id="chatBadge"></b></button>
     </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="wrap">
+  <section class="hero" id="hero">
+    <div class="wrap hero-copy">
+      <p class="demo-flag" id="demoFlag" data-ico="warn" hidden></p>
+      <p class="kicker"><i></i><span data-i="hero_k">The bar is open · 4:04 AM</span></p>
       <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
-      <button class="btn big seat-big" data-ico="stool" type="button" data-click="seatBtn" data-i="seat_btn">Take a seat</button>
       <p class="sub" data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
+      <div class="hero-cta">
+        <button class="btn big seat-big" data-ico="stool" type="button" data-click="seatBtn">Take a seat</button>
+        <a class="btn ghost big" id="enterLink" href="#room" data-ico="down" data-i="enter_link">Enter the bar</a>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <div class="hero-scene" aria-hidden="true"><i class="sc-shelf"></i><i class="sc-clock"></i><i class="sc-lamp"></i></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="neon" aria-hidden="true">OP<i>E</i>N</div>
+      <div class="hero-keeper" aria-hidden="true"><img src="hero-top.png?v=2" data-live="top" width="264" height="204" alt="" decoding="async" fetchpriority="high"></div>
+      <div class="hero-counter" aria-hidden="true"></div>
+      <div class="rain" aria-hidden="true"></div>
       <div class="ticket">
-        <div class="holder" aria-hidden="true"><img src="hero-top.png?v=2" data-live="top" width="264" height="204" alt="" decoding="async"></div>
         <div class="soon" data-i="soon">COMING SOON</div>
         <div class="ca-box">
           <span class="ca-label" data-i="ca_label">Token address:</span>
-          <span class="ca-value" id="caValue" data-i="ca_soon">later</span>
+          <span class="ca-value" id="caValue" data-i="ca_soon">here, at launch</span>
         </div>
       </div>
     </div>
   </section>
+  <div class="ticker" id="ticker" aria-hidden="true"><div class="ticker-in" id="tickerIn"></div></div>
 
-  <section class="bar-box">
-    <div class="peek" aria-hidden="true"><img src="hero-top.png?v=2" data-live="top" width="264" height="204" alt="" decoding="async"></div>
-    <div class="wrap">
+  <section class="room bar-box" id="room">
+    <div class="wrap room-head" data-rise>
+      <div>
+        <p class="kicker"><i></i><span id="barKicker" data-i="bar_k">The room · live</span></p>
+        <h2 data-i="bar_t">Who's still here</h2>
+      </div>
+      <p class="lead hint" data-i="hint">Hover over anyone to see who they are. Click a person to invite them to a chat. Zoom with + / − and drag to look around.</p>
+    </div>
+    <div class="wrap bar-wrap">
       <div class="awning" aria-hidden="true"></div>
       <div class="bar-scroll">
         <div class="bar-stage" id="barStage">
-          <canvas id="bar" role="img" aria-label="Still Here bar"></canvas>
+          <canvas id="bar" role="img" aria-label="Still Here bar" aria-describedby="guestList"></canvas>
+          <span class="demo-badge" id="demoBadge" aria-hidden="true" hidden>DEMO</span>
           <div class="room-hud">
             <button class="rbtn" id="roomExit" data-ico="close" type="button" aria-label="Leave the bar"></button>
             <div class="room-floor">
@@ -89,17 +116,14 @@
           <button class="chip" data-ico="search" type="submit" data-i="find">Find</button>
         </form>
       </div>
-      <div class="bar-notes">
-        <div class="demo-note" id="demoNote" data-ico="warn" hidden></div>
-        <p class="hint" data-ico="eye" data-i="hint">Hover over anyone to see who they are. Click a person to invite them to a chat. Zoom with + / − and drag to look around.</p>
-      </div>
+      <p class="demo-note" id="demoNote" data-ico="warn" hidden></p>
+      <ul class="sr-only" id="guestList"></ul>
     </div>
   </section>
-  <div class="pave" aria-hidden="true"></div>
 
   <section class="me" id="myCard" hidden>
     <div class="wrap"><div class="tab-paper">
-      <h2 data-i="my_t">Your seat</h2>
+      <div class="me-head"><p class="kicker" data-i="my_k">Your tab</p><h2 data-i="my_t">Your seat</h2></div>
       <canvas class="face" id="myFace" width="34" height="61" aria-hidden="true"></canvas>
       <div>
         <div class="stats">
@@ -133,29 +157,47 @@
     </div></div>
   </section>
 
-  <section class="block">
+  <section class="block how">
     <div class="wrap">
-      <h2 data-i="how_t">How to get a seat</h2>
-      <ol class="steps">
-        <li><div class="shot"><canvas class="scene" data-scene="wallet" aria-hidden="true"></canvas></div><b data-i="how1_t">1. Connect a wallet</b><p data-i="how1">Phantom or Solflare. You sign a free message. No funds move, nothing is approved.</p></li>
-        <li><div class="shot"><canvas class="scene" data-scene="door" aria-hidden="true"></canvas></div><b data-i="how2_t">2. Pass the door check</b><p data-i="how2">Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.</p></li>
-        <li><div class="shot"><canvas class="scene" data-scene="seat" aria-hidden="true"></canvas></div><b data-i="how3_t">3. Pick a nick</b><p data-i="how3">Your pixel character walks into the bar with your nick. Bring friends with your link.</p></li>
+      <div class="sec-head" data-rise>
+        <p class="kicker" data-i="how_k">How to get in</p>
+        <h2 data-i="how_t">Three steps to a stool</h2>
+        <p class="lead" data-i="how_lead">A seat gets you a pixel guest with your nick, a numbered seat, chats with the others and bar coins.</p>
+      </div>
+      <ol class="steps" data-rise>
+        <li><span class="num" aria-hidden="true">01</span><div class="shot"><canvas class="scene" data-scene="wallet" aria-hidden="true"></canvas></div><b data-i="how1_t">Connect a wallet</b><p data-i="how1">Phantom or Solflare. You sign a free message. No funds move, nothing is approved.</p></li>
+        <li><span class="num" aria-hidden="true">02</span><div class="shot"><canvas class="scene" data-scene="door" aria-hidden="true"></canvas></div><b data-i="how2_t">Pass the door check</b><p data-i="how2">Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.</p></li>
+        <li><span class="num" aria-hidden="true">03</span><div class="shot"><canvas class="scene" data-scene="seat" aria-hidden="true"></canvas></div><b data-i="how3_t">Pick a nick</b><p data-i="how3">Your pixel character walks into the bar with your nick. Bring friends with your link.</p></li>
       </ol>
     </div>
   </section>
 
-  <section class="block">
+  <section class="block door">
     <div class="wrap why">
-      <img class="keeper" data-live="door" src="hero-door.png?v=2" width="236" height="284" alt="" loading="lazy" decoding="async">
-      <div class="board">
-        <h2 data-i="why_t">Why the door check?</h2>
-        <ul>
-          <li><i class="ico x2" data-ico="shield" aria-hidden="true"></i><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></li>
-          <li><i class="ico x2" data-ico="lock" aria-hidden="true"></i><b data-i="why2_t">Your wallet stays private</b><p data-i="why2">Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.</p></li>
-          <li><i class="ico x2" data-ico="raccoon" aria-hidden="true"></i><b data-i="why3_t">The barkeep</b><p data-i="why3">The raccoon behind the bar is ours. He's not a guest and never counts as one. He just stays.</p></li>
-        </ul>
+      <div class="why-copy" data-rise>
+        <p class="kicker" data-i="why_k">The door check</p>
+        <h2 data-i="why_t">The raccoon checks wallets, not faces</h2>
+        <p class="lead" data-i="why_lead">To keep people in the bar and bots out, the door has three rules. The check is free and no funds move.</p>
+        <div class="rules" id="rulePlates"></div>
+        <button class="btn big seat-again" data-ico="stool" type="button" data-click="seatBtn">Take a seat</button>
+      </div>
+      <div class="board-box" data-rise>
+        <div class="peeker" aria-hidden="true"><img class="keeper" data-live="door" src="hero-door.png?v=2" width="236" height="284" alt="" loading="lazy" decoding="async"></div>
+        <div class="board">
+          <ul>
+            <li><i class="ico x2" data-ico="shield" aria-hidden="true"></i><b data-i="why1_t">No bots at the bar</b><p data-i="why1">Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.</p></li>
+            <li><i class="ico x2" data-ico="lock" aria-hidden="true"></i><b data-i="why2_t">Your wallet stays private</b><p data-i="why2">Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.</p></li>
+            <li><i class="ico x2" data-ico="raccoon" aria-hidden="true"></i><b data-i="why3_t">The barkeep</b><p data-i="why3">The raccoon behind the bar is ours. He's not a guest and never counts as one. He just stays.</p></li>
+          </ul>
+        </div>
       </div>
     </div>
+  </section>
+
+  <section class="closing" aria-labelledby="endT">
+    <div class="closing-scene" aria-hidden="true"><img class="end-jar" src="tips-jar.png" width="95" height="156" alt="" loading="lazy" decoding="async"><i class="coin"></i></div>
+    <p class="end-t" id="endT" data-i="end_t">The lights are still on.</p>
+    <button class="jar-hit" id="jarHit" type="button" data-click="tipLink" aria-label="Tip jar"></button>
   </section>
 </main>
 
@@ -166,10 +208,10 @@
       <a class="chip" data-ico="x" href="https://x.com/STILL_HERE_BAR" target="_blank" rel="noopener">@STILL_HERE_BAR</a>
       <span class="chip link-soon" data-ico="pill" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
     </div>
-    <div class="legal-links">
+    <nav class="legal-links" aria-label="Legal">
       <a href="terms.html" data-i="l_terms">Terms of use</a><a href="privacy.html" data-i="l_privacy">Privacy</a><a href="rules.html" data-i="l_rules">Bar rules</a>
-    </div>
-    <div class="disclaimer" data-ico="warn" data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</div>
+    </nav>
+    <div class="disclaimer" data-ico="warn"><p data-i="disclaimer">$STILLHERE is a memecoin with no promises of profit. Not financial advice. The team never DMs first and never asks for your seed phrase.</p></div>
   </div>
 </footer>
 
@@ -272,10 +314,10 @@
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=1"></script>
 <script src="bar.js?v=26"></script>
-<script src="app.js?v=37"></script>
-<script src="tips.js?v=2"></script>
-<script src="chat.js?v=20"></script>
+<script src="app.js?v=38"></script>
+<script src="tips.js?v=3"></script>
+<script src="chat.js?v=21"></script>
 <script src="art.js?v=1"></script>
-<script src="hero.js?v=1"></script>
+<script src="hero.js?v=2"></script>
 </body>
 </html>

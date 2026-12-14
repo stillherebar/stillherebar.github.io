@@ -23,6 +23,9 @@
     if (!busyNow) { $('tipPhantom').textContent = t('tips_send', { n: n || '…', w: 'Phantom' }); $('tipSolflare').textContent = t('tips_send', { n: n || '…', w: 'Solflare' }); }
     $('tipPhantom').disabled = $('tipSolflare').disabled = busyNow;
     $('tipNoWallet').hidden = !!(ph || sf || mob);
+    // sums and the amount field only make sense when a wallet can send them; without one: the address, Copy, and the wallet apps (phone)
+    const canSend = !!(ph || sf);
+    $('tipSums').hidden = !canSend; $('tipAmount').parentElement.hidden = !canSend;
     const here = encodeURIComponent(location.origin + location.pathname + '?tips=' + (n || 1)), org = encodeURIComponent(location.origin);
     $('tipOpenPhantom').hidden = $('tipOpenSolflare').hidden = !mob;
     $('tipOpenPhantom').href = 'https://phantom.app/ul/browse/' + here + '?ref=' + org; $('tipOpenSolflare').href = 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + org;
