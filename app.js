@@ -25,9 +25,9 @@ const T = {
     how1_t: 'Connect a wallet', how1: 'Phantom or Solflare. You sign a free message. No funds move, nothing is approved.',
     how2_t: 'Pass the door check', how2: 'Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.',
     how3_t: 'Pick a nick', how3: 'Your pixel character walks into the bar with your nick. Bring friends with your link.',
-    why_t: 'The raccoon checks wallets, not faces',
+    why_t: 'The raccoon checks wallets, not\u00a0faces',
     why1_t: 'No bots at the bar', why1: 'Every person you see here is a real wallet that passed the check. No fake crowds, no inflated numbers.',
-    why2_t: 'Your wallet stays private', why2: 'Other guests see only your nick, seat and $STILLHERE balance. Never your wallet address.',
+    why2_t: 'Your wallet stays private', why2: 'Other guests see only your nick, your seat and, after launch, your $STILLHERE balance. Never your wallet address.',
     why3_t: 'The barkeep', why3: 'The raccoon behind the bar is ours. He\'s not a guest and never counts as one. He just stays.',
     disclaimer: '$STILLHERE is a memecoin with no intrinsic value and no promises of profit. Not financial advice: you can lose everything you put in. Bar coins are internal points with no monetary value. The team never DMs first and never asks for your seed phrase.',
     reg_t: 'Take a seat', reg_intro: 'The door checks that your wallet is real:',
@@ -35,7 +35,7 @@ const T = {
     reg_sign: 'Signing is free and only proves the wallet is yours. No funds move.',
     connect_phantom: 'Connect Phantom', connect_solflare: 'Connect Solflare',
     nick_label: 'Your nick: 3–16 Latin letters, digits, _',
-    balance_note: 'Guests see your nick, seat and $STILLHERE balance, never your wallet address.',
+    balance_note: 'Guests see your nick, seat and (after launch) $STILLHERE balance, never your wallet address.',
     take: 'Take my seat', invited: 'You were invited by seat #{n}.', checking: 'Checking your wallet…',
     tip_seat: 'Seat #{n}', tip_bal: '$STILLHERE: {v}', soon_short: 'soon',
     barkeep1: 'Barkeep raccoon', barkeep2: 'Not a guest. Click to talk.', barkeep3: 'Wipes the same glass since the crash.',
@@ -82,9 +82,9 @@ const T = {
     how1_t: 'Подключи кошелёк', how1: 'Phantom или Solflare. Подписываешь бесплатное сообщение. Деньги не двигаются, ничего не одобряется.',
     how2_t: 'Пройди фейсконтроль', how2: 'Пускаем только настоящие живые кошельки: есть SOL, есть история транзакций, создан не вчера.',
     how3_t: 'Выбери ник', how3: 'Твой пиксельный человечек заходит в бар с твоим ником. Приводи друзей по своей ссылке.',
-    why_t: 'Енот смотрит на кошелёк, а не на лицо',
+    why_t: 'Енот смотрит на кошелёк, а не на\u00a0лицо',
     why1_t: 'В баре нет ботов', why1: 'Каждый человек здесь — настоящий кошелёк, прошедший проверку. Никакой массовки и накрученных цифр.',
-    why2_t: 'Кошелёк остаётся скрытым', why2: 'Другие видят только твой ник, место и баланс $STILLHERE. Адрес кошелька — никогда.',
+    why2_t: 'Кошелёк остаётся скрытым', why2: 'Другие видят только твой ник, место и (после запуска) баланс $STILLHERE. Адрес кошелька — никогда.',
     why3_t: 'Бармен', why3: 'Енот за стойкой — наш. Он не гость и никогда не считается гостем. Он просто остаётся.',
     disclaimer: '$STILLHERE — мемкоин без внутренней ценности и без обещаний прибыли. Не финансовый совет: можно потерять всё вложенное. Монеты бара — внутренние очки без денежной стоимости. Команда никогда не пишет первой и никогда не просит seed-фразу.',
     reg_t: 'Занять место', reg_intro: 'На входе проверяем, что кошелёк настоящий:',
@@ -92,7 +92,7 @@ const T = {
     reg_sign: 'Подпись бесплатная и только доказывает, что кошелёк твой. Деньги не двигаются.',
     connect_phantom: 'Подключить Phantom', connect_solflare: 'Подключить Solflare',
     nick_label: 'Твой ник: 3–16, латиница, цифры, _',
-    balance_note: 'Гости видят ник, место и баланс $STILLHERE. Адрес кошелька — никогда.',
+    balance_note: 'Гости видят ник, место и (после запуска) баланс $STILLHERE. Адрес кошелька — никогда.',
     take: 'Занять моё место', invited: 'Тебя пригласило место #{n}.', checking: 'Проверяем кошелёк…',
     tip_seat: 'Место #{n}', tip_bal: '$STILLHERE: {v}', soon_short: 'скоро',
     barkeep1: 'Бармен-енот', barkeep2: 'Не гость. Нажми, чтобы поговорить.', barkeep3: 'Протирает один и тот же стакан с самого обвала.',
@@ -172,10 +172,10 @@ Object.assign(T.en, {
   open_phantom: 'Open in Phantom', open_solflare: 'Open in Solflare', wallet_ok: 'Wallet connected:',
   e_rejected: 'You cancelled the request in the wallet. Press the button again when ready.',
   e_mobile: 'Could not connect the wallet here. On a phone, open the site in the Phantom browser with the button below.',
-  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', c_exists: 'You already have a chat with this person: open "Chats".', toast_req: '{nick} wants to chat with you', toast_msg: 'New message from {nick}', toast_open: 'Open', l_terms: 'Terms of use', l_privacy: 'Privacy', l_rules: 'Bar rules', agree_html: 'By taking a seat you agree to the <a href="terms.html" target="_blank">Terms</a>, <a href="rules.html" target="_blank">Rules</a> and <a href="privacy.html" target="_blank">Privacy</a>. 18+', ch_transfer: '{nick} sent {to} {n} bar coins', tr_btn: 'Send coins', tr_amount: 'Amount', tr_send: 'Send', tr_have: 'You have {n} bar coins', tr_note: 'Think twice about who you send to: transfers can\'t be undone, and the team never asks for coins.', tr_confirm: 'Send {n} bar coins to {nick}? This can\'t be undone.', c_no_points: 'Not enough bar coins.', c_bad_amount: 'Enter an amount above zero.', snd_on: 'Message sound on', snd_off: 'Message sound off', ph_transfer_in: 'from {nick}', ph_transfer_out: 'to {nick}', ph_bonus: 'bonus from the bar', my_points: 'bar coins', ca_label: 'Token address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are in-bar points. They can\'t be bought or sold and have no money value. They are not the $STILLHERE token. Later they may be used for things inside the bar — we\'ll announce it here.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? Chosen once, the look is random', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
+  mob_alt: 'Or open the site inside the Phantom browser', rules_off: 'test mode: any wallet can take a seat for now', c_exists: 'You already have a chat with this person: open "Chats".', toast_req: '{nick} wants to chat with you', toast_msg: 'New message from {nick}', toast_open: 'Open', l_terms: 'Terms of use', l_privacy: 'Privacy', l_rules: 'Bar rules', agree_html: 'By taking a seat you agree to the <a href="terms.html" target="_blank">Terms</a>, <a href="rules.html" target="_blank">Rules</a> and <a href="privacy.html" target="_blank">Privacy</a>. 18+', ch_transfer: '{nick} sent {to} {n} bar coins', tr_btn: 'Send coins', tr_amount: 'Amount', tr_send: 'Send', tr_have: 'You have {n} bar coins', tr_note: 'Think twice about who you send to: transfers can\'t be undone, and the team never asks for coins.', tr_confirm: 'Send {n} bar coins to {nick}? This can\'t be undone.', c_no_points: 'Not enough bar coins.', c_bad_amount: 'Enter an amount above zero.', snd_on: 'Message sound on', snd_off: 'Message sound off', ph_transfer_in: 'from {nick}', ph_transfer_out: 'to {nick}', ph_bonus: 'bonus from the bar', my_points: 'bar coins', ca_label: 'Address:', ref_hint2: 'Bring a friend with your link: when they take a seat, you get {n} bar coins.', points_note: 'Bar coins are in-bar points. They can\'t be bought or sold and have no money value. They are not the $STILLHERE token. Later they may be used for things inside the bar — we\'ll announce it here.', points_hist: 'Bar coins history', ph_referral: 'friend {nick} took a seat', ph_empty: 'Nothing yet. Bring a friend with your link.', look_label: 'Who are you? Chosen once, the look is random', look_once: 'Choose once: who are you? (your look is picked at random)', look_m: 'Man', look_f: 'Woman', e_look: 'Choose your character: man or woman.', full_on: 'Full screen', full_off: 'Exit full screen', almost: 'Almost there!', step2_hint: 'Last step: {w} opens once more, sign the free message and you come right back. No funds move.', step2: 'Step 2 of 2: confirm sign-in (free, no funds move)', login_phantom: 'Sign in with Phantom', login_solflare: 'Sign in with Solflare', other_wallet: 'Another wallet', sign_btn: 'Confirm sign-in in {w}',
   link_hint: 'The {w} app will open: approve, and it brings you back here.',
   enter_bar: 'Enter the bar', r_me: 'Me', r_keep: 'Barman', r_sound: 'Sound',
-  names: 'All names', waiting: 'Waiting for the wallet…', ca_soon: 'here, at launch', r_sit: 'Sit', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
+  names: 'All names', waiting: 'Waiting for the wallet…', ca_soon: 'only here', r_sit: 'Sit', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
   c_send_fail: 'Not sent: no connection. Press Send again — it will not be posted twice.',
   e_lost: 'Sign-in was interrupted: the wallet sent you back to a different browser or tab. Open the site in Safari or Chrome and try again, or use the Phantom browser.',
   e_wallet_fail: 'The wallet could not finish sign-in. Try again.',
@@ -196,10 +196,10 @@ Object.assign(T.ru, {
   open_phantom: 'Открыть в Phantom', open_solflare: 'Открыть в Solflare', wallet_ok: 'Кошелёк подключён:',
   e_rejected: 'Ты отменил запрос в кошельке. Нажми кнопку ещё раз, когда будешь готов.',
   e_mobile: 'Не получилось подключить кошелёк здесь. На телефоне открой сайт в браузере Phantom кнопкой ниже.',
-  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', c_exists: 'У вас уже есть чат: открой «Чаты».', toast_req: '{nick} хочет с тобой пообщаться', toast_msg: 'Новое сообщение от {nick}', toast_open: 'Открыть', l_terms: 'Условия использования', l_privacy: 'Конфиденциальность', l_rules: 'Правила бара', agree_html: 'Занимая место, ты принимаешь <a href="terms.html" target="_blank">условия</a>, <a href="rules.html" target="_blank">правила</a> и <a href="privacy.html" target="_blank">конфиденциальность</a>. 18+', ch_transfer: '{nick} перевёл {to} {n} монет бара', tr_btn: 'Перевести', tr_amount: 'Сколько', tr_send: 'Перевести', tr_have: 'У тебя {n} монет бара', tr_note: 'Думай, кому переводишь: перевод не отменить, а команда никогда не просит монеты.', tr_confirm: 'Перевести {n} монет бара игроку {nick}? Отменить будет нельзя.', c_no_points: 'Не хватает монет бара.', c_bad_amount: 'Введи сумму больше нуля.', snd_on: 'Звук сообщений включён', snd_off: 'Звук сообщений выключен', ph_transfer_in: 'перевод от {nick}', ph_transfer_out: 'перевод для {nick}', ph_bonus: 'бонус от бара', my_points: 'монет бара', ca_label: 'Адрес монеты:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренние очки бара. Их нельзя купить или продать, у них нет денежной стоимости. Это не токен $STILLHERE. Позже их можно будет использовать внутри бара — объявим здесь.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? Один раз, образ случайный', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
+  mob_alt: 'Или открой сайт в браузере Phantom', rules_off: 'тестовый режим: пока пускаем любой кошелёк', c_exists: 'У вас уже есть чат: открой «Чаты».', toast_req: '{nick} хочет с тобой пообщаться', toast_msg: 'Новое сообщение от {nick}', toast_open: 'Открыть', l_terms: 'Условия использования', l_privacy: 'Конфиденциальность', l_rules: 'Правила бара', agree_html: 'Занимая место, ты принимаешь <a href="terms.html" target="_blank">условия</a>, <a href="rules.html" target="_blank">правила</a> и <a href="privacy.html" target="_blank">конфиденциальность</a>. 18+', ch_transfer: '{nick} перевёл {to} {n} монет бара', tr_btn: 'Перевести', tr_amount: 'Сколько', tr_send: 'Перевести', tr_have: 'У тебя {n} монет бара', tr_note: 'Думай, кому переводишь: перевод не отменить, а команда никогда не просит монеты.', tr_confirm: 'Перевести {n} монет бара игроку {nick}? Отменить будет нельзя.', c_no_points: 'Не хватает монет бара.', c_bad_amount: 'Введи сумму больше нуля.', snd_on: 'Звук сообщений включён', snd_off: 'Звук сообщений выключен', ph_transfer_in: 'перевод от {nick}', ph_transfer_out: 'перевод для {nick}', ph_bonus: 'бонус от бара', my_points: 'монет бара', ca_label: 'Адрес:', ref_hint2: 'Приведи друга по своей ссылке: когда он займёт место, ты получишь {n} монет бара.', points_note: 'Монеты бара — внутренние очки бара. Их нельзя купить или продать, у них нет денежной стоимости. Это не токен $STILLHERE. Позже их можно будет использовать внутри бара — объявим здесь.', points_hist: 'История монет бара', ph_referral: 'друг {nick} занял место', ph_empty: 'Пока пусто. Приведи друга по своей ссылке.', look_label: 'Кто ты? Один раз, образ случайный', look_once: 'Выбери один раз: кто ты? (внешность выпадет случайно)', look_m: 'Мужчина', look_f: 'Девушка', e_look: 'Выбери персонажа: мужчина или девушка.', full_on: 'На весь экран', full_off: 'Выйти из полноэкранного режима', almost: 'Почти готово!', step2_hint: 'Последний шаг: {w} откроется ещё раз — подпиши бесплатное сообщение, и он сразу вернёт тебя сюда. Деньги не двигаются.', step2: 'Шаг 2 из 2: подтверди вход (бесплатно, деньги не двигаются)', login_phantom: 'Войти через Phantom', login_solflare: 'Войти через Solflare', other_wallet: 'Другой кошелёк', sign_btn: 'Подтвердить вход в {w}',
   link_hint: 'Откроется приложение {w}: подтверди, и оно само вернёт тебя сюда.',
   enter_bar: 'Зайти в бар', r_me: 'Я', r_keep: 'Енот', r_sound: 'Звук',
-  names: 'Все ники', waiting: 'Ждём кошелёк…', ca_soon: 'здесь, при запуске', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
+  names: 'Все ники', waiting: 'Ждём кошелёк…', ca_soon: 'только здесь', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
   c_send_fail: 'Не отправлено: нет связи. Нажми «Отправить» ещё раз — дважды не уйдёт.',
   e_lost: 'Вход прервался: кошелёк вернул тебя в другой браузер или вкладку. Открой сайт в Safari или Chrome и попробуй ещё раз, или зайди через браузер Phantom.',
   e_wallet_fail: 'Кошелёк не смог завершить вход. Попробуй ещё раз.',
@@ -217,28 +217,28 @@ Object.assign(T.ru, {
 });
 // the redesign: the window at 4:04, the night-shift ticker, the door check plates, the end of the counter
 Object.assign(T.en, {
-  clock: 'AM · open', hero_k: 'The bar is open · 4:04\u00a0AM', enter_link: 'Enter the bar',
+  clock: 'AM · open', hero_k: 'The bar is open', hero_k2: '· 4:04\u00a0AM', enter_link: 'Enter the bar',
   ticker: ['4:04 AM', 'everyone left', 'the bar is open', 'no bots at the door', 'the raccoon is not a guest. he just stays', 'gm to the ones who stayed', '{n} still here'],
   bar_k: 'The room · live', bar_k_demo: 'The room · demo', bar_t: 'Who\'s still here',
   my_k: 'Your tab', how_k: 'How to get in',
   how_lead: 'A seat gets you your own pixel guest with your nick, a numbered seat, chats with the other guests and bar coins (in-bar points, not the token).',
   why_k: 'The door check', why_lead: 'To keep people in the bar and bots out, the door has three rules. The check is free and no funds move.',
   plate_sol: 'SOL on the wallet', plate_txs: 'transactions', plate_days: 'days of history',
-  end_t: 'The lights are still on.',
-  demo_seat: 'This is the demo: seats are not handed out here. Open the site without “?demo” to take a real seat.',
+  end_t: 'The lights are still\u00a0on.',
+  demo_seat: 'This is the demo: seats are not handed out here. Open the site without “?\u2060demo” to take a real seat.',
   why1_demo: 'Every real guest is a wallet that passed the check. Right now you are looking at the demo: the people in the bar are test characters, not guests.',
   ch_guest_t: 'Chats open with a seat. Until then, the barkeep talks to everyone.'
 });
 Object.assign(T.ru, {
-  clock: 'ночи · открыто', hero_k: 'Бар открыт · 4:04\u00a0ночи', enter_link: 'Войти в бар',
+  clock: 'ночи · открыто', hero_k: 'Бар открыт', hero_k2: '· 4:04\u00a0ночи', enter_link: 'Войти в бар',
   ticker: ['4:04 ночи', 'все ушли', 'бар открыт', 'на входе нет ботов', 'енот не гость, он просто остаётся', 'gm тем, кто остался', 'всё ещё здесь: {n}'],
   bar_k: 'Зал · вживую', bar_k_demo: 'Зал · демо', bar_t: 'Кто ещё здесь',
   my_k: 'Твой счёт', how_k: 'Как попасть внутрь',
   how_lead: 'Место — это твой пиксельный человечек с ником, номер места, чаты с другими гостями и монеты бара (внутренние очки, не токен).',
   why_k: 'Фейсконтроль', why_lead: 'Чтобы в баре сидели люди, а не боты, на входе три правила. Проверка бесплатная, деньги не двигаются.',
   plate_sol: 'SOL на кошельке', plate_txs: 'транзакций', plate_days: 'дней истории',
-  end_t: 'Свет ещё горит.',
-  demo_seat: 'Это демо: места здесь не выдаются. Открой сайт без «?demo», чтобы занять настоящее место.',
+  end_t: 'Свет ещё\u00a0горит.',
+  demo_seat: 'Это демо: места здесь не выдаются. Открой сайт без «?\u2060demo», чтобы занять настоящее место.',
   why1_demo: 'Каждый настоящий гость — кошелёк, прошедший проверку. Сейчас открыто демо: в баре тестовые человечки, а не гости.',
   ch_guest_t: 'Чаты открываются вместе с местом. А с барменом можно говорить всем.'
 });
@@ -629,7 +629,7 @@ function showMobileBox(on) {
   $('openPhantom').href = walletLink('phantom'); $('openSolflare').href = walletLink('solflare');
 }
 function openReg() {
-  setErr('');
+  setErr(''); doorCheck('off');
   const signedIn = !!user;
   $('stepConnect').hidden = signedIn;
   $('stepNick').hidden = !signedIn;
@@ -753,6 +753,26 @@ document.querySelectorAll('.my-look-btn').forEach((b) => b.addEventListener('cli
   const { data } = await sb.rpc('set_look', { p_look: b.dataset.look });
   if (data && data.ok) { me = data; renderMe(); loadFloor(false); }
 }));
+// the door check, shown: while the server checks, every rule waits ("…"); then they light up one by one, ✓ or ✗.
+// Only a picture of the server's answer: the check itself is the server's, nothing here decides anything.
+const DOOR_CODES = ['low_balance', 'few_txs', 'too_new'];
+function doorCheck(state, failCode) {
+  const box = $('checkList'), rl = CONFIG.rules;
+  const rules = [[rl.minSol, 'rule_sol', 'low_balance'], [rl.minTxs, 'rule_txs', 'few_txs'], [rl.minDays, 'rule_days', 'too_new']].filter((r) => r[0]);
+  if (state === 'off' || !rules.length) { box.hidden = true; box.replaceChildren(); return Promise.resolve(); }
+  if (state === 'run' || !box.children.length) {
+    box.replaceChildren(...rules.map(([n, k, code]) => { const li = document.createElement('li'); li.textContent = t(k, { n }); li.dataset.code = code; li.className = 'wait'; return li; }));
+    box.hidden = false;
+    if (state === 'run') return Promise.resolve();
+  }
+  const calmNow = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lis = [...box.children];
+  return new Promise((done) => {
+    lis.forEach((li, i) => setTimeout(() => {
+      li.className = state === 'ok' ? 'pass' : (li.dataset.code === failCode ? 'fail' : 'skip');
+      if (i === lis.length - 1) setTimeout(done, calmNow ? 0 : 320);
+    }, calmNow ? 0 : 140 + i * 160));
+  });
+}
 $('stepNick').addEventListener('submit', async (e) => {
   e.preventDefault();
   setErr('');
@@ -761,20 +781,22 @@ $('stepNick').addEventListener('submit', async (e) => {
   const flat = nick.toLowerCase().replace(/_/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
   if (/^(dev|devs|admin|mod|mods|moder|staff|support|help|official|owner|founder|ceo|barkeep|bartender|barman|raccoon|racoon|enot|stillhere|airdrop|phantom|solflare)/.test(flat) || /(admin|support|official|stillhere|barkeep|raccoon|racoon|moderator|airdrop)/.test(flat)) return setErr(t('e_nick_reserved'));
   if (!regLook) return setErr(t('e_look'));
-  busy(true, 'takeSeat');
+  busy(true, 'takeSeat'); doorCheck('run');
   const ref = storedRef();
   let { data, error } = await sb.rpc('register', { p_nick: nick, p_ref: ref, p_look: regLook });
   if (error && ref) { localStorage.removeItem('sh_ref'); ({ data, error } = await sb.rpc('register', { p_nick: nick, p_ref: null, p_look: regLook })); }
   busy(false);
-  if (error) return setErr(t('e_generic', { m: error.message }));
+  if (error) { doorCheck('off'); return setErr(t('e_generic', { m: error.message })); }
   if (!data || !data.ok) {
     const code = (data && data.error) || 'generic';
+    await doorCheck(DOOR_CODES.includes(code) ? 'fail' : 'off', code);
     return setErr(t('e_' + code, { sol: CONFIG.rules.minSol, txs: CONFIG.rules.minTxs, days: CONFIG.rules.minDays, m: code }));
   }
   setErr('');
+  await doorCheck('ok');
   localStorage.removeItem('sh_ref');
   me = data;
-  renderMe(); closeReg();
+  renderMe(); closeReg(); doorCheck('off');
   await loadFloor(false);
   goFloor(me.floor, me.seat);
   if (Bar.isFull()) { Bar.followMe(); } else $('myCard').scrollIntoView({ behavior: 'smooth' });

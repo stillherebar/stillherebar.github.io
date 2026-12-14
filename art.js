@@ -61,24 +61,26 @@
 
   const SCENES = {
     // 1. a closed shop, a street lamp, a guest with a phone, the wallet sign
-    wallet(R, guest) {
+    wallet(R, guest, f = 0) {
       wall(R, 11, '#0e0a1c', ['#1b1433', '#221843', '#181130'], '#261c46', '#130d26');
       shutter(R, 10, 18, 44, 46); pavement(R, 3); lamp(R, 62); pool(R, 76, 44, '#3a2a4e', '#3a2a4e');
-      neon(R, N_WALLET, 122, 14, '#ff8fc6', '#8a2c6c', '#3d1c4c');
+      neon(R, N_WALLET, 122, 14, f === 3 ? '#ffd6ea' : '#ff8fc6', '#8a2c6c', '#3d1c4c');   // the sign flashes once a loop
       // the cable from the phone to the sign: dots that "run" to the wallet
-      for (let i = 0; i < 9; i++) R(101 + i * 4, [43, 41, 40, 39, 38, 37, 37, 36, 35][i], 2, 1, i % 3 ? '#b03a83' : '#ffb3da');
+      for (let i = 0; i < 9; i++) R(101 + i * 4, [43, 41, 40, 39, 38, 37, 37, 36, 35][i], 2, 1, (i + 3 - f % 3) % 3 ? '#b03a83' : '#ffb3da');   // the light runs to the wallet
       shadow(R, 72, 24); guest(67, 13, 'gm_wagmi', 'm1');
       R(92, 42, 6, 9, '#0b0717'); R(93, 43, 4, 6, '#5be1ff'); R(93, 43, 4, 1, '#ffffff'); R(94, 46, 2, 2, '#ff6fb5');
     },
     // 2. the door: a lamp, the peephole with two eyes, a rope
-    door(R, guest) {
+    door(R, guest, f = 0) {
       wall(R, 12, '#0e0a1c', ['#1b1433', '#221843', '#181130'], '#261c46', '#130d26');
       pavement(R, 5); pool(R, 92, 64, '#4a3040', '#4a3040');
       R(70, 8, 44, 56, '#0b0717'); R(72, 10, 40, 54, '#7a4526'); R(72, 10, 40, 1, '#b8703a'); R(75, 13, 34, 51, '#4a2820');
       for (let x = 80; x < 109; x += 6) R(x, 13, 1, 51, '#3a1d1a');
       R(77, 15, 30, 1, '#6b3a26');
       R(80, 22, 24, 10, '#0b0717'); R(81, 23, 22, 8, '#2c1820');                                    // the slot
-      R(82, 24, 20, 6, '#1a1920'); R(84, 25, 5, 4, '#f3f1f6'); R(95, 25, 5, 4, '#f3f1f6'); R(86, 26, 2, 3, '#0b0717'); R(97, 26, 2, 3, '#0b0717'); R(91, 28, 2, 2, '#111015'); R(86, 26, 1, 1, '#ffffff'); R(97, 26, 1, 1, '#ffffff');
+      R(82, 24, 20, 6, '#1a1920'); if (f === 2) { R(84, 27, 5, 1, '#8478b8'); R(95, 27, 5, 1, '#8478b8'); }      // he blinks
+      else { R(84, 25, 5, 4, '#f3f1f6'); R(95, 25, 5, 4, '#f3f1f6'); R(86 + (f === 3 ? 1 : 0), 26, 2, 3, '#0b0717'); R(97 + (f === 3 ? 1 : 0), 26, 2, 3, '#0b0717'); R(86, 26, 1, 1, '#ffffff'); R(97, 26, 1, 1, '#ffffff'); }
+      R(91, 28, 2, 2, '#111015');
       R(79, 21, 26, 1, '#c9821e'); R(79, 32, 26, 1, '#c9821e');
       R(103, 42, 3, 6, '#ffd23f'); R(103, 47, 3, 1, '#c9821e');
       for (const y of [17, 37, 56]) { R(77, y, 2, 2, '#c9821e'); R(106, y, 2, 2, '#c9821e'); }
@@ -86,11 +88,12 @@
       R(88, 0, 8, 3, '#0b0717'); R(84, 3, 16, 3, '#33255f'); R(86, 6, 12, 2, '#6df09a');            // green lamp: the door is open
       neon(R, N_OPEN, 28, 13, '#6df09a', '#1f7a52', '#153a3c'); neon(R, N_ARROW, 34, 24, '#ffd23f', '#7a4a14', '#3a2440');
       for (const x of [22, 52]) { R(x, 44, 3, 24, '#c9821e'); R(x, 44, 1, 24, '#ffd23f'); R(x - 1, 41, 5, 4, '#ffd23f'); R(x - 2, 68, 7, 2, '#c9821e'); }
-      [[25, 48], [27, 50], [30, 52], [34, 53], [38, 53], [43, 53], [46, 51], [49, 49]].forEach(([x, y]) => { R(x, y, 4, 3, '#b03a83'); R(x, y, 4, 1, '#ff6fb5'); });
+      const sag = f === 1 || f === 2 ? 1 : 0;                                                          // the rope dips: you may pass
+      [[25, 48], [27, 50], [30, 52], [34, 53], [38, 53], [43, 53], [46, 51], [49, 49]].forEach(([x, y], i) => { const d = i > 0 && i < 7 ? sag : 0; R(x, y + d, 4, 3, '#b03a83'); R(x, y + d, 4, 1, '#ff6fb5'); });
       if (!guest.empty) shadow(R, 123, 24); guest(118, 13, 'still_here', 'f2');
     },
     // 3. inside: the counter, a free stool in the light, the guest with a nick over the head
-    seat(R, guest) {
+    seat(R, guest, f = 0) {
       R(0, 0, W, H, '#1a1020'); wall(R, 14, '#140b18', ['#2a1a2a', '#33202e', '#261726'], '#3a2634', '#1d1120');
       R(16, 6, 92, 2, '#b8703a'); R(16, 8, 92, 1, '#4a2820'); R(16, 24, 92, 2, '#b8703a'); R(16, 26, 92, 1, '#4a2820');
       const r = rng(9), cols = ['#3fae7a', '#ffd23f', '#e07a3a', '#5be1ff', '#b9aee0', '#ff6fb5', '#c9821e'];
@@ -105,7 +108,8 @@
       R(70, 72, 36, 6, '#4a2c2a'); R(74, 70, 28, 10, '#4a2c2a');
       stool(R, 78, '#ff5d73', '#ffa0ac');
       R(56, 33, 8, 7, '#ffd23f'); R(56, 32, 8, 2, '#ffffff'); R(64, 35, 2, 1, '#c9821e'); R(65, 36, 1, 3, '#c9821e'); R(64, 38, 2, 1, '#c9821e');
-      shadow(R, 131, 24); guest(126, 15, 'last_call', 'm3');
+      const step = [0, 2, 4, 2][f];                                                                      // a step towards the stool, and back
+      shadow(R, 131 - step, 24); guest(126 - step, 15, 'last_call', 'm3');
       R(0, 0, 4, H, '#0b0717'); R(4, 0, 1, 64, '#4a2820');
       R(120, 3, 47, 11, '#0b0717'); R(121, 4, 45, 9, '#171030');
       label(R, 'your_nick', 124, 5, '#ffd23f');
@@ -122,24 +126,42 @@
     }
   }
 
-  function paint(canvas) {
+  const faces = new Map();      // guest pictures, drawn once and reused by every frame
+  function paint(canvas, f) {
     const name = canvas.dataset.scene; if (!SCENES[name]) return;
     W = +canvas.dataset.w || 176; canvas.width = W; canvas.height = H; canvas.style.width = W * 2 + 'px'; canvas.style.height = H * 2 + 'px';
     const g = canvas.getContext('2d');
     const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const guest = (x, y, nick, look) => {
       if (guest.empty || !root.Bar || !Bar.preview) return;
-      const t = document.createElement('canvas'); t.width = 34; t.height = 61; Bar.preview(t, nick, look); g.drawImage(t, x, y);
+      let t = faces.get(nick);
+      if (!t) { t = document.createElement('canvas'); t.width = 34; t.height = 61; Bar.preview(t, nick, look); faces.set(nick, t); }
+      g.drawImage(t, x, y);
     };
     guest.empty = 'empty' in canvas.dataset;      // data-empty: nobody at the door yet, the visitor is you
-    SCENES[name](R, guest);
+    g.clearRect(0, 0, W, H);
+    SCENES[name](R, guest, f || 0);
+  }
+  // the three step scenes live a little: 4 frames in a loop, only while on screen, never with reduced motion
+  function animate() {
+    if (!window.IntersectionObserver || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const list = [...document.querySelectorAll('.steps canvas[data-scene]')]; if (!list.length) return;
+    const seen = new Set(); let f = 0, timer = null;
+    const tick = () => { f = (f + 1) % 4; for (const c of seen) paint(c, f); };
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else { seen.delete(e.target); paint(e.target, 0); } });
+      if (seen.size && !timer && !document.hidden) timer = setInterval(tick, 420);
+      if (!seen.size && timer) { clearInterval(timer); timer = null; }
+    });
+    list.forEach((c) => io.observe(c));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearInterval(timer); timer = null; } else if (!document.hidden && seen.size && !timer) timer = setInterval(tick, 420); });
   }
   // the raccoon, standing (40 x 72), for the rules board and the empty chat
   function raccoon(canvas) { if (!root.Raccoons) return; const s = Raccoons.build(canvas.dataset.raccoon || 'plain', { arms: true }); canvas.width = s.width; canvas.height = s.height; canvas.getContext('2d').drawImage(s, 0, 0); }
 
   root.PXArt = { SCENES, W, H, paint, raccoon };
   if (typeof document !== 'undefined') {
-    const run = () => { document.querySelectorAll('canvas[data-scene]').forEach(paint); document.querySelectorAll('canvas[data-raccoon]').forEach(raccoon); };
+    const run = () => { document.querySelectorAll('canvas[data-scene]').forEach((c) => paint(c, 0)); document.querySelectorAll('canvas[data-raccoon]').forEach(raccoon); animate(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PXArt;

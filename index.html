@@ -20,9 +20,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="twitter:site" content="@STILL_HERE_BAR">
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="lastcall-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <script src="icons.js?v=3"></script>
 </head>
 <body class="home">
@@ -43,7 +43,7 @@
   <section class="hero" id="hero">
     <div class="wrap hero-copy">
       <p class="demo-flag" id="demoFlag" data-ico="warn" hidden></p>
-      <p class="kicker"><i></i><span data-i="hero_k">The bar is open · 4:04 AM</span></p>
+      <p class="kicker"><i></i><span data-i="hero_k">The bar is open</span><span class="k-time" data-i="hero_k2">· 4:04&nbsp;AM</span></p>
       <h1 data-i="hero_html">Everyone left.<br><span>We're still here.</span></h1>
       <p class="sub" data-i="sub">The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.</p>
       <div class="hero-cta">
@@ -54,16 +54,16 @@
     <div class="hero-stage has-art">
       <div class="hero-scene" aria-hidden="true">
         <img class="hero-art" src="hero-scene.png?v=1" width="720" height="360" alt="" fetchpriority="high">
-        <div class="hero-glow"></div>
-        <div class="neon art">OPEN</div>
+        <img class="hero-glow" src="hero-lamp-glow.png?v=1" width="160" height="120" alt="">
         <div class="hero-keeper"><img src="hero-top.png?v=3" data-live="top" width="264" height="204" alt="" decoding="async"></div>
       </div>
+      <div class="neon art" aria-hidden="true"></div>
       <div class="rain" aria-hidden="true"></div>
       <div class="ticket">
         <div class="soon" data-i="soon">COMING SOON</div>
         <div class="ca-box">
-          <span class="ca-label" data-i="ca_label">Token address:</span>
-          <span class="ca-value" id="caValue" data-i="ca_soon">here, at launch</span>
+          <span class="ca-label" data-i="ca_label">Address:</span>
+          <span class="ca-value" id="caValue" data-i="ca_soon">only here</span>
         </div>
       </div>
     </div>
@@ -261,6 +261,7 @@
         </div>
         <p class="note" id="invitedBy" data-ico="user" hidden></p>
         <p class="note" data-ico="eye" data-i="balance_note">Everyone in the bar will see your nick, seat and $STILLHERE balance. Your wallet address stays hidden.</p>
+        <ul class="check-list" id="checkList" aria-live="polite" hidden></ul>
         <p class="note agree" id="agreeNote"></p>
         <button class="btn" id="takeSeat" data-ico="stool" type="submit" data-i="take">Take my seat</button>
       </form>
@@ -272,7 +273,7 @@
 <div class="modal" id="tipModal" hidden>
   <div class="sheet tips" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
     <button class="close" id="closeTips" data-ico="close" type="button" aria-label="Close"></button>
-    <div class="tip-art" aria-hidden="true"><img src="tips-art.png?v=1" width="416" height="176" alt="" loading="lazy" decoding="async"></div>
+    <div class="tip-art" aria-hidden="true"><img src="tips-art.png?v=2" width="416" height="176" alt="" loading="lazy" decoding="async"></div>
     <div class="in stack">
       <h3 id="tipTitle" data-i="tips_t">Tips for the team</h3>
       <p data-i="tips_intro">Like the bar? Drop something in the jar. It goes straight to the team's Solana wallet.</p>
@@ -321,11 +322,11 @@
 <script src="wallet-link.js?v=3"></script>
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=26"></script>
-<script src="app.js?v=39"></script>
+<script src="bar.js?v=27"></script>
+<script src="app.js?v=40"></script>
 <script src="tips.js?v=3"></script>
 <script src="chat.js?v=21"></script>
-<script src="art.js?v=1"></script>
+<script src="art.js?v=2"></script>
 <script src="hero.js?v=3"></script>
 </body>
 </html>

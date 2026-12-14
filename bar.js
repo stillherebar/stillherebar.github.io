@@ -2095,7 +2095,8 @@
       if (full) {
         const me = mySeat != null ? agents.get(mySeat) : null;
         const portrait = view.clientHeight > view.clientWidth;
-        setZoom(portrait ? 1 : 1.25, me ? me.x : 410, me ? me.y - 14 : 200);
+        // a mouse screen gets the whole hall first (the canvas is letterboxed to 16:9 by CSS); a phone keeps its closer view
+        setZoom(portrait || !COARSE.matches ? 1 : 1.25, me ? me.x : 410, me ? me.y - 14 : 200);
         followMe = !!me; if (opts.onFollow) opts.onFollow(followMe);
       } else { followMe = false; inlineView(); }
     });
