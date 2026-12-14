@@ -22,7 +22,7 @@
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=39">
 <script src="icons.js?v=3"></script>
 </head>
 <body class="home">
@@ -295,6 +295,29 @@
   </div>
 </div>
 
+<!-- games: chess / pong / pool (games.js) -->
+<div class="modal" id="gameModal" hidden>
+  <div class="sheet game-sheet" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <button class="close" id="gameClose" data-ico="close" type="button" aria-label="Close"></button>
+    <div class="in stack">
+      <h3 id="gameTitle">Chess</h3>
+      <p class="game-status" id="gameStatus" role="status" aria-live="polite"></p>
+      <div class="game-stage" id="gameStage">
+        <canvas id="gameCanvas" width="124" height="124"></canvas>
+        <div class="game-promo" id="gamePromo" hidden></div>
+      </div>
+      <div class="game-menu" id="gameMenu"></div>
+      <div class="game-invite" id="gameInvite" hidden>
+        <label for="gameLink" id="gameInvLabel"></label>
+        <div class="game-link"><input id="gameLink" readonly><button class="btn" id="gameCopy" data-ico="copy" type="button">Copy</button></div>
+        <button class="btn ghost" id="gameShare" data-ico="link" type="button" hidden>Share</button>
+      </div>
+      <div class="game-keys" id="gameKeys"></div>
+      <p class="note game-note" id="gameNote" data-ico="info"></p>
+    </div>
+  </div>
+</div>
+
 <div class="chat-toast" id="chatToast" hidden></div>
 <aside class="chat-panel" id="chatPanel" hidden>
   <header class="chat-head">
@@ -322,9 +345,10 @@
 <script src="wallet-link.js?v=3"></script>
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=1"></script>
-<script src="bar.js?v=28"></script>
-<script src="app.js?v=41"></script>
+<script src="bar.js?v=30"></script>
+<script src="app.js?v=43"></script>
 <script src="tips.js?v=3"></script>
+<script src="games.js?v=1"></script>
 <script src="chat.js?v=21"></script>
 <script src="art.js?v=2"></script>
 <script src="hero.js?v=3"></script>

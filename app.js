@@ -303,6 +303,8 @@ Bar.init($('bar'), $('tip'), {
   tipLines: (g) => [g.nick, t('tip_seat', { n: g.seat }), t('tip_bal', { v: g.balance == null ? t('soon_short') : fmt(g.balance) })],
   tipsLines: () => [t('tips_h'), t('tips_hover')],
   onTips: () => window.Tips && window.Tips.open(),
+  gameLines: (k) => (window.Games ? window.Games.lines(k) : [k]),
+  onGame: (k) => { if (window.Games) window.Games.open(k); },
   barkeepLines: () => [t('barkeep1'), t('barkeep2'), t('barkeep3')],
   barkeepSay: () => { const s = t('say'); return s[Math.floor(Math.random() * s.length)]; },
   welcome: (nick) => t('welcome', { nick }),

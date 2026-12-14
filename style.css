@@ -451,6 +451,30 @@ body.modal-open { overflow: hidden; }
 .tips [hidden] { display: none; }
 .tip-addr code { font-size: 16px; line-height: 24px; }
 
+/* games */
+/* ========== 18b. games: chess, PONG, pool (games.js). The board is drawn on a small canvas and scaled by whole pixels ========== */
+.sheet.game-sheet { width: min(608px, 100%); --ln: var(--cyan); }
+#gameModal[data-game="pool"] .game-sheet, #gameModal[data-game="pong"] .game-sheet { width: min(816px, 100%); }
+.game-sheet .in { gap: 10px; }
+.game-sheet h3 { margin: 0 44px 0 0; color: var(--cyan); }
+.game-status { min-height: 24px; color: var(--cream); font-weight: 700; }
+.game-stage { position: relative; display: flex; justify-content: center; padding: 8px; background: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+#gameCanvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (hover: hover) and (pointer: fine) { #gameCanvas { cursor: var(--cur-hand); } }
+.game-promo { position: absolute; inset: auto 8px 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 8px 12px; background: var(--panel);
+  box-shadow: 0 -2px 0 var(--yellow), 0 2px 0 var(--yellow), -2px 0 0 var(--yellow), 2px 0 0 var(--yellow); }
+.game-promo p { flex: 1 1 100%; text-align: center; color: var(--yellow); font-weight: 700; }
+.game-menu, .game-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-menu .btn, .game-keys .btn { flex: 1 1 200px; }
+.game-menu .note { flex: 1 1 100%; }
+.game-keys:empty { display: none; }
+.game-invite { display: grid; gap: 8px; padding: 10px 12px 12px; background: var(--ink); }
+.game-invite label { color: var(--muted); }
+.game-link { display: flex; gap: 8px; align-items: center; }
+.game-link input { flex: 1; color: var(--yellow); }
+.game-note { min-height: 24px; }
+@media (max-width: 480px) { .game-sheet .in { padding: 14px 12px 16px; } .game-stage { padding: 4px; } }
+
 /* ========== 19. chats ========== */
 .chat-panel { position: fixed; z-index: 40; right: max(20px, var(--sar)); bottom: max(26px, var(--sab)); display: flex; flex-direction: column;
   width: min(416px, calc(100vw - 24px)); height: min(600px, calc(100vh - 104px)); height: min(600px, calc(100dvh - 104px)); }

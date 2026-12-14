@@ -1781,6 +1781,7 @@
     if (!slowMode) g.drawImage(scene.veil, 0, 0, W, H);
     drawAir(g);
     drawEmotes(g);
+    if (gameHit(hover)) hotRing(g, GAMEHOT[gameHit(hover)]);
     if (me) arrow(g, me, bob, '#ffd32a');
     if (foc && foc !== me) arrow(g, foc, bob, '#00d2ff');
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1923,7 +1924,19 @@
     }
     if (!best && wx >= JAR.x - 3 && wx <= JAR.x + JAR.w + 3 && wy >= JAR.y - 4 && wy <= JAR.y + JAR.h + 3) return 'tips';
     if (!best && Math.abs(wx - keep.x) < 11 && wy >= 76 && wy <= 112) return 'barkeep';
+    if (!best && opts.onGame) for (const k in GAMEHOT) { const r = GAMEHOT[k]; if (wx >= r[0] && wx <= r[2] && wy >= r[1] && wy <= r[3]) return 'game:' + k; }
     return best;
+  }
+  // games: the chess table, the PONG machine, the pool table (games.js opens them); a gold frame on hover
+  const GAMEHOT = { chess: [Scene.LOW.x - 14, Scene.LOW.y - 19, Scene.LOW.x + 15, Scene.LOW.y + 3], pong: [548, 44, 573, 105], pool: [POOL.x - 4, POOL.y - 3, POOL.x + POOL.w + 4, POOL.y + POOL.h + 10] };
+  const gameHit = (h) => typeof h === 'string' && h.startsWith('game:') ? h.slice(5) : null;
+  function hotRing(g, r) {
+    if (!r) return;
+    const [x0, y0, x1, y1] = r, L = 4;
+    for (const [c, o] of [[OUT, 0.5], ['#ffd23f', 0]]) {
+      g.fillStyle = c;
+      for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { g.fillRect(sx > 0 ? x + o : x - L + o, y + o - (sy > 0 ? 0 : 1), L, 1); g.fillRect(x + o - (sx > 0 ? 0 : 1), sy > 0 ? y + o : y - L + o, 1, L); }
+    }
   }
   const touches = new Map();
   let pinch = null, gestureUsed = false;
@@ -1976,6 +1989,7 @@
       const st = tapStart; tapStart = null;
       if (!st || st.id !== e.pointerId || Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10 || performance.now() - st.t > 500) return;
       const [wx, wy] = toWorld(e), hit = pick(wx, wy);
+      if (gameHit(hit) && opts.onGame) { opts.onGame(gameHit(hit)); return; }
       if (opts.onPreviewTap) opts.onPreviewTap(hit && hit.g ? hit.g : null, hit === 'barkeep', hit === 'tips');
       return;
     }
@@ -1989,13 +2003,14 @@
     hover = hit; pointer = { x: e.clientX, y: e.clientY };
     if (hit === 'barkeep') { keepQueue({ act: 'wave', t: 1.6 }); if (!keep.orders.length && keep.act !== 'walk') keep.t = 0; if (opts.onBarkeep) opts.onBarkeep(); else if (opts.barkeepSay) keepSay(opts.barkeepSay()); }
     if (hit === 'tips' && opts.onTips) { hover = null; renderTip(); opts.onTips(); return; }
+    if (gameHit(hit) && opts.onGame) { hover = null; renderTip(); opts.onGame(gameHit(hit)); return; }
     if (opts.onSelect) opts.onSelect(hit && hit.g ? hit.g : null, e.clientX, e.clientY);
     renderTip();
   }
   function renderTip() {
     if (!tip) return;
     if (!hover || !pointer || drag) { tip.hidden = true; return; }
-    const lines = hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
+    const lines = gameHit(hover) && opts.gameLines ? opts.gameLines(gameHit(hover)) : hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
     tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 0) d.className = 'tip-title'; return d; }));
     tip.hidden = false;
     const x = Math.max(6, Math.min(pointer.x + 14, window.innerWidth - tip.offsetWidth - 6));
