@@ -1,7 +1,7 @@
 // Still Here: page logic. Everything you may need to change is in CONFIG.
 const CONFIG = {
   aiBarkeep: false,          // true after the "raccoon" server function has its API key (see supabase/functions/raccoon)
-  xLink: '',   // new X link (empty = button hidden)
+  xLink: 'https://x.com/STILL_HERE_BAR',   // official X (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
   tipAddress: '9ohwgzmQ2zFLRezJEZKJzybe3TWUZWWwDZCL6eYs1ABi',   // the team's Solana wallet for tips (empty = tips are closed)
@@ -141,7 +141,7 @@ Object.assign(T.en, {
   bk_safety: 'Never share your seed phrase. The team never DMs first. Links and wallet addresses are blocked in chats.',
   bk_music: 'Press the note button in the corner of the bar. The music is made right here in code, so it belongs to no one else.',
   bk_who: 'I\'m the raccoon behind the bar. Everyone left after the party. I stayed. Someone has to.',
-  bk_links: 'Our X link will show up at the top of the site soon. No Telegram: the community lives right here in the bar.',
+  bk_links: 'Our only X is @STILL_HERE_BAR, the link is at the top and bottom of the site. No Telegram: the community lives right here in the bar.',
   bk_hi: 'gm! Still here? Good. Pull up a stool.',
   bk_misc: ['Hmm. I\'m just a raccoon, but I\'m listening.', 'The chart is red, the beer is cold. Life is fine.', 'Everyone left. Not you. Respect.', 'Ask me about the launch, the address or a beer.'],
   demo_tag: 'demo', demo_note: 'DEMO: a test character answers with random lines. Nothing is sent anywhere.',
@@ -161,7 +161,7 @@ Object.assign(T.ru, {
   bk_safety: 'Никому не давай seed-фразу. Команда никогда не пишет первой. Ссылки и адреса кошельков в чатах запрещены.',
   bk_music: 'Нажми кнопку с нотой в углу бара. Музыка сочиняется прямо в коде, поэтому она ничья, кроме нашей.',
   bk_who: 'Я енот за стойкой. После вечеринки все ушли. Я остался. Кто-то же должен.',
-  bk_links: 'Ссылка на наш X скоро появится вверху сайта. Телеграма не будет: сообщество — здесь, в баре.',
+  bk_links: 'Наш единственный X — @STILL_HERE_BAR, ссылка вверху и внизу сайта. Телеграма не будет: сообщество — здесь, в баре.',
   bk_hi: 'gm! Всё ещё здесь? Отлично. Присаживайся.',
   bk_misc: ['Хм. Я просто енот, но я тебя слушаю.', 'График красный, пиво холодное. Жизнь нормальная.', 'Все ушли. Но не ты. Уважаю.', 'Спроси меня про запуск, адрес монеты или закажи пиво.'],
   demo_tag: 'демо', demo_note: 'ДЕМО: тестовый человечек отвечает случайными фразами. Ничего никуда не отправляется.',
