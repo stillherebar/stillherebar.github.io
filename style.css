@@ -226,7 +226,7 @@ html[lang="ru"] .hero h1 span { text-wrap: balance; }
 .soon { position: absolute; right: 28px; top: -14px; padding: 0 8px; font-weight: 700; font-size: 16px; line-height: 24px; letter-spacing: 2px; color: #9c2340; background: var(--paper);
   box-shadow: 0 0 0 2px #9c2340, 0 4px 0 2px rgba(7, 5, 13, .5); }   /* a stamp: the tag itself carries the address */
 .ca-box { display: block; line-height: 24px; text-wrap: balance; }
-@media (min-width: 641px) { .ca-label { display: block; } }   /* label on one line, the address on the next */
+@media (min-width: 641px) { .ca-label { display: block; } .ca-value { white-space: nowrap; font-size: 14px; letter-spacing: -.2px; } }   /* label on one line, the whole address on the next (2 lines fit the tag) */
 html[lang="en"] .ca-label { display: block; }                   /* the English address fits one line even on a phone */
 .ca-value { font-weight: 700; }
 
