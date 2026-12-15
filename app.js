@@ -183,7 +183,7 @@ Object.assign(T.en, {
   enter_bar: 'Enter the bar', r_me: 'Me', r_keep: 'Barman', r_sound: 'Sound',
   names: 'All names', waiting: 'Waiting for the wallet…', ca_soon: 'only here, at launch', r_sit: 'Sit', stay: 'Cancel', ch_safety_s: 'Never share your seed phrase', hint_touch: 'Tap the bar to walk in. Inside, tap people to meet them.',
   c_send_fail: 'Not sent: no connection. Press Send again — it will not be posted twice.',
-  e_lost: 'Phantom opened a new tab, and it does not remember your sign-in. Press the yellow key: the bar opens right inside Phantom, where sign-in works in one go.', mob_main: 'Open the bar in Phantom',
+  e_lost: 'Phantom opened a new tab, and it does not remember your sign-in. Press the yellow key: the bar opens right inside Phantom, where sign-in works in one go.', mob_main: 'Open the bar in Phantom', lost_t: 'One more step',
   e_wallet_fail: 'The wallet could not finish sign-in. Try again.',
   e_inapp: 'This in-app browser (X, Telegram…) loses the sign-in when the wallet sends you back. Open this page in Safari or Chrome (⋯ → Open in browser), or open it inside the Phantom browser below.',
   e_offline: 'Could not reach the bar server. Check your connection and reload the page.',
@@ -207,7 +207,7 @@ Object.assign(T.ru, {
   enter_bar: 'Зайти в бар', r_me: 'Я', r_keep: 'Енот', r_sound: 'Звук',
   names: 'Все ники', waiting: 'Ждём кошелёк…', ca_soon: 'только здесь, при запуске', r_sit: 'Сесть', stay: 'Отмена', ch_safety_s: 'Никому не давай seed-фразу', hint_touch: 'Нажми на бар, чтобы зайти. Внутри нажимай на людей, чтобы познакомиться.',
   c_send_fail: 'Не отправлено: нет связи. Нажми «Отправить» ещё раз — дважды не уйдёт.',
-  e_lost: 'Phantom открыл новую вкладку, а она не помнит твой вход. Нажми жёлтую кнопку: бар откроется прямо в Phantom, там вход проходит сразу.', mob_main: 'Открыть бар в Phantom',
+  e_lost: 'Phantom открыл новую вкладку, а она не помнит твой вход. Нажми жёлтую кнопку: бар откроется прямо в Phantom, там вход проходит сразу.', mob_main: 'Открыть бар в Phantom', lost_t: 'Остался один шаг',
   e_wallet_fail: 'Кошелёк не смог завершить вход. Попробуй ещё раз.',
   e_inapp: 'Встроенный браузер (X, Telegram…) теряет вход, когда кошелёк возвращает тебя обратно. Открой страницу в Safari или Chrome (⋯ → Открыть в браузере) или в браузере Phantom ниже.',
   e_offline: 'Не получается связаться с сервером бара. Проверь интернет и обнови страницу.',
@@ -701,6 +701,7 @@ function openReg() {
   showMobileBox(isMobile && noProvider && !linked);
   // the wallet came back to a tab that remembers nothing (a private tab, a page inside another app): the way that always works goes first
   const lost = isMobile && noProvider && !!linkState && linkState.state === 'lost';
+  if (lost) $('regTitle').textContent = t('lost_t');
   $('openPhantom').className = lost ? 'btn' : 'small-link';
   $('openPhantom').textContent = t(lost ? 'mob_main' : 'mob_alt');
   $('stepConnect').classList.toggle('lost', lost);
