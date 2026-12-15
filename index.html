@@ -22,7 +22,7 @@
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 <script src="icons.js?v=4"></script>
 </head>
 <body class="home">
@@ -248,6 +248,8 @@
       </div>
       <form id="stepNick" class="stack" hidden>
         <p class="ok" id="walletOk"></p>
+        <p class="note" data-ico="stool" data-i="reg_other">This wallet has no seat yet. Already have one? Switch to that account in your wallet and sign in again.</p>
+        <button class="btn ghost" id="otherWallet" type="button" data-i="other_wallet">Another wallet</button>
         <div class="field">
           <label for="nickInput" data-i="nick_label">Your nick (3–16 letters, numbers or _)</label>
           <input id="nickInput" maxlength="16" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -353,11 +355,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js" integrity="sha384-05+sicyRJQ56XpL4U9HJ8YbtSzFDvAg7apPKOGV6A0JsAJKFM68jp5oLnUjG5mEp" crossorigin="anonymous"></script>
-<script src="wallet-link.js?v=3"></script>
+<script src="wallet-link.js?v=4"></script>
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=2"></script>
 <script src="bar.js?v=32"></script>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 <script src="tips.js?v=3"></script>
 <script src="games.js?v=3"></script>
 <script src="chat.js?v=23"></script>

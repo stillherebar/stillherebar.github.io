@@ -419,6 +419,7 @@ body.modal-open { overflow: hidden; }
 #stepConnect.linked > p, #stepConnect.linked > ul { display: none; }
 .big-ok { font-weight: 700; }
 #signBtn, #takeSeat, #connectPhantom { min-height: 48px; padding-top: 10px; padding-bottom: 14px; }
+#signBtn, #linkReset, #otherWallet { white-space: normal; line-height: 24px; }   /* long Russian words on a narrow phone */
 /* registration: everything in one view, the last key always in reach */
 .sheet:has(#stepNick:not([hidden])) h3 { margin-bottom: 4px; }
 #stepNick { gap: 10px; }

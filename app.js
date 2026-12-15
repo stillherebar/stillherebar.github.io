@@ -149,7 +149,7 @@ Object.assign(T.en, {
   demo_tag: 'demo', demo_note: 'DEMO: a test character answers with random lines. Nothing is sent anywhere.',
   demo_lines: ['gm!', 'still here 🫡', 'anyone knows when launch?', 'been here since the crash', 'one more beer?', 'this bar is cozy', 'lol same', 'HODL 💎'],
   ch_invited: 'You invited {nick}…', ch_empty_guest: 'Take a seat to chat with real people. The barkeep is here for everyone.',
-  you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off',
+  you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off', reg_other: 'This wallet has no seat yet. Already have one? Switch to that account in your wallet and sign in again.',
   ad_t: 'Advertisement', ad_h: 'Click to open {site}', juke_t: 'Jukebox', juke_intro: 'Pick a track. Every song here is ours: written and played right in code.', juke_stop: 'Stop the music', juke_hover: 'Click to pick a track', juke_now: 'playing'
 });
 Object.assign(T.ru, {
@@ -170,7 +170,7 @@ Object.assign(T.ru, {
   demo_tag: 'демо', demo_note: 'ДЕМО: тестовый человечек отвечает случайными фразами. Ничего никуда не отправляется.',
   demo_lines: ['gm!', 'всё ещё здесь 🫡', 'кто знает, когда запуск?', 'я тут с самого обвала', 'ещё по пиву?', 'уютный бар', 'ахах, тоже', 'HODL 💎'],
   ch_invited: 'Ты позвал {nick}…', ch_empty_guest: 'Займи место, чтобы общаться с живыми людьми. Бармен доступен всем.',
-  you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена',
+  you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена', reg_other: 'У этого кошелька ещё нет места. Уже регистрировался? Выбери в кошельке тот аккаунт и войди снова.',
   ad_t: 'Реклама', ad_h: 'Нажми, чтобы открыть {site}', juke_t: 'Музыкальный автомат', juke_intro: 'Выбери мелодию. Все песни тут наши: сочинены и играют прямо в коде.', juke_stop: 'Выключить музыку', juke_hover: 'Нажми, чтобы выбрать мелодию', juke_now: 'играет'
 });
 Object.assign(T.en, {
@@ -634,6 +634,7 @@ function setErr(s, info) { $('regErr').textContent = s || ''; $('regErr').classL
 const STATEMENT = 'Take a seat at the Still Here bar. This signature only proves you own this wallet. It is free and moves no funds.';
 let linkState = null;
 $('signBtn').addEventListener('click', () => { if ($('signBtn').disabled) return; $('signBtn').disabled = true; setTimeout(() => { $('signBtn').disabled = false; }, 4000); setErr(t('link_hint', { w: WalletLink.name(linkState && linkState.kind) }), true); try { WalletLink.sign(STATEMENT); } catch (e) { setErr(t('e_lost')); } });
+$('otherWallet').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); user = null; WalletLink.reset(); linkState = null; localStorage.removeItem('sh_wallet'); openReg(); });
 $('linkReset').addEventListener('click', () => { WalletLink.reset(); linkState = null; openReg(); });
 // returning from the wallet app (phone): finish connecting / signing
 async function resumeWalletLink() {
@@ -642,6 +643,7 @@ async function resumeWalletLink() {
   linkState = r;
   if (r.state === 'none') return;
   if (r.state === 'connected') { openReg(); return; }
+  if (r.state === 'lost') { linkState = null; if (user) return; openReg(); setErr(t('e_lost')); return; }
   if (r.state === 'error') {
     if (r.step === 'sign' && r.address) linkState = { state: 'connected', address: r.address, kind: r.kind };   // M2: cancel at step 2 keeps step 2
     openReg(); setErr(r.rejected ? t('e_rejected') : t('e_wallet_fail')); return;
@@ -650,7 +652,7 @@ async function resumeWalletLink() {
     const { error } = await sb.auth.signInWithWeb3({ chain: 'solana', message: r.message, signature: r.signature });
     linkState = null;
     if (!error) localStorage.setItem('sh_wallet', r.address);
-    if (error) { openReg(); setErr(t('e_wallet_fail')); }
+    if (error) { openReg(); setErr(t('e_wallet_fail') + ' (' + (error.message || error.code || '?') + ')'); }
   }
 }
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

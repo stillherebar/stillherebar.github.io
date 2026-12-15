@@ -97,7 +97,7 @@
     const step = s ? (s.step === 'sign' && s.message ? 'sign' : s.step) : null;
     const keep = new URLSearchParams(); if (p.get('ref')) keep.set('ref', p.get('ref'));
     history.replaceState(null, '', base() + (keep.toString() ? '?' + keep : ''));
-    if (!s || !step) return { state: 'none' };      // nothing pending: ignore whatever is in the link
+    if (!s || !step) return { state: p.has('data') && p.has('nonce') ? 'lost' : 'none' };      // a wallet's answer, but this browser did not ask: the wallet came back to another browser or tab
     if (p.get('errorCode') || p.get('errorMessage')) {
       const msg = p.get('errorMessage') || p.get('errorCode');
       if (step === 'connect') clear();
