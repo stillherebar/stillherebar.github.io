@@ -727,7 +727,7 @@
     const up = (e) => { if (!down) return; down = false; if (S.game && S.game.up) { const [x, y] = toArt(e); S.game.up(x, y); } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     $g('gameClose').addEventListener('click', close);
-    $g('gameModal').addEventListener('click', (e) => { if (e.target === $g('gameModal')) close(); });
+    // no close on a click outside and none on Escape: a slip of the mouse must not end a game. Only the cross closes it.
     $g('gameCopy').addEventListener('click', copyLink);
     $g('gameShare').addEventListener('click', () => { if (navigator.share) navigator.share({ title: 'Still Here', text: tx('share_text', { game: tx(S.type) }), url: link() }).catch(() => {}); });
     window.addEventListener('resize', () => { if (isOpen()) fit(); });
@@ -735,7 +735,7 @@
     const kmap = { ArrowUp: 'up', w: 'up', W: 'up', 'ц': 'up', ArrowDown: 'down', s: 'down', S: 'down', 'ы': 'down' };
     window.addEventListener('keydown', (e) => {
       if (!isOpen()) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return; }
       const k = kmap[e.key];
       if (k && S.game && S.game.key && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); e.stopPropagation(); S.game.key(k, true); }
     }, true);

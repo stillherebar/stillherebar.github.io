@@ -6,7 +6,11 @@ const CONFIG = {
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
   tipAddress: '9ohwgzmQ2zFLRezJEZKJzybe3TWUZWWwDZCL6eYs1ABi',   // the team's Solana wallet for tips (empty = tips are closed)
   rules: { minSol: 0.035, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
-  pollMs: 45000
+  pollMs: 45000,
+  // Ads on the dance floor, one every 3-5 minutes, in turn. lines: up to 4 short lines (latin letters, digits, . : ! ? - % + /), url: where a click leads (https only).
+  ads: [
+    { lines: ['YOUR AD', 'COULD BE', 'HERE'], url: 'https://x.com/STILL_HERE_BAR' }
+  ]
 };
 const PER_FLOOR = 100;
 
@@ -146,7 +150,7 @@ Object.assign(T.en, {
   demo_lines: ['gm!', 'still here 🫡', 'anyone knows when launch?', 'been here since the crash', 'one more beer?', 'this bar is cozy', 'lol same', 'HODL 💎'],
   ch_invited: 'You invited {nick}…', ch_empty_guest: 'Take a seat to chat with real people. The barkeep is here for everyone.',
   you: 'You', p_demo_invite: 'Invite to chat (demo)', sound_on: 'Music on', sound_off: 'Music off',
-  juke_t: 'Jukebox', juke_intro: 'Pick a track. Every song here is ours: written and played right in code.', juke_stop: 'Stop the music', juke_hover: 'Click to pick a track', juke_now: 'playing'
+  ad_t: 'Advertisement', ad_h: 'Click to open {site}', juke_t: 'Jukebox', juke_intro: 'Pick a track. Every song here is ours: written and played right in code.', juke_stop: 'Stop the music', juke_hover: 'Click to pick a track', juke_now: 'playing'
 });
 Object.assign(T.ru, {
   bk_note_ai: 'Енот — бот на ИИ: он может ошибаться, никогда не просит ключи и не даёт финансовых советов.',
@@ -167,7 +171,7 @@ Object.assign(T.ru, {
   demo_lines: ['gm!', 'всё ещё здесь 🫡', 'кто знает, когда запуск?', 'я тут с самого обвала', 'ещё по пиву?', 'уютный бар', 'ахах, тоже', 'HODL 💎'],
   ch_invited: 'Ты позвал {nick}…', ch_empty_guest: 'Займи место, чтобы общаться с живыми людьми. Бармен доступен всем.',
   you: 'Ты', p_demo_invite: 'Позвать в чат (демо)', sound_on: 'Музыка включена', sound_off: 'Музыка выключена',
-  juke_t: 'Музыкальный автомат', juke_intro: 'Выбери мелодию. Все песни тут наши: сочинены и играют прямо в коде.', juke_stop: 'Выключить музыку', juke_hover: 'Нажми, чтобы выбрать мелодию', juke_now: 'играет'
+  ad_t: 'Реклама', ad_h: 'Нажми, чтобы открыть {site}', juke_t: 'Музыкальный автомат', juke_intro: 'Выбери мелодию. Все песни тут наши: сочинены и играют прямо в коде.', juke_stop: 'Выключить музыку', juke_hover: 'Нажми, чтобы выбрать мелодию', juke_now: 'играет'
 });
 Object.assign(T.en, {
   mob_note: 'On a phone you take your seat inside the wallet app: the site opens in the Phantom (or Solflare) browser, you connect there and take your seat. Later open the site through that same browser: your seat is there. In Safari you can watch the bar, but without signing in.',
@@ -307,6 +311,9 @@ Bar.init($('bar'), $('tip'), {
   onTips: () => window.Tips && window.Tips.open(),
   jukeLines: () => [t('juke_t'), t('juke_hover')],
   onJuke: () => openJuke(),
+  ads: CONFIG.ads.filter((a) => /^https:\/\//.test(a.url)),
+  adLines: (a) => [t('ad_t'), t('ad_h', { site: new URL(a.url).host })],
+  onAd: (a) => window.open(a.url, '_blank', 'noopener,noreferrer'),
   gameLines: (k) => (window.Games ? window.Games.lines(k) : [k]),
   onGame: (k) => { if (window.Games) window.Games.open(k); },
   barkeepLines: () => [t('barkeep1'), t('barkeep2'), t('barkeep3')],
@@ -892,3 +899,4 @@ if (sb) {
     setTimeout(loadMe, 0);
   });
 }
+if (new URLSearchParams(location.search).get('ad') === '1') Bar.showAd();   // a quick look at the dance floor ad

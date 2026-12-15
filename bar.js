@@ -773,7 +773,7 @@
     return S;
   }
 
-  window.Scene = { build, JAR, drawJar, text, textC, textW, P, DANCE, POOL, FOOS, TABLES, BARRELS, BLOCKS, SPOTS, WIN, JUKE, ARCADES, SPEAKERS, PARTY, LOW, BALL, BEAM, BULBS, EMOTES, ell, pen, rf, mix, make };
+  window.Scene = { build, JAR, drawJar, text, textC, textW, P, DANCE, POOL, FOOS, TABLES, BARRELS, BLOCKS, SPOTS, WIN, JUKE, ARCADES, SPEAKERS, PARTY, LOW, BALL, BEAM, BULBS, EMOTES, ell, pen, rf, mix, make, FONT };
 })();
 
 /* Still Here: the pixel bar. Everything is drawn in code, no image files.
@@ -1676,6 +1676,43 @@
     }
   }
   const P_PINK = '#ff6fb5';
+
+  // ---------- an ad on the dance floor ----------
+  // Every 3-5 minutes the floor turns into a LED screen for a while. The ads come from CONFIG.ads in app.js: { lines: ['UP TO', 'FOUR LINES'], url }.
+  const AD = { at: 60, on: null, t0: 0, n: 0, style: 0, show: 24 }, AD_HUES = [['#ffd23f', '#fff0a3'], ['#ff6fb5', '#ffd0e8'], ['#5be1ff', '#d6f8ff']];
+  function adBuild(ad) {
+    const D = DANCE, font = Scene.FONT, lines = ad.lines.slice(0, 4).map((l) => String(l).toUpperCase()), wide = (l) => [...l].reduce((n, ch) => n + (font[ch] || font[' '])[0].length + 1, -1);
+    const s = Math.max(1, Math.min(6, Math.floor((D.w - 24) / Math.max(...lines.map(wide))), Math.floor((D.h - 32) / (lines.length * 7 - 2)))), top = Math.round((D.h - (lines.length * 7 - 2) * s) / 2), cells = [];
+    lines.forEach((l, j) => {
+      let x = Math.round((D.w - wide(l) * s) / 2);
+      for (const ch of l) { const a = font[ch] || font[' ']; a.forEach((row, r) => [...row].forEach((v, i) => { if (v === '1') cells.push({ x: x + i * s, y: top + (j * 7 + r) * s, j }); })); x += (a[0].length + 1) * s; }
+    });
+    const lamp = (g, c, x, y) => { const h = AD_HUES[c.j % 3], o = s > 2 ? 0.5 : 0; g.fillStyle = h[0]; g.fillRect(x + o, y + o, s - o * 2, s - o * 2); if (s > 3) { g.fillStyle = h[1]; g.fillRect(x + 1.5, y + 1.5, s - 3, s - 3); } };
+    const back = Scene.make(D.w, D.h, (g) => {
+      g.fillStyle = '#0d0818'; g.fillRect(0, 0, D.w, D.h); g.fillStyle = '#1c1238'; for (let y = 8; y < D.h - 8; y += 4) for (let x = 8; x < D.w - 8; x += 4) g.fillRect(x + 1, y + 1, 2, 2);
+      for (const c of cells) { g.fillStyle = '#0d0818'; g.fillRect(c.x - 1.5, c.y - 1.5, s + 3, s + 3); }
+      g.fillStyle = '#8a7fb8'; const tag = 'AD'; let x = D.w - 18; for (const ch of tag) { font[ch].forEach((row, r) => [...row].forEach((v, i) => { if (v === '1') g.fillRect(x + i, D.h - 14 + r, 1, 1); })); x += 4; }
+    });
+    return { ad, s, cells, lamp, back, full: Scene.make(D.w, D.h, (g) => cells.forEach((c) => lamp(g, c, c.x, c.y))) };
+  }
+  function adTick() {
+    if (AD.on) { if (time - AD.t0 < AD.show) return true; AD.on = null; AD.at = time + 180 + Math.random() * 120; if (hover === 'ad') { hover = null; renderTip(); } return false; }
+    const ads = opts.ads || []; if (!ads.length || time < AD.at) return false;
+    AD.on = adBuild(ads[AD.n++ % ads.length]); AD.t0 = time; AD.style = (AD.style + 1 + Math.floor(Math.random() * 2)) % 3;      // never the same entrance twice in a row
+    return true;
+  }
+  function drawAd(g) {
+    const D = DANCE, A = AD.on, t = time - AD.t0, left = AD.show - t, p = Math.min(1, t / 1.6, left / 0.8);
+    g.drawImage(A.back, D.x, D.y, D.w, D.h);
+    if (CALM || p >= 1) g.drawImage(A.full, D.x, D.y, D.w, D.h);
+    else for (const c of A.cells) {
+      if (AD.style === 0) { if (Math.hypot(c.x + 3 - D.w / 2, c.y + 3 - D.h / 2) < p * 140) A.lamp(g, c, D.x + c.x, D.y + c.y); }        // from the middle outwards
+      else if (AD.style === 1) { if (c.x + c.j * 60 < p * (D.w + 180)) A.lamp(g, c, D.x + c.x, D.y + c.y); }                              // written line by line
+      else { const dx = Math.round((1 - p) * (1 - p) * 30) * 8 * (c.j % 2 ? -1 : 1), x = c.x + dx; if (x > 6 && x < D.w - 6 - A.s) A.lamp(g, c, D.x + x, D.y + c.y); }   // lines slide in from both sides
+    }
+    const k = CALM ? 0 : Math.floor(time * 4), bulb = (x, y, i) => { g.fillStyle = (i + k) % 3 === 0 ? (hover === 'ad' ? '#ffffff' : '#ffd23f') : '#57256e'; g.fillRect(D.x + x, D.y + y, 2, 2); };   // running bulbs around the screen
+    let i = 0; for (let x = 4; x <= D.w - 6; x += 7) bulb(x, 3, i++); for (let y = 10; y <= D.h - 10; y += 7) bulb(D.w - 5, y, i++); for (let x = D.w - 6; x >= 4; x -= 7) bulb(x, D.h - 5, i++); for (let y = D.h - 10; y >= 10; y -= 7) bulb(3, y, i++);
+  }
   const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);      // no flicker, no sweeping beams
   function drawMugs(g) { for (const m of mugs) g.drawImage(mugImg, m.x, 98.5, 5, 6); }
 
@@ -1699,7 +1736,7 @@
     F(579, 56, 16, 14, '#1c0d2e'); F(581, 64, 12, 3, '#57256e'); F(581.5, 64.5, 10.5 - (time % 9 < 1 ? 2 : 0), 2, '#ffd36b'); for (let i = 0; i < 3; i++) if (Math.floor(time * 2) % 4 > i) F(584 + i * 3, 59, 1.5, 1.5, '#ff6fb5');
     // dance floor: one ready picture per beat, and coloured spots that run over it
     g.drawImage(scene.dance[Math.floor(beat) % 6], DANCE.x, DANCE.y, DANCE.w, DANCE.h);
-    for (let i = 0; i < 7; i++) { const a = time * 0.6 + i * 0.9; g.drawImage(scene.spots[i % 4], snap(DANCE.x + DANCE.w / 2 - 8 + Math.cos(a) * (45 + i * 8)), snap(DANCE.y + DANCE.h / 2 - 3 + Math.sin(a * 1.3) * (34 + i * 5)), 16, 7); }
+    if (adTick()) drawAd(g); else for (let i = 0; i < 7; i++) { const a = time * 0.6 + i * 0.9; g.drawImage(scene.spots[i % 4], snap(DANCE.x + DANCE.w / 2 - 8 + Math.cos(a) * (45 + i * 8)), snap(DANCE.y + DANCE.h / 2 - 3 + Math.sin(a * 1.3) * (34 + i * 5)), 16, 7); }
     // footlights breathe with the song
     g.fillStyle = hit ? '#ffffff' : '#ffd36b'; for (let x = 654; x < 796; x += 14) if (x < 700 || x > 732) g.fillRect(x - 1, 137, 3, 0.5);
     drawWallEvents(g);
@@ -1926,6 +1963,7 @@
     if (!best && Math.abs(wx - keep.x) < 11 && wy >= 76 && wy <= 112) return 'barkeep';
     if (!best && wx >= Scene.JUKE - 1 && wx <= Scene.JUKE + 27 && wy >= 47 && wy <= 101) return 'juke';
     if (!best && opts.onGame) for (const k in GAMEHOT) { const r = GAMEHOT[k]; if (wx >= r[0] && wx <= r[2] && wy >= r[1] && wy <= r[3]) return 'game:' + k; }
+    if (!best && AD.on && opts.onAd && wx >= DANCE.x && wx <= DANCE.x + DANCE.w && wy >= DANCE.y && wy <= DANCE.y + DANCE.h) return 'ad';
     return best;
   }
   // games: the chess table, the PONG machine, the pool table (games.js opens them); a gold frame on hover
@@ -2007,13 +2045,14 @@
     if (hit === 'tips' && opts.onTips) { hover = null; renderTip(); opts.onTips(); return; }
     if (hit === 'juke' && opts.onJuke) { hover = null; renderTip(); opts.onJuke(); return; }
     if (gameHit(hit) && opts.onGame) { hover = null; renderTip(); opts.onGame(gameHit(hit)); return; }
+    if (hit === 'ad') { hover = null; renderTip(); opts.onAd(AD.on.ad); return; }
     if (opts.onSelect) opts.onSelect(hit && hit.g ? hit.g : null, e.clientX, e.clientY);
     renderTip();
   }
   function renderTip() {
     if (!tip) return;
     if (!hover || !pointer || drag) { tip.hidden = true; return; }
-    const lines = hover === 'juke' && opts.jukeLines ? opts.jukeLines() : gameHit(hover) && opts.gameLines ? opts.gameLines(gameHit(hover)) : hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
+    const lines = hover === 'ad' ? opts.adLines(AD.on.ad) : hover === 'juke' && opts.jukeLines ? opts.jukeLines() : gameHit(hover) && opts.gameLines ? opts.gameLines(gameHit(hover)) : hover === 'tips' ? opts.tipsLines() : hover === 'barkeep' ? opts.barkeepLines() : opts.tipLines(hover.g);
     tip.replaceChildren(...lines.map((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 0) d.className = 'tip-title'; return d; }));
     tip.hidden = false;
     const x = Math.max(6, Math.min(pointer.x + 14, window.innerWidth - tip.offsetWidth - 6));
@@ -2080,6 +2119,7 @@
     // bug 5: a tooltip for someone who is no longer here goes away
     if (hover && hover.g && agents.get(hover.g.seat) !== hover) { hover = null; renderTip(); }
   };
+  Bar.showAd = function () { if (!AD.on) AD.at = 0; };      // show the next ad right away (?ad=1)
   Bar.setMe = function (seat) { mySeat = seat; };
   // small standing preview of a character (registration window, my card)
   Bar.PRESETS = { m: Object.keys(PRESETS).filter((k) => k[0] === 'm'), f: Object.keys(PRESETS).filter((k) => k[0] === 'f') };
