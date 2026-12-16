@@ -19,7 +19,8 @@
       connecting: 'Connecting…', wait_friend: 'Waiting for your friend…', friend_left: 'Your friend left. Waiting for them to come back…',
       lost: 'Connection lost. Reconnecting…', busy: 'Two people are already playing at this table. You are watching.', watching: 'Watching',
       wait_host: 'Waiting for the friend who invited you…',
-      again: 'Play again', menu: 'Back', leave: 'Leave the table',
+      again: 'Play again', menu: 'Back', leave: 'Leave the table', quit: 'End the game', quit_sure: 'Sure? Press again',
+      undo: 'Undo move', undo_ask: 'Ask to undo', undo_wait: 'You asked to take the move back. Waiting for your friend…', undo_in: 'Your friend asks to take a move back.', undo_yes: 'Allow', undo_no: 'No', undo_denied: 'Your friend said no. Play on.',
       you_w: 'You play white', you_b: 'You play black',
       your_move: 'Your move', their_move: 'Your friend is thinking…', w_move: 'White to move', b_move: 'Black to move', check: 'Check!',
       mate_w: 'Checkmate. White wins.', mate_b: 'Checkmate. Black wins.', mate_you: 'Checkmate. You win!', mate_them: 'Checkmate. Your friend wins.',
@@ -48,7 +49,8 @@
       connecting: 'Подключаемся…', wait_friend: 'Ждём твоего друга…', friend_left: 'Друг вышел. Ждём, когда вернётся…',
       lost: 'Связь пропала. Переподключаемся…', busy: 'За этим столом уже играют двое. Ты смотришь.', watching: 'Смотришь',
       wait_host: 'Ждём друга, который тебя позвал…',
-      again: 'Ещё партию', menu: 'Назад', leave: 'Выйти из-за стола',
+      again: 'Ещё партию', menu: 'Назад', leave: 'Выйти из-за стола', quit: 'Закончить партию', quit_sure: 'Точно? Нажми ещё раз',
+      undo: 'Отменить ход', undo_ask: 'Вернуть ход', undo_wait: 'Ты просишь вернуть ход. Ждём ответа друга…', undo_in: 'Друг просит вернуть ход.', undo_yes: 'Разрешить', undo_no: 'Нет', undo_denied: 'Друг не согласился. Играем дальше.',
       you_w: 'Ты играешь белыми', you_b: 'Ты играешь чёрными',
       your_move: 'Твой ход', their_move: 'Друг думает…', w_move: 'Ход белых', b_move: 'Ход чёрных', check: 'Шах!',
       mate_w: 'Мат. Победили белые.', mate_b: 'Мат. Победили чёрные.', mate_you: 'Мат. Ты победил!', mate_them: 'Мат. Победил друг.',
@@ -207,7 +209,8 @@
     const myColor = () => (ctx.mode === 'online' ? (ctx.role === 'h' ? 'w' : ctx.role === 'g' ? 'b' : 'x') : null);
     const flip = () => myColor() === 'b';
     let anim = null;
-    function set(ns) { const was = s.last; if (ns.last && ns.last !== was && ns.moves.length === s.moves.length + 1) anim = { from: ns.last[0], to: ns.last[1], t: RM.matches ? 1 : 0 }; else anim = null; s = ns; moves = legal(s); end = chessEnd(s, moves); sel = -1; promo = null; showPromo(false); if (ctx.mode === 'online' && ctx.role === 'h') ctx.save({ moves: s.moves }); }
+    let ask = null, asked = null, denied = 0;      // taking a move back online: my request, my friend's request, "no" shown until this time
+    function set(ns) { if (ns.moves.join() !== s.moves.join()) { ask = asked = null; denied = 0; } const was = s.last; if (ns.last && ns.last !== was && ns.moves.length === s.moves.length + 1) anim = { from: ns.last[0], to: ns.last[1], t: RM.matches ? 1 : 0 }; else anim = null; s = ns; moves = legal(s); end = chessEnd(s, moves); sel = -1; promo = null; showPromo(false); if (ctx.mode === 'online' && ctx.role === 'h') ctx.save({ moves: s.moves }); }
     const over = () => end === 'mate' || end === 'stale' || end === 'insuf' || end === 'fifty';
     const canMove = () => !over() && ctx.mode !== 'menu' && (ctx.mode !== 'online' || (s.turn === myColor() && ctx.ready()));
     function play(m) { set(chessApply(s, m)); if (ctx.mode === 'online') ctx.send({ k: 'mv', n: s.moves.length - 1, m: s.moves[s.moves.length - 1] }); }
@@ -296,6 +299,37 @@
       return end === 'check' ? t + ' ' + tx('check') : t;
     };
     G.over = over;
+    G.busy = () => s.moves.length > 0 && !over();
+    // Undo. On one device: one move per press, back to the very first one. Online: back to before MY last move, and only if the friend agrees.
+    // The host's list of moves is the truth, so the host always makes the change and sends the new list.
+    const undoTo = () => {
+      if (ctx.mode !== 'online') return s.moves.length ? s.moves.length - 1 : -1;
+      const c = myColor(); if (c === 'x') return -1;
+      const to = s.moves.length - (s.turn === c ? 2 : 1); return to >= (c === 'b' ? 1 : 0) ? to : -1;
+    };
+    const cutTo = (to) => { set(chessReplay(s.moves.slice(0, to))); if (ctx.mode === 'online') ctx.send(G.snap()); };
+    G.keys = () => {
+      if (ctx.mode === 'online') {
+        if (ctx.role === 's' || !ctx.ready()) return [];
+        if (asked) return [['undo_yes', 'undo_yes', '', 'check'], ['undo_no', 'undo_no', 'ghost', 'close']];
+        return [['undo', 'undo_ask', 'ghost', 'back', !!ask || undoTo() < 0]];
+      }
+      return [['undo', 'undo', '', 'back', undoTo() < 0]];
+    };
+    G.press = (id) => {
+      const to = undoTo();
+      if (id === 'undo' && to >= 0) {
+        if (ctx.mode !== 'online') { cutTo(to); return; }
+        if (!ask && ctx.ready()) { ask = { n: s.moves.length, to, t: Date.now() }; denied = 0; ctx.send({ k: 'ask', by: ctx.role, n: ask.n, to: ask.to }); }
+      }
+      if (id === 'undo_yes' && asked) { const a = asked; asked = null; if (a.n !== s.moves.length) return; if (ctx.role === 'h') cutTo(a.to); else ctx.send({ k: 'yes', by: ctx.role, n: a.n, to: a.to }); }
+      if (id === 'undo_no' && asked) { ctx.send({ k: 'no', by: ctx.role, n: asked.n }); asked = null; }
+    };
+    G.note = () => {
+      if (ctx.mode === 'online' && !ctx.ready()) { ask = asked = null; return ''; }
+      const old = Date.now() - 30000; if (ask && ask.t < old) ask = null; if (asked && asked.t < old) asked = null;      // nobody answered: the button comes back
+      return asked ? tx('undo_in') : ask ? tx('undo_wait') : denied > Date.now() ? tx('undo_denied') : '';
+    };
     G.reset = () => set(chessInit());
     G.snap = () => ({ k: 'snap', moves: s.moves });
     G.load = (d) => { if (d && Array.isArray(d.moves)) set(chessReplay(d.moves)); };
@@ -306,6 +340,11 @@
         if (ctx.role === 'h') ctx.send(G.snap()); else ctx.send({ k: 'hi' });          // out of step: the host's list wins
       }
       if (m.k === 'snap' && ctx.role !== 'h') { const cur = s.moves.join(','); if (cur !== m.moves.join(',')) set(chessReplay(m.moves)); }
+      const other = ctx.role === 'h' ? 'g' : ctx.role === 'g' ? 'h' : null;
+      if (!other || m.by !== other) return;
+      if (m.k === 'ask' && m.n === s.moves.length && Number.isInteger(m.to) && m.to >= 0 && m.to < m.n && m.n - m.to <= 2) asked = { n: m.n, to: m.to, t: Date.now() };
+      if (m.k === 'yes' && ctx.role === 'h' && ask && ask.n === m.n && ask.to === m.to && m.n === s.moves.length) cutTo(ask.to);
+      if (m.k === 'no' && ask && ask.n === m.n) { ask = null; denied = Date.now() + 4000; }
     };
     G.close = () => showPromo(false);
     return G;
@@ -692,6 +731,7 @@
     };
     G.hint = () => (st.bih && canShoot() ? tx('bih') : tx('pool_hint'));
     G.over = () => st.over >= 0;
+    G.busy = () => st.n > 0 && st.over < 0;
     G.reset = () => { st = poolInit(); rolling = null; aim = null; place = false; pending = null; };
     G.snap = () => ({ k: 'snap', st: poolPack(st), h: poolHash(st) });
     G.load = (d) => { if (d && d.pool) { try { st = poolUnpack(d.pool); } catch (e) { /* old data */ } } };
@@ -715,7 +755,7 @@
     send: (m) => { if (S.net) S.net.send(m); },
     save: (d) => { if (S.net) S.net.save(d); }
   };
-  let cv, g2, raf = 0, lastT = 0, built = false, lastStatus = '', lastKeys = '', copiedT = 0;
+  let cv, g2, raf = 0, lastT = 0, built = false, lastStatus = '', lastKeys = '', copiedT = 0, sure = 0;
 
   function build() {
     if (built) return; built = true;
@@ -781,19 +821,23 @@
   }
   function ui(force) {
     const G = S.game; if (!G) return;
-    const line = S.mode === 'menu' ? tx('m_pick') : netLine() || G.status();
+    const line = S.mode === 'menu' ? tx('m_pick') : netLine() || (G.note && G.note()) || G.status();
     if (force || line !== lastStatus) { lastStatus = line; $g('gameStatus').textContent = line; }
     const over = G.over && G.over();
     const keys = [];
     if (S.mode !== 'menu') {
       if (over && !(S.mode === 'online' && S.role === 's')) keys.push(['again', 'again', '']);
-      keys.push(['back', S.mode === 'online' ? 'leave' : 'menu', 'ghost']);
+      if (G.keys) keys.push(...G.keys());
+      // leaving a game on one device wipes it, so a game in progress asks twice
+      const busy = S.mode !== 'online' && G.busy && G.busy(); if (!busy || sure < Date.now()) sure = 0;
+      keys.push(['back', S.mode === 'online' ? 'leave' : !busy ? 'menu' : sure ? 'quit_sure' : 'quit', 'ghost', S.mode !== 'online' && !busy ? 'back' : 'close']);
     }
-    const sig = keys.map((k) => k[0]).join() + '|' + L() + '|' + S.mode + '|' + S.role + '|' + !!(S.net && S.net.friend);
+    const sig = keys.map((k) => k[0] + '.' + k[1] + (k[4] ? '-' : '')).join() + '|' + L() + '|' + S.mode + '|' + S.role + '|' + !!(S.net && S.net.friend);
     if (force || sig !== lastKeys) {
       if (lastKeys.split('|').slice(2).join() !== sig.split('|').slice(2).join()) fit();
       lastKeys = sig;
-      $g('gameKeys').replaceChildren(...keys.map(([id, label, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = tx(label); b.dataset.ico = id === 'again' ? 'check' : 'back'; b.addEventListener('click', () => (id === 'again' ? again() : backToMenu())); return b; }));
+      $g('gameKeys').replaceChildren(...keys.map(([id, label, cls, ico, off]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.textContent = tx(label); b.dataset.ico = ico || 'check'; b.dataset.key = id; b.disabled = !!off;
+        b.addEventListener('click', () => { if (id === 'again') again(); else if (id !== 'back') S.game.press(id); else if (label === 'quit') sure = Date.now() + 4000; else { sure = 0; backToMenu(); } ui(); }); return b; }));
       renderMenu();
       const showInv = S.mode === 'online' && S.role === 'h' && S.net && !S.net.friend;
       $g('gameInvite').hidden = !showInv;

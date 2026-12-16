@@ -468,6 +468,7 @@ body.modal-open { overflow: hidden; }
 .game-promo p { flex: 1 1 100%; text-align: center; color: var(--yellow); font-weight: 700; }
 .game-menu, .game-keys { display: flex; flex-wrap: wrap; gap: 8px; }
 .game-menu .btn, .game-keys .btn { flex: 1 1 200px; }
+.game-keys .btn { flex-basis: 140px; padding-left: 8px; padding-right: 8px; }
 .game-menu .note { flex: 1 1 100%; }
 .game-keys:empty { display: none; }
 .game-invite { display: grid; gap: 8px; padding: 10px 12px 12px; background: var(--ink); }
