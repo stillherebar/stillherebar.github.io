@@ -228,7 +228,12 @@ html[lang="ru"] .hero h1 span { text-wrap: balance; }
 .ca-box { display: block; line-height: 24px; text-wrap: balance; }
 @media (min-width: 641px) { .ca-label { display: block; } .ca-value { white-space: nowrap; font-size: 14px; letter-spacing: -.2px; } }   /* label on one line, the whole address on the next (2 lines fit the tag) */
 html[lang="en"] .ca-label { display: block; }                   /* the English address fits one line even on a phone */
-.ca-value { font-weight: 700; }
+.ca-value { font-weight: 700; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+.ca-copy { margin-left: 4px; padding: 0 6px; font-size: 13px; color: #fff6e2; background: #9c2340; }
+.soon.live { color: #1f7a3e; box-shadow: 0 0 0 2px #1f7a3e, 0 4px 0 2px rgba(7, 5, 13, .5); }
+.ca-full { margin: 14px 0 4px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.ca-full code { color: var(--yellow); font-size: 14px; letter-spacing: .3px; }
+.ca-full .ca-btn { min-height: 30px; padding: 2px 10px; margin-left: 6px; }
 
 /* ========== 10. the night-shift ticker: an LED strip on the counter front ========== */
 .ticker { position: relative; z-index: 2; height: 40px; overflow: hidden; background: #0a0610; box-shadow: 0 -2px 0 var(--wood-ink), 0 2px 0 var(--ink); }
@@ -836,3 +841,4 @@ body.bar-full .modal { z-index: 90; }
 .juke-track.on small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--green); vertical-align: 1px; animation: juke-blink 1s steps(2) infinite; }
 @keyframes juke-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .juke-track.on small::before { animation: none; } }
+@media (max-width: 640px) { .ticket .ca-value { font-size: 13px; letter-spacing: -.4px; } .ticket .ca-copy { font-size: 11px; padding: 0 4px; margin-left: 2px; } }

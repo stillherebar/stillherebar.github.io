@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07050d">
 <title>Still Here ($STILLHERE)</title>
-<meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
+<meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. $STILLHERE is live on pump.fun.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Still Here">
 <meta property="og:title" content="Still Here ($STILLHERE)">
-<meta property="og:description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
+<meta property="og:description" content="Everyone left. We're still here. A pixel bar for the people who stayed. $STILLHERE is live on pump.fun.">
 <meta property="og:url" content="https://stillherebar.github.io/">
 <meta property="og:image" content="https://stillherebar.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 <script src="icons.js?v=4"></script>
 </head>
 <body class="home">
@@ -59,10 +59,10 @@
       </div>
       <div class="neon art" aria-hidden="true"></div>
       <div class="ticket">
-        <div class="soon" data-i="soon">COMING SOON</div>
+        <div class="soon live" data-i="soon">LIVE</div>
         <div class="ca-box">
           <span class="ca-label" data-i="ca_label">Token address:</span>
-          <span class="ca-value" id="caValue" data-i="ca_soon">only here, at launch</span>
+          <button class="ca-value" id="caValue" type="button" data-ca="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" title="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump"><span class="ca-short">BDW6kE…1HNpump</span> <span class="ca-copy" data-i="copy">Copy</span></button>
         </div>
       </div>
     </div>
@@ -213,8 +213,9 @@
     <div class="links-row">
       <button class="chip" id="tipLink" data-ico="coin" type="button" data-i="tips_h">Tip jar</button>
       <a class="chip" data-ico="x" href="https://x.com/STILL_HERE_BAR" target="_blank" rel="noopener">@STILL_HERE_BAR</a>
-      <span class="chip link-soon" data-ico="pill" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
+      <a class="chip" data-ico="pill" href="https://pump.fun/coin/BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" target="_blank" rel="noopener">pump.fun</a>
     </div>
+    <div class="ca-full"><span data-i="ca_label">Token address:</span> <code>BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump</code> <button class="chip ca-btn" id="caFull" type="button" data-ca="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" data-i="copy">Copy</button></div>
     <nav class="legal-links" aria-label="Legal">
       <a href="terms.html" data-i="l_terms">Terms of use</a><a href="privacy.html" data-i="l_privacy">Privacy</a><a href="rules.html" data-i="l_rules">Bar rules</a>
     </nav>
@@ -359,10 +360,10 @@
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=2"></script>
 <script src="bar.js?v=32"></script>
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
 <script src="tips.js?v=3"></script>
 <script src="games.js?v=4"></script>
-<script src="chat.js?v=23"></script>
+<script src="chat.js?v=24"></script>
 <script src="art.js?v=2"></script>
 <script src="hero.js?v=3"></script>
 </body>
