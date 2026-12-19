@@ -78,7 +78,7 @@
     [PARTY.x - 4, PARTY.y, PARTY.x + PARTY.w + 4, PARTY.y + PARTY.h + 2],
     [FOOS.x - 2, FOOS.y, FOOS.x + FOOS.w + 2, FOOS.y + FOOS.h + 6],
     [CHAIRS.x - 18, CHAIRS.y - 8, CHAIRS.x + 18, CHAIRS.y + 2],
-    [LOW.x - 12, LOW.y - 6, LOW.x + 12, LOW.y + 2], ...LAMPS.map((l) => [l.x - 4, l.y - 3, l.x + 4, l.y + 1])
+    [LOW.x - 20, LOW.y - 12, LOW.x + 20, LOW.y + 3], ...LAMPS.map((l) => [l.x - 4, l.y - 3, l.x + 4, l.y + 1])
   ].concat(
     TABLES.map((t) => [t.x - 13, t.y - 7, t.x + 13, t.y + 3]), BARRELS.map((t) => [t.x - 8, t.y - 7, t.x + 8, t.y + 2]),
     PLANTS.map((p) => [p.x - 8, p.y - 5, p.x + 8, p.y + 2]), SPEAKERS.map((p) => [p.x - 7, p.y - 9, p.x + 7, p.y + 1]),
@@ -513,11 +513,20 @@
     R(x - 9, y - 13, 18, 7, '#b86e3c'); R(x - 9, y - 13, 18, 1, '#f0b878'); R(x - 5, y - 10, 4, F, '#8a4c30'); R(x + 1, y - 9, 5, F, '#8a4c30'); R(x - 9, y - 6.5, 18, F, '#5a2c2c'); R(x - 9, y - 6, 18, 5, '#6e3a2c'); R(x - 9, y - 6, 18, F, '#a8643c');
     for (const a of [-14, 8]) { R(x + a, y - 16, 6, 15, '#96562f'); R(x + a + F, y - 17, 5, 1, '#c8834a'); R(x + a, y - 16, 6, 1.5, '#e0a060'); R(x + a, y - 14.5, F, 13, '#c8834a'); R(x + a + 5, y - 14, 1, 13, '#5a2c2c'); R(x + a + 2, y - 12, 1.5, 1.5, P.br1); R(x + a + 2, y - 12, F, F, P.br3); } for (const a of [-12, 10]) R(x + a, y - 1, 2, 2, P.w0);
   }
-  function drawLow(g) { // chess: one king is still here
-    const R = pen(g), x = LOW.x, y = LOW.y;
-    ell(R, x, y, 13, 3, P.dark); R(x - 8, y - 6, 2, 7, P.w1); R(x + 6, y - 6, 2, 7, P.w1); ell(R, x, y - 7, 13, 4.5, P.w2); ell(R, x, y - 8.5, 13, 4.5, P.w5); ell(R, x, y - 8.5, 11.5, 3.5, P.w4);
-    R(x - 7, y - 12, 11, 6, P.w1); for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) if ((i + j) % 2) R(x - 7 + i * 1.5, y - 12 + j * 1.5, 1.5, 1.5, P.paper);
-    R(x - 2, y - 15, 1.5, 5, '#ffffff'); R(x - 2.5, y - 14, 2.5, F, P.gold); R(x - 1.5, y - 16.5, F, 1.5, P.gold); R(x + 6, y - 13, 3, 5, '#e8f0ff'); R(x + 6, y - 11, 3, 3, '#8a5140');
+  function drawLow(g) { // the chess table: a real board with two armies, readable from across the room
+    const R = pen(g), x = LOW.x, y = LOW.y, bx = x - 16, by = y - 24, cw = 4, ch = 2.5;                        // eight by eight squares, 32 x 20 units
+    ell(R, x, y + 1, 23, 4, P.dark);
+    for (const a of [-18, 15]) { R(x + a, y - 4, 3, 7, P.w1); R(x + a, y - 4, F, 7, P.w5); }
+    R(x - 21, y - 28, 42, 27, P.ink); R(x - 20.5, y - 27.5, 41, 25, '#7a4526'); R(x - 20.5, y - 27.5, 41, 1, '#eaa25c'); R(x - 20.5, y - 27.5, F, 25, '#b8703a'); R(x + 20, y - 27.5, F, 25, '#4a2820');
+    R(bx - 1, by - 1, 34, 22, '#2c1820');
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) R(bx + i * cw, by + j * ch, cw, ch, (i + j) % 2 ? '#8a5a3a' : '#f3e0b8');
+    const man = (i, j, k, w) => { // k: 0 pawn, 1 rook, 2 knight, 3 bishop, 4 queen, 5 king
+      const cx = bx + i * cw + cw / 2, cy = by + j * ch + ch - 0.5, c = w ? '#ffffff' : '#2a1d48', e = w ? '#c9b48e' : '#0c0718', hi = w ? '#ffffff' : '#7563a6', h = [3, 4, 4.5, 4.5, 5.5, 6][k];
+      R(cx - 1.5, cy - 0.5, 3, 1, e); R(cx - 1, cy - h + 1, 2, h - 1, c); R(cx + 0.5, cy - h + 1, F, h - 1, e); R(cx - 1, cy - h + 1, F, h - 1.5, hi);
+      if (k === 0) R(cx - 0.5, cy - h, 1, 1, c); if (k === 1) { R(cx - 1.5, cy - h, 3, 1.5, c); R(cx - 0.5, cy - h, 1, F, e); } if (k === 2) { R(cx - 1.5, cy - h + 0.5, 2.5, 1.5, c); R(cx, cy - h, 1, 1, c); } if (k === 3) { R(cx - 0.5, cy - h, 1, 1.5, c); } if (k === 4) { R(cx - 1.5, cy - h, F, 1.5, P.gold); R(cx - 0.25, cy - h - F, F, 1.5, P.gold); R(cx + 1, cy - h, F, 1.5, P.gold); } if (k === 5) { R(cx - 0.5, cy - h - 1.5, 1, 2.5, P.gold); R(cx - 1.5, cy - h - 0.5, 3, F, P.gold); }
+    };
+    const back = [1, 2, 3, 4, 5, 3, 2, 1]; for (let i = 0; i < 8; i++) man(i, 0, back[i], false); for (let i = 0; i < 8; i++) man(i, i === 4 ? 3 : 1, 0, false); for (let i = 0; i < 8; i++) man(i, i === 4 ? 4 : 6, 0, true); for (let i = 0; i < 8; i++) man(i, 7, back[i], true);
+    R(x - 13, y - 2.5, 26, 7, P.ink); R(x - 12.5, y - 2, 25, 6, '#241236'); R(x - 12.5, y - 2, 25, F, '#8478b8'); textC(g, 'CHESS', x, y - 1.5, 1, P.gold);
   }
   function drawLamp(g, l) { // floor lamp with a fringed shade
     const R = pen(g), x = l.x, y = l.y; ell(R, x, y, 6, 2, P.dark); ell(R, x, y - 1, 4.5, 1.5, P.br1); R(x - F, y - 28, 1, 27, P.br1); R(x - F, y - 28, F, 27, P.br3);
@@ -751,7 +760,7 @@
     add(FOOS.y + FOOS.h, FOOS.x - 2, FOOS.y - 10, FOOS.w + 4, FOOS.h + 20, drawFoos); add(PARTY.y + PARTY.h, PARTY.x - 1, PARTY.y - 18, PARTY.w + 2, PARTY.h + 24, drawParty); add(CHAIRS.y, CHAIRS.x - 20, CHAIRS.y - 40, 40, 44, drawChairs);
     for (const b of BOOTHS) { add(b.y, b.x - 3, b.y - 28, b.w + 6, 36, (g) => drawBooth(g, b)); add(b.y + 16, b.x, b.y - 8, b.w, 28, (g) => drawBoothTable(g, b)); }
     for (const c of ARMCHAIRS) add(c.y, c.x - 16, c.y - 28, 32, 32, (g) => drawArmchair(g, c));
-    add(LOW.y, LOW.x - 15, LOW.y - 18, 30, 22, drawLow);
+    add(LOW.y, LOW.x - 24, LOW.y - 32, 48, 40, drawLow);
     for (const r of RAILS) add(r.y, r.x0 - 1, r.y - 20, r.x1 - r.x0 + 2, 22, (g) => drawRail(g, r));
     for (const r of RAILV) add(r.y1, r.x - 3, r.y0 - 20, 6, r.y1 - r.y0 + 22, (g) => drawRailV(g, r));
     for (const l of LAMPS) add(l.y, l.x - 10, l.y - 42, 20, 46, (g) => drawLamp(g, l));
@@ -1291,121 +1300,133 @@
   let drag = null, onScreen = true, full = false, followMe = false, tapStart = null;
   const preview = () => !full && COARSE.matches;
 
-  // ---------- guests ----------
-  function freeSpot(list) { const f = list.filter((s) => !s.taken); return f.length ? f[Math.floor(Math.random() * f.length)] : null; }
-  function release(a) { if (a.spot) { a.spot.taken = null; a.spot = null; } }
-  let already = false;                                        // true while a freshly opened floor is being filled
-  function goTo(a, x, y, then, spot, dur) {
-    if (already) {
-      a.next = then; a.dur = dur * rnd(0.3, 1); a.x = x; a.y = y; a.exit = null;
-      if (spot) { spot.taken = a; a.spot = spot; }
-      arrive(a); return;
-    }
-    let x0 = a.x, y0 = a.y; const path = [];
-    if (a.exit) { path.push(a.exit); x0 = a.exit[0]; y0 = a.exit[1]; a.exit = null; }        // stand up: first step to the free point next to the seat
-    for (const p of findPath(x0, y0, x, y)) path.push(p);
-    if (spot && spot.ax != null) path.push([spot.x, spot.y]);                                // last step: sit down or climb the stage
-    a.path = path; a.from = [Math.round(a.x), Math.round(a.y), a.path.length];
-    a.tx = x; a.ty = y; a.state = 'walk'; a.next = then; a.dur = dur;
-    if (spot) { spot.taken = a; a.spot = spot; }
+  // ---------- guests: one world for everybody ----------
+  // Nothing here is thrown with Math.random: what a guest does is worked out from the shared clock and the seat number,
+  // so every screen shows the same people in the same places. A guest who walks by hand is "held": the order comes over the network (walk.js).
+  const ROUND = 80;                                          // seconds a guest spends on one thing, the way there included
+  let skew = 0, T = Date.now() / 1000, upT = 0;              // T = the shared clock
+  const now = () => (Date.now() + skew) / 1000;
+  function h01(a, b, c) { let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul((c | 0) + 0x165667b1, 0x27d4eb2f); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
+  const dice = (a, b) => { let n = 0; return () => h01(a, b, 100 + n++); };
+  // a place is used only in even or only in odd rounds: whoever leaves never meets whoever comes
+  for (const k in SPOTS) SPOTS[k].forEach((s, i) => { s.par = k === 'chat' ? (i >> 1) & 1 : k === 'games' ? (i === 1 || i === 6 ? 1 : 0) : k === 'stage' ? 1 : k === 'pool' ? 0 : i & 1; });
+  const onFloor = (x, y, m) => x > DANCE.x - m && x < DANCE.x + DANCE.w + m && y > DANCE.y - m;
+  const COUNTER_Y = 143;
+  const plans = new Map(); let seats = [];
+  function planRound(r) { // who goes where in round r. Guests choose in seat order, so a newcomer never changes the plans of the others
+    let P = plans.get(r); if (P) return P;
+    P = new Map(); const used = new Set(), pts = [], par = ((r % 2) + 2) % 2; let dancing = 0;
+    const open = (l) => l.filter((s) => s.par === par && !used.has(s));
+    seats.forEach((seat, n) => {
+      const q = dice(seat, r), p = q(), pick1 = (l) => (l.length ? l[Math.floor(q() * l.length)] : null), cap = Math.max(5, Math.ceil(n * 0.22));
+      const tight = (x, y) => { let v = 0; for (const o of pts) { const dx = Math.abs(o[0] - x), dy = Math.abs(o[1] - y); if (dx < 20 && dy < 20) v += 3 - (dx + dy) / 20; if (dx < 10 && dy < 46) v += 1; } return v; };
+      const roomy = (k, make) => { let best = null, bv = 1e9; for (let i = 0; i < k; i++) { const c = make(); if (!c) continue; const v = tight(c[0], c[1]); if (v < bv) { bv = v; best = c; if (!v) break; } } return best; };
+      const floor = () => roomy(14, () => { const x = 12 + q() * (W - 24), y = 150 + q() * (H - 158); return isFree(x, y) && !onFloor(x, y, 12) ? [x, y] : null; }) || [400, 250];
+      const L = SPOTS; let s = null;
+      if (p < 0.24) s = pick1(open(L.stools)); else if (p < 0.30) s = pick1(open(L.sofa)); else if (p < 0.37) s = pick1(open(L.booths)); else if (p < 0.41) s = pick1(open(L.chairs)); else if (p < 0.51) s = pick1(open(L.tables));
+      else if (p < 0.55) s = pick1(open(L.pool)); else if (p < 0.61) s = pick1(open(L.games)); else if (p < 0.63) s = pick1(open(L.juke)); else if (p < 0.80) { const o = open(L.chat), half = o.filter((c) => used.has(L.chat[L.chat.indexOf(c) ^ 1])); s = pick1(half.length ? half : o); } else if (p < 0.83) s = pick1(open(L.stage));
+      const beer = q() < 0.34, phone = q() < 0.45;
+      if (s) { used.add(s); pts.push([s.x, s.y]); P.set(seat, { spot: s, x: s.x, y: s.y, state: s.pose, beer, phone }); return; }
+      if (p > 0.5 && p < 0.96 && dancing < cap) { dancing++; const [x, y] = roomy(12, () => [DANCE.x + 10 + q() * (DANCE.w - 20), DANCE.y + 30 + q() * (DANCE.h - 33)]); pts.push([x, y]); P.set(seat, { spot: null, x, y, state: 'dance', beer: false, phone }); return; }
+      const [x, y] = floor(); pts.push([x, y]); P.set(seat, { spot: null, x, y, state: 'idle', beer, phone });
+    });
+    if (plans.size > 4) plans.delete(Math.min(...plans.keys()));
+    plans.set(r, P); return P;
   }
-  // people talk in twos: first a place where somebody already waits for company
-  function chatSpot() { const c = SPOTS.chat, half = c.filter((s, i) => !s.taken && c[i ^ 1].taken); return half.length ? half[Math.floor(Math.random() * half.length)] : freeSpot(c); }
-  const useSpot = (a, s, dur) => goTo(a, s.ax != null ? s.ax : s.x, s.ay != null ? s.ay : s.y, s.pose, s, dur);
-  // where a person is, or is going to be
-  const atX = (o) => (o.state === 'walk' && o.tx != null ? o.tx : o.x), atY = (o) => (o.state === 'walk' && o.ty != null ? o.ty : o.y);
-  // 0 = plenty of room; more = somebody close, or exactly above or below (people must not stack into columns)
-  function tight(x, y, me) {
-    let v = 0;
-    for (const o of agents.values()) { if (o === me) continue; const dx = Math.abs(atX(o) - x), dy = Math.abs(atY(o) - y); if (dx < 20 && dy < 20) v += 3 - (dx + dy) / 20; if (dx < 10 && dy < 46) v += 1; }
-    return v;
-  }
-  function roomiest(n, make, me) { let best = null, bv = 1e9; for (let i = 0; i < n; i++) { const q = make(); if (!q) continue; const v = tight(q[0], q[1], me); if (v < bv) { bv = v; best = q; if (!v) break; } } return best; }
-  function randomFloor(me) { return roomiest(14, () => { const x = rnd(12, W - 12), y = rnd(150, H - 8), d = DANCE; return isFree(x, y) && !(x > d.x - 12 && x < d.x + d.w + 12 && y > d.y - 12) ? [x, y] : null; }, me) || [400, 250]; }
-  function danceSpot(a) { return roomiest(12, () => [rnd(DANCE.x + 10, DANCE.x + DANCE.w - 10), rnd(DANCE.y + 30, DANCE.y + DANCE.h - 3)], a); }
-  // neighbours who stand too close drift apart, slowly, a few people per frame
-  let nudgeAt = 0;
-  function nudge(dt) {
-    const all = [...agents.values()], n = all.length; if (n < 2) return;
-    for (let k = 0; k < Math.min(25, n); k++) {
-      const a = all[nudgeAt++ % n]; if (a.spot || (a.state !== 'idle' && a.state !== 'dance')) continue;
-      let px = 0, py = 0;
-      for (const o of all) { if (o === a || o.state === 'walk') continue; const dx = a.x - o.x, dy = a.y - o.y; if (Math.abs(dx) < 16 && Math.abs(dy) < 14) { px += dx < 0 || (dx === 0 && a.phase < o.phase) ? -1 : 1; py += dy < 0 ? -0.5 : 0.5; } else if (Math.abs(dx) < 8 && Math.abs(dy) < 40) px += dx < 0 || (dx === 0 && a.phase < o.phase) ? -0.6 : 0.6; }
-      if (!px && !py) continue;
-      const s = 7 * dt * Math.max(1, n / 25), x = a.x + Math.sign(px) * s, y = a.y + Math.sign(py) * s * 0.6;
-      const ok = (u, v) => isFree(u, v) && (a.state !== 'dance' || (u > DANCE.x + 8 && u < DANCE.x + DANCE.w - 8 && v > DANCE.y + 26 && v < DANCE.y + DANCE.h - 2));
-      if (ok(x, y)) { a.x = x; a.y = y; } else if (ok(x, a.y)) a.x = x; else if (ok(a.x, y)) a.y = y;
-    }
-  }
-  const danceCap = () => Math.min(Math.floor((DANCE.w * DANCE.h) / 700), Math.max(5, Math.round(agents.size * 0.22)));
-  function dancersNow() { let n = 0; for (const x of agents.values()) if (x.state === 'dance' || (x.state === 'walk' && x.next === 'dance')) n++; return n; }
-  function walkers() { let n = 0; for (const o of agents.values()) if (o.state === 'walk') n++; return n; }
-  function decide(a) {
-    if (!already && agents.size > 8 && a.state !== 'waitBeer' && walkers() >= agents.size * 0.26) { a.t = rnd(2, 6); return; }      // enough people on their feet: stay a little longer
+  function release(a) { if (a.spot) { if (a.spot.taken === a) a.spot.taken = null; a.spot = null; } }
+  const exitOf = (s) => (s && s.ax != null ? [s.ax, s.ay] : null);
+  // a walk: from a point (and its way out of a seat) to a goal, at a speed, started at t0. Where the walker is now follows from the clock alone.
+  function setWalk(a, from, exit, goal, t0, speed) {
     release(a);
-    a.waiting = false;
-    const crowded = dancersNow() >= danceCap();
-    if (a.state === 'dance' && !crowded && Math.random() < 0.55) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(18, 35)); }
-    const p = Math.random();
-    let s;
-    if (!a.beer && p < 0.10 && (s = freeSpot(SPOTS.order))) return useSpot(a, s, 30);
-    if (p < 0.22 && (s = freeSpot(SPOTS.stools))) return useSpot(a, s, rnd(22, 60));
-    if (p < 0.27 && (s = freeSpot(SPOTS.sofa))) return useSpot(a, s, rnd(22, 56));
-    if (p < 0.34 && (s = freeSpot(SPOTS.booths))) return useSpot(a, s, rnd(25, 68));
-    if (p < 0.36 && (s = freeSpot(SPOTS.chairs))) return useSpot(a, s, rnd(25, 68));
-    if (p < 0.46 && (s = freeSpot(SPOTS.tables))) return useSpot(a, s, rnd(22, 48));
-    if (p < 0.50 && (s = freeSpot(SPOTS.pool))) return useSpot(a, s, rnd(22, 48));
-    if (p < 0.56 && (s = freeSpot(SPOTS.games))) return useSpot(a, s, rnd(18, 40));
-    if (p < 0.58 && (s = freeSpot(SPOTS.juke))) return useSpot(a, s, rnd(11, 24));
-    if (p < 0.78 && (s = chatSpot())) return useSpot(a, s, rnd(40, 80));
-    if (p < 0.80 && (s = freeSpot(SPOTS.stage))) return useSpot(a, s, rnd(22, 48));
-    if (p < 0.95 && !crowded) { const [x, y] = danceSpot(a); return goTo(a, x, y, 'dance', null, rnd(20, 45)); }
-    const [x, y] = randomFloor(a);
-    a.phoneOut = Math.random() < 0.45;
-    goTo(a, x, y, 'idle', null, rnd(16, 40));
+    let s = goal.spot, x = goal.x, y = goal.y, state = goal.state;
+    if (s && s.taken && s.taken !== a) { if (a.held || s.taken.held) { const e = exitOf(s) || [s.x, s.y + 6]; s = null; x = e[0]; y = e[1]; state = 'idle'; } else release(s.taken); }
+    const pts = [from]; let c = from; if (exit) { pts.push(exit); c = exit; }
+    const e = exitOf(s), tx = e ? e[0] : x, ty = e ? e[1] : y;
+    if (Math.hypot(tx - c[0], ty - c[1]) > 0.5) for (const q of findPath(c[0], c[1], tx, ty)) pts.push(q);
+    if (e) pts.push([x, y]);
+    let len = 0; const at = [0]; for (let i = 1; i < pts.length; i++) at.push(len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    a.w = { pts, at, len, t0, speed, state, spot: s, beer: goal.beer, phone: goal.phone, done: t0 + len / speed };
+    if (s) { s.taken = a; a.spot = s; }
+    a.state = 'walk'; a.next = state; a.phoneOut = !!goal.phone;
   }
-  function makeAgent(g, atDoor) {
-    const pos = atDoor ? [DOOR.x + rnd(-6, 6), DOOR.y + rnd(-3, 3)] : randomFloor();
-    const k = g.nick + '|' + (g.look || '');
+  const roundOf = (a) => Math.floor((T - a.off) / ROUND);
+  function autoWalk(a, r) { // the walk of round r, from the place of round r - 1
+    const P = planRound(r - 1).get(a.g.seat), N = planRound(r).get(a.g.seat); if (!P || !N) return;
+    a.r = r; setWalk(a, [P.x, P.y], exitOf(P.spot), N, r * ROUND + a.off, a.speed);
+  }
+  function freeGuest(a, t) { // back to his own plans, from where he stands
+    if (!a.held) return; const from = [a.x, a.y], ex = a.state !== 'walk' ? exitOf(a.spot) : null; a.held = null; a.r = roundOf(a); const N = planRound(a.r).get(a.g.seat); if (N) setWalk(a, from, ex, N, Math.min(T, Math.max(T - 5, t || T)), a.speed);
+  }
+  function makeAgent(g) {
     const a = {
-      g, spr: SPR_CACHE.get(k) || null, speed: rnd(16, 24), phase: rnd(0, 10), step: 0,
-      x: pos[0], y: pos[1], state: 'idle', t: atDoor ? rnd(0, 1.5) : rnd(0, 6), spot: null, path: null,
-      beer: 0, sipT: rnd(2, 5), sip: 0, mugWait: 0, face: Math.random() < 0.5 ? -1 : 1, dir: 'down', exit: null, emo: '', emoT: 0, phoneOut: false, sy: 0
+      g, spr: SPR_CACHE.get(g.nick + '|' + (g.look || '')) || null, speed: 17 + 8 * h01(g.seat, 1, 1), phase: 10 * h01(g.seat, 2, 2), off: ROUND * h01(g.seat, 3, 3), step: 0,
+      x: DOOR.x, y: DOOR.y, state: 'idle', spot: null, w: null, r: -1, held: null, beer: 0, sip: 0, face: h01(g.seat, 4, 4) < 0.5 ? -1 : 1, dir: 'down', emo: '', emoT: 0, phoneOut: false, sy: 0
     };
-    if (!a.spr) sprQueue.push(a);
     return a;
   }
-  function update(a, dt) {
-    if (a.beer > 0 && a.state !== 'walk' && a.state !== 'dance' && a.state !== 'pool' && a.state !== 'sitFront') {
-      if (a.sip > 0) a.sip -= dt;
-      else if ((a.sipT -= dt) <= 0) { a.sip = 1.3; a.sipT = rnd(3, 6); a.beer -= 0.17; if (a.beer <= 0.01) a.beer = 0; }
-    }
-    if (a.state === 'walk') {
-      let left = a.speed * dt;
-      while (left > 0) {
-        const wp = a.path && a.path[0];
-        if (!wp) { arrive(a); return; }
-        const dx = wp[0] - a.x, dy = wp[1] - a.y, d = Math.hypot(dx, dy);
-        if (Math.abs(dx) > 0.5) a.face = dx < 0 ? -1 : 1;
-        if (d > 0.5) a.dir = Math.abs(dx) > Math.abs(dy) * 0.6 ? 'side' : dy < 0 ? 'up' : 'down';
-        if (d <= left) { a.x = wp[0]; a.y = wp[1]; a.step += d; left -= d; a.path.shift(); if (!a.path.length) { arrive(a); return; } continue; }
-        a.x += (dx / d) * left; a.y += (dy / d) * left; a.step += left; left = 0;
-      }
+  function update(a) {
+    if (!a.held) { const r = roundOf(a); if (r !== a.r) autoWalk(a, r); }
+    const w = a.w; if (!w) return;
+    const d = (T - w.t0) * w.speed;
+    if (d < w.len) {
+      const s = Math.max(0, d); let i = 1; while (i < w.at.length - 1 && w.at[i] < s) i++;
+      const p = w.pts[i - 1], q = w.pts[i], seg = w.at[i] - w.at[i - 1] || 1, k = (s - w.at[i - 1]) / seg, dx = q[0] - p[0], dy = q[1] - p[1];
+      a.x = p[0] + dx * k; a.y = p[1] + dy * k; a.step = s; a.state = 'walk'; a.beer = 0; a.sip = 0;
+      if (Math.abs(dx) > 0.5) a.face = dx < 0 ? -1 : 1;
+      a.dir = Math.abs(dx) > Math.abs(dy) * 0.6 ? 'side' : dy < 0 ? 'up' : 'down';
       return;
     }
-    if (a.state === 'sitBack' && !a.beer) {
-      const m = mugs.find((x) => x.for === a);
-      if (m) { a.mugWait += dt; if (a.mugWait > 1.4) { mugs.splice(mugs.indexOf(m), 1); a.beer = 1; a.mugWait = 0; a.sipT = 0.6; } }
-    }
-    if (a.state === 'waitBeer' && a.beer) { a.t = Math.min(a.t, rnd(0.6, 1.4)); }
-    a.t -= dt;
-    if (a.t <= 0) decide(a);
+    if (a.state === 'walk' || a.state !== w.state) { const e = w.pts[w.pts.length - 1]; a.x = e[0]; a.y = e[1]; a.state = w.state; if (w.spot && w.spot.face) a.face = w.spot.face; }
+    // beer: at the counter the raccoon brings one, some carry theirs. Sips follow the clock too
+    const bar = a.state === 'sitBack' && a.y === COUNTER_Y, at = bar ? w.done + 5 + 5 * h01(a.g.seat, 5, 5) : w.beer && ['drink', 'chat', 'idle'].includes(a.state) ? w.done : Infinity;
+    a.beerAt = bar ? at : 0; a.beer = T >= at ? 1 : 0; a.sip = a.beer && (T + a.phase) % 5.5 < 1.3 ? 1 : 0;
   }
-  function arrive(a) {
-    a.state = a.next; a.t = a.dur; a.path = null;
-    const s = a.spot;
-    if (s) { a.x = s.x; a.y = s.y; if (s.face) a.face = s.face; if (s.ax != null) a.exit = [s.ax, s.ay]; }
-    if (a.state === 'waitBeer') { a.waiting = true; if (!keep.orders.includes(a)) keep.orders.push(a); }
+
+  // ---------- a guest led by hand ----------
+  // The order: { s: seat, f: [x, y] from, g: [x, y] to, p: number of a place in ALL_SPOTS or -1, t: shared time, v: speed, e: [x, y] way out of the seat }
+  const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+  const pt = (p) => Array.isArray(p) && p.length === 2 && num(p[0], 0, W) && num(p[1], 0, H);
+  Bar.walk = function (m) {
+    if (!m || typeof m !== 'object' || !pt(m.f) || !pt(m.g) || !num(m.t, 1, 1e11) || !num(m.v, 8, 70)) return false;
+    T = now();                                               // a tab in the background has no frames: its clock must not stand still
+    const a = agents.get(m.s), s = m.p >= 0 ? ALL_SPOTS[m.p] : null; if (!a || m.t > T + 8 || (a.held && m.t < a.held.t) || (!s && !isFree(m.g[0], m.g[1]))) return false;
+    let from = m.f, speed = m.v; const near = Math.hypot(a.x - from[0], a.y - from[1]);
+    if (a.held && near > 0.5 && near < 44 && a.state === 'walk') { const plain = Math.hypot(m.g[0] - from[0], m.g[1] - from[1]) || 1; from = [a.x, a.y]; speed = Math.max(20, Math.min(90, m.v * Math.hypot(m.g[0] - a.x, m.g[1] - a.y) / plain)); }   // steps of a key walk flow into one another
+    a.held = m; setWalk(a, from, pt(m.e) ? m.e : null, s ? { spot: s, x: s.x, y: s.y, state: s.pose, beer: false } : { spot: null, x: m.g[0], y: m.g[1], state: onFloor(m.g[0], m.g[1], -6) && m.g[1] > DANCE.y + 20 ? 'dance' : 'idle' }, m.t, speed);
+    return true;
+  };
+  Bar.unwalk = function (seat, t) { T = now(); const a = agents.get(seat); if (a) freeGuest(a, t); };
+  Bar.heldSeats = () => [...agents.values()].filter((a) => a.held).map((a) => a.g.seat);
+  Bar.setClock = function (ms) { skew = ms || 0; T = now(); plans.clear(); for (const a of agents.values()) if (!a.held) a.r = -1; };
+  Bar.clock = () => now();
+  const MY_V = 46; let mark = null;
+  function order(x, y, p) { // my own step: shown here at once, told to the others by opts.onWalk
+    const a = agents.get(mySeat); if (!a) return; T = now(); update(a);
+    const r2 = (v) => Math.round(v * 10) / 10, m = { s: mySeat, f: [r2(a.x), r2(a.y)], g: [r2(x), r2(y)], p: p == null ? -1 : p, t: Math.round(T * 100) / 100, v: MY_V }, ex = a.state !== 'walk' ? exitOf(a.spot) : null;
+    if (ex) m.e = ex;
+    if (Bar.walk(m) && opts.onWalk) opts.onWalk(m);
+  }
+  function nearestFree(x, y) { for (let r = 0; r <= 26; r += 2) for (let i = 0; i < (r ? 16 : 1); i++) { const u = x + Math.cos(i * Math.PI / 8) * r, v = y + Math.sin(i * Math.PI / 8) * r; if (v > WALL + 4 && isFree(u, v)) return [u, v]; } return null; }
+  function clickWalk(wx, wy) { // a click: the seat or the place under it, or else the floor
+    let best = -1, bd = 11;
+    ALL_SPOTS.forEach((s, i) => { if (s.pose === 'waitBeer' || s.pose === 'chat' || (s.taken && s.taken.g.seat !== mySeat)) return; const cy = s.ax != null ? (s.hip != null ? s.hip + 6 : s.y - 8) : s.y - 6, d = Math.hypot(s.x - wx, (cy - wy) * 0.8); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { const s = ALL_SPOTS[best]; mark = { x: s.x, y: s.ax != null && s.hip != null ? s.hip + 6 : s.y, t: T }; order(s.x, s.y, best); return true; }
+    const f = nearestFree(wx, wy); if (!f) return false;
+    mark = { x: f[0], y: f[1], t: T }; order(f[0], f[1], -1); return true;
+  }
+  const held = new Set(); let keyAt = 0, keyGo = false;       // the arrows / WASD, only in the full screen room
+  Bar.key = function (k, down) { if (down) held.add(k); else held.delete(k); };
+  Bar.keysOff = () => held.clear();
+  function keyWalk() {
+    const a = mySeat != null ? agents.get(mySeat) : null; if (!a || !full) { held.clear(); keyGo = false; return; }
+    let dx = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), dy = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
+    if (!dx && !dy) { if (keyGo) { keyGo = false; update(a); order(a.x, a.y, -1); } return; }
+    if (T < keyAt) return;
+    update(a);                                              // where he is this very moment, also when frames are rare
+    keyAt = T + 0.16; const n = Math.hypot(dx, dy), far = MY_V * 0.34; dx = dx / n * far; dy = dy / n * far;
+    const e = a.state !== 'walk' && a.state !== 'idle' && a.state !== 'dance' ? exitOf(a.spot) : null, x0 = e ? e[0] : a.x, y0 = e ? e[1] : a.y;
+    for (const [u, v] of [[dx, dy], [dx, 0], [0, dy]]) { if (!u && !v) continue; for (const k of [1, 0.5, 0.25]) { const x = x0 + u * k, y = y0 + v * k; if (isFree(x, y) && clearLine(x0, y0, x, y)) { keyGo = true; mark = null; if (!followMe) Bar.followMe(); order(x, y, -1); return; } } }
+    if (e) { keyGo = true; order(x0, y0, -1); }
   }
   // ---------- which picture a person shows right now ----------
   const BEAT = 76 / 60;                                    // the music's tempo: everybody dances in time with it and with the floor
@@ -1466,7 +1487,7 @@
   // draws one person (and the mug) in one or two blits; the left-looking picture is the same one, mirrored
   function drawPerson(g, a) {
     poseOf(a);
-    if (a.state !== "walk" || !(time < a.liT)) { a.li = lightOn(a); a.liT = time + 3; } const li = a.li; a.spr.want = li > 1 && Q.flip && a.state !== "dance" && a.state !== "play" && a.state !== "sing" ? li ^ 1 : li;       // dancers turn too often to repaint them
+    if (a.state !== "walk" || !(time < a.liT && a.liT - time < 4)) { a.li = lightOn(a); a.liT = time + 3; } const li = a.li; a.spr.want = li > 1 && Q.flip && a.state !== "dance" && a.state !== "play" && a.state !== "sing" ? li ^ 1 : li;       // dancers turn too often to repaint them
     const b = box(a), i = frameReady(a.spr, FI[Q.f]), y = Q.dy ? snap(b.y + Q.dy) : b.y, f = Q.f, flip = Q.flip;
     if (flip) g.setTransform(-SC, 0, 0, SC, Math.round((2 * b.x + UW) * SC) - OX, -OY);
     g.drawImage(a.spr.c, i * PW, a.spr.sy, PW, PH, b.x, y, UW, UH);
@@ -1480,59 +1501,25 @@
 
   // ---------- barkeep ----------
   const keep = { x: 410, tx: 410, act: 'idle', t: 2, say: '', sayT: 0, target: null, queue: [], orders: [], then: null, lookAt: null, lookT: 0 };
-  const mugs = [];
   function keepSay(text) { keep.say = String(text || ''); keep.sayT = Math.min(9, 3 + keep.say.length * 0.06); }
   function keepQueue(item) {
     if (keep.queue.length < 2 && !keep.queue.some((q) => q.act === item.act)) keep.queue.push(item);
     else if (item.say) keepSay(item.say);
   }
-  function keepNext() {
-    if (keep.queue.length) { const q = keep.queue.shift(); keep.act = q.act; keep.t = q.t; if (q.say) keepSay(q.say); return; }
-    keep.orders = keep.orders.filter((a) => a.waiting && a.state === 'waitBeer' && !a.gone);
-    if (keep.orders.length) {
-      const a = keep.orders[0];
-      keep.target = a; keep.act = 'walk'; keep.tx = a.spot.keepX; keep.then = 'pourFor'; return;
-    }
-    const p = Math.random();
-    const seated = [];
-    for (const a of agents.values()) if (a.state === 'sitBack' && !a.beer && !mugs.some((m) => m.for === a)) seated.push(a);
-    if (p < 0.3 && seated.length) {
-      const a = seated[Math.floor(Math.random() * seated.length)];
-      keep.act = 'walk'; keep.tx = Math.max(320, Math.min(508, a.x)); keep.then = 'pourServe'; keep.target = a; return;
-    }
-    if (p < 0.42) { keep.act = 'wipe'; keep.t = rnd(4, 7); return; }
-    if (p < 0.50) { keep.act = 'polish'; keep.t = rnd(4, 7); return; }
-    if (p < 0.58) { keep.act = 'shake'; keep.t = rnd(2.5, 4); return; }
-    if (p < 0.66) { keep.act = 'juggle'; keep.t = rnd(4, 6); return; }
-    if (p < 0.72) { keep.act = 'phone'; keep.t = rnd(3, 5); if (opts.barkeepSay) keepSay(opts.barkeepSay()); return; }
-    keep.act = 'walk'; keep.tx = rnd(322, 506); keep.then = 'idle';
-  }
-  function updateKeep(dt) {
+  function updateKeep(dt) { // the raccoon follows the shared clock too: a beer for whoever just sat down, otherwise something to do, a new thing every 7 seconds
     keep.sayT -= dt; keep.lookT -= dt;
-    for (let i = mugs.length - 1; i >= 0; i--) { mugs[i].t -= dt; if (mugs[i].t <= 0) mugs.splice(i, 1); }
-    if (keep.act === 'walk') {
-      const d = keep.tx - keep.x;
-      if (Math.abs(d) < 0.6) {
-        keep.x = keep.tx; keep.act = keep.then || 'idle';
-        keep.t = keep.act === 'pourFor' || keep.act === 'pourServe' ? 2.6 : rnd(1, 3);
-      } else keep.x += Math.sign(d) * Math.min(Math.abs(d), 30 * dt);
-      return;
-    }
-    if (keep.act === 'wipe') keep.x = Math.max(320, Math.min(508, keep.x + Math.sin(time * 0.8) * 6 * dt));
-    keep.t -= dt;
-    if (keep.t > 0) return;
-    const a = keep.target;
-    if (keep.act === 'pourServe') {
-      if (a && !a.gone && a.state === 'sitBack') mugs.push({ x: Math.round(a.x) - 2, t: 30, for: a });
-      keep.act = 'serve'; keep.t = 0.8; return;
-    }
-    if (keep.act === 'pourFor') { keep.act = 'hand'; keep.t = 0.9; return; }
-    if (keep.act === 'hand') {
-      if (a && a.waiting) { a.beer = 1; a.waiting = false; a.sipT = 1; }
-      keep.orders.shift(); keep.target = null;
-      if (Math.random() < 0.4 && opts.barkeepSay) keepSay(opts.cheers ? opts.cheers() : opts.barkeepSay());
-    }
-    keepNext();
+    if (ev.k === 'bottle') { keep.act = 'catch'; keep.target = null; const d = ev.x - 10 - keep.x; if (ev.t > 0.25 && Math.abs(d) > 0.5) keep.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt); return; }
+    if (keep.mine) { if ((keep.mine.t -= dt) > 0) { keep.act = keep.mine.act; keep.t = keep.mine.t; return; } keep.mine = null; }
+    if (keep.queue.length) { const q = keep.queue.shift(); keep.mine = { act: q.act, t: q.t }; if (q.say) keepSay(q.say); return; }         // he answers the one who talks to him
+    let a = null; for (const o of agents.values()) if (o.beerAt && T > o.beerAt - 5 && T < o.beerAt + 0.8 && (!a || o.beerAt < a.beerAt || (o.beerAt === a.beerAt && o.g.seat < a.g.seat))) a = o;
+    const b = Math.floor(T / 7), left = 7 - T % 7, go = h01(b, 11, 1) < 0.55, act = ['wipe', 'polish', 'shake', 'juggle', 'phone', 'idle', 'idle'][Math.floor(h01(b, 12, 1) * 7)];
+    let hb = b; for (let i = 0; i < 12 && !(h01(hb, 11, 1) < 0.55); i++) hb--;                                                                // the place he went to last
+    const to = a ? Math.max(320, Math.min(508, a.x)) : 322 + 184 * h01(hb, 13, 1), d = to - keep.x;
+    keep.target = a;
+    if (Math.abs(d) > 0.6) { keep.act = 'walk'; keep.tx = to; keep.x += Math.sign(d) * Math.min(Math.abs(d), (a ? 62 : 34) * dt); return; }
+    if (a) { const r = a.beerAt - T; if (r > 2.6) { keep.act = 'idle'; keep.t = 1; } else if (r > 0) { keep.act = 'pourServe'; keep.t = r; } else { keep.act = 'serve'; keep.t = 0.8 + r; } return; }
+    if (keep.act === 'walk' && act === 'phone' && go && opts.barkeepSay && keep.sayT <= 0) keepSay(opts.barkeepSay(h01(b, 14, 1)));
+    keep.act = act; keep.t = left;
   }
   function line(g, x0, y0, x1, y1, w, c) {
     g.fillStyle = c;
@@ -1540,19 +1527,17 @@
     for (let i = 0; i <= n; i++) g.fillRect(half(x0 + (x1 - x0) * i / n), half(y0 + (y1 - y0) * i / n), w, w);
   }
   // ---------- emotes: small bubbles over heads ----------
-  let emoTimer = 2;
+  let emoB = -1;
   function emote(a, name, sec) { if (a && a.spr && Scene.EMOTES.includes(name)) { a.emo = name; a.emoT = sec || 2.2; } }
   function updateEmotes(dt) {
     for (const a of agents.values()) if (a.emoT > 0) a.emoT -= dt;
-    if ((emoTimer -= dt) > 0 || !agents.size) return;
-    emoTimer = rnd(0.8, 2);
-    const all = [...agents.values()], a = all[Math.floor(Math.random() * all.length)];
-    if (a.emoT > 0 || a.state === 'walk') return;
-    if (a.state === 'dance' || a.state === 'sing') emote(a, Math.random() < 0.7 ? 'note' : 'heart');
-    else if (a.beer > 0) emote(a, Math.random() < 0.6 ? 'beer' : 'heart');
-    else if (a.state === 'sitFront') emote(a, Math.random() < 0.6 ? 'zzz' : 'laugh');
-    else if (a.state === 'play' || a.state === 'darts' || a.state === 'pool') emote(a, Math.random() < 0.5 ? 'wow' : 'laugh');
-    else if (a.state === 'chat') emote(a, Math.random() < 0.6 ? 'dots' : 'laugh');
+    const b = Math.floor(T / 1.5); if (b === emoB) return; emoB = b; if (!seats.length) return;
+    const a = agents.get(seats[Math.floor(h01(b, 21, 1) * seats.length)]), p = h01(b, 22, 1); if (!a || a.emoT > 0 || a.state === 'walk') return;
+    if (a.state === 'dance' || a.state === 'sing') emote(a, p < 0.7 ? 'note' : 'heart');
+    else if (a.beer > 0) emote(a, p < 0.6 ? 'beer' : 'heart');
+    else if (a.state === 'sitFront') emote(a, p < 0.6 ? 'zzz' : 'laugh');
+    else if (a.state === 'play' || a.state === 'darts' || a.state === 'pool') emote(a, p < 0.5 ? 'wow' : 'laugh');
+    else if (a.state === 'chat') emote(a, p < 0.6 ? 'dots' : 'laugh');
   }
   function drawEmotes(g) {
     for (const a of agents.values()) if (a.emoT > 0 && a.spr) {
@@ -1564,20 +1549,11 @@
   // ---------- small events, one at a time ----------
   const ev = { k: null, t: 0, next: 9, x: 0, last: '' };
   const MOUSE = [[631, 99], [612, 124], [580, 152], [553, 152]];
-  function updateEvents(dt) {
-    if (!ev.k) {
-      if ((ev.next -= dt) > 0) return;
-      const list = ['mouse', 'star', 'weed'].concat(keep.act === 'idle' && !keep.queue.length && !keep.orders.length ? ['bottle', 'bottle'] : []).filter((k) => k !== ev.last);
-      ev.k = ev.last = list[Math.floor(Math.random() * list.length)]; ev.t = 0;
-      if (ev.k === 'bottle') { ev.x = Math.max(328, Math.min(516, keep.x + (Math.random() < 0.5 ? -20 : 34) + rnd(-8, 8))); keep.act = 'catch'; keep.t = 99; }
-      return;
-    }
-    ev.t += dt;
-    if (ev.k === 'bottle') {                                // wobble 0.9 s, fall 0.5 s, caught, proud until 3.2 s
-      const d = ev.x - 10 - keep.x; if (ev.t > 0.25 && Math.abs(d) > 0.5) keep.x += Math.sign(d) * Math.min(Math.abs(d), 60 * dt);
-      if (ev.t > 3.2) { keep.act = 'idle'; keep.t = 0.5; }
-    }
-    if (ev.t > { mouse: 9, star: 1.1, weed: 17, bottle: 3.2 }[ev.k]) { ev.k = null; ev.next = rnd(14, 30); }
+  function updateEvents() { // one small event every 26 seconds, the same for everybody
+    const b = Math.floor(T / 26), t = T % 26 - 4, k = ['mouse', 'star', 'weed', 'bottle'][Math.floor(h01(b, 31, 1) * 4)];
+    if (t < 0 || t > { mouse: 9, star: 1.1, weed: 17, bottle: 3.2 }[k]) { ev.k = null; return; }
+    if (!ev.k && k === 'bottle') { if (t > 1) return; ev.x = Math.max(328, Math.min(516, keep.x + (h01(b, 32, 1) < 0.5 ? -20 : 34))); }
+    ev.k = k; ev.t = t;
   }
   function drawBottle(g, x, y, r) { // r: 0 upright, 1 tilted, 2 lying
     if (r === 2) { g.fillStyle = OUT; g.fillRect(x - 6, y - 2.5, 12, 5); g.fillStyle = '#35b56a'; g.fillRect(x - 5, y - 2, 7, 4); g.fillRect(x + 2, y - 1, 3, 2); g.fillStyle = '#e9dcc0'; g.fillRect(x - 3, y - 2, 3, 4); return; }
@@ -1695,11 +1671,12 @@
     });
     return { ad, s, cells, lamp, back, full: Scene.make(D.w, D.h, (g) => cells.forEach((c) => lamp(g, c, c.x, c.y))) };
   }
+  let adForce = 0;
   function adTick() {
-    if (AD.on) { if (time - AD.t0 < AD.show) return true; AD.on = null; AD.at = time + 180 + Math.random() * 120; if (hover === 'ad') { hover = null; renderTip(); } return false; }
-    const ads = opts.ads || []; if (!ads.length || time < AD.at) return false;
-    AD.on = adBuild(ads[AD.n++ % ads.length]); AD.t0 = time; AD.style = (AD.style + 1 + Math.floor(Math.random() * 2)) % 3;      // never the same entrance twice in a row
-    return true;
+    const ads = opts.ads || [], b = Math.floor(T / 240), t = adForce ? T - adForce : T % 240 - 60; if (!ads.length) return false;
+    if (t >= AD.show || t < 0) { adForce = 0; if (AD.on) { AD.on = null; if (hover === 'ad') { hover = null; renderTip(); } } return false; }
+    if (!AD.on) { AD.on = adBuild(ads[b % ads.length]); AD.style = b % 3; }
+    AD.t0 = time - t; return true;
   }
   function drawAd(g) {
     const D = DANCE, A = AD.on, t = time - AD.t0, left = AD.show - t, p = Math.min(1, t / 1.6, left / 0.8);
@@ -1714,7 +1691,6 @@
     let i = 0; for (let x = 4; x <= D.w - 6; x += 7) bulb(x, 3, i++); for (let y = 10; y <= D.h - 10; y += 7) bulb(D.w - 5, y, i++); for (let x = D.w - 6; x >= 4; x -= 7) bulb(x, D.h - 5, i++); for (let y = D.h - 10; y >= 10; y -= 7) bulb(3, y, i++);
   }
   const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);      // no flicker, no sweeping beams
-  function drawMugs(g) { for (const m of mugs) g.drawImage(mugImg, m.x, 98.5, 5, 6); }
 
   // ---------- live details: each is a handful of rects or one blit of a ready picture ----------
   const flame = (g, x, y, s) => { const k = Math.floor(time * 8 + s) % 3; g.fillStyle = '#ff8a3a'; g.fillRect(x - 0.5, y - 0.5, 2, 1.5); g.fillStyle = '#ffd23f'; g.fillRect(x, y - (k === 1 ? 2 : 1.5), 1, 3); g.fillStyle = '#fff3c8'; g.fillRect(x + (k === 2 ? 0.5 : 0), y, 0.5, 1); };
@@ -1766,11 +1742,12 @@
     if (last && ts - last < (slowMode === 2 ? 48 : lively ? 7 : 31)) { requestAnimationFrame(frame); return; }
     const t0 = performance.now();
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0);
-    last = ts; time += dt;
-    const warming = sprQueue.length > 0 || time < 3;      // loading frames say nothing about the device
+    last = ts; upT += dt; T = now(); time = T % 100000;
+    const warming = sprQueue.length > 0 || upT < 3;      // loading frames say nothing about the device
     if (sprQueue.length) buildSomeSprites(6);
-    for (const a of agents.values()) update(a, dt);
-    updateKeep(dt); nudge(dt); updateEmotes(dt); updateEvents(dt);
+    keyWalk();
+    for (const a of agents.values()) update(a);
+    updateEvents(); updateKeep(dt); updateEmotes(dt);
 
     const bob = Math.floor(time * 4) % 2;
     const me = mySeat != null ? agents.get(mySeat) : null;
@@ -1788,9 +1765,8 @@
     g.drawImage(scene.counter.img, scene.counter.x, scene.counter.y, scene.counter.w, scene.counter.h);
     if (tipDrop > 0) tipDrop = Math.max(0, tipDrop - dt * 1.6);
     liveJar(g, hover === 'tips', tipDrop);
-    drawMugs(g);
     // beers of seated guests stand on the counter between sips
-    for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0) && a.y === 143) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
+    for (const a of agents.values()) if (a.state === 'sitBack' && a.beer > 0 && !(a.sip > 0) && a.y === COUNTER_Y) g.drawImage(mugImg, half(a.x) - 2, 98.5, 5, 6);
     drawFloorEvents(g);
     const list = drawList; list.length = 0;
     const vx0 = cam.x - 20, vy0 = cam.y - 40, vx1 = cam.x + vs.w / vs.s + 20, vy1 = cam.y + vs.h / vs.s + 40;
@@ -1818,6 +1794,7 @@
     if (!slowMode) g.drawImage(scene.veil, 0, 0, W, H);
     drawAir(g);
     drawEmotes(g);
+    if (mark) { const q = (T - mark.t) / 0.9; if (q >= 1 || q < 0) mark = null; else { const rr = 3 + q * 7; g.fillStyle = q < 0.6 ? '#ffd23f' : '#c9821e'; for (let i = 0; i < 12; i++) g.fillRect(snap(mark.x + Math.cos(i * Math.PI / 6) * rr), snap(mark.y + Math.sin(i * Math.PI / 6) * rr * 0.5), 1, 1); } }
     if (gameHit(hover)) hotRing(g, GAMEHOT[gameHit(hover)]);
     if (me) arrow(g, me, bob, '#ffd32a');
     if (foc && foc !== me) arrow(g, foc, bob, '#00d2ff');
@@ -1966,8 +1943,8 @@
     if (!best && AD.on && opts.onAd && wx >= DANCE.x && wx <= DANCE.x + DANCE.w && wy >= DANCE.y && wy <= DANCE.y + DANCE.h) return 'ad';
     return best;
   }
-  // games: the chess table, the PONG machine, the pool table (games.js opens them); a gold frame on hover
-  const GAMEHOT = { chess: [Scene.LOW.x - 14, Scene.LOW.y - 19, Scene.LOW.x + 15, Scene.LOW.y + 3], pong: [548, 44, 573, 105], pool: [POOL.x - 4, POOL.y - 3, POOL.x + POOL.w + 4, POOL.y + POOL.h + 10] };
+  // games: the chess table, the PONG machine, the pool table, table football (games.js opens them); a gold frame on hover
+  const GAMEHOT = { chess: [Scene.LOW.x - 22, Scene.LOW.y - 30, Scene.LOW.x + 22, Scene.LOW.y + 6], foos: [Scene.FOOS.x - 4, Scene.FOOS.y - 10, Scene.FOOS.x + Scene.FOOS.w + 4, Scene.FOOS.y + Scene.FOOS.h + 9], pong: [548, 44, 573, 105], pool: [POOL.x - 4, POOL.y - 3, POOL.x + POOL.w + 4, POOL.y + POOL.h + 10] };
   const gameHit = (h) => typeof h === 'string' && h.startsWith('game:') ? h.slice(5) : null;
   function hotRing(g, r) {
     if (!r) return;
@@ -2041,10 +2018,11 @@
     const [wx, wy] = toWorld(e);
     const hit = pick(wx, wy);
     hover = hit; pointer = { x: e.clientX, y: e.clientY };
-    if (hit === 'barkeep') { keepQueue({ act: 'wave', t: 1.6 }); if (!keep.orders.length && keep.act !== 'walk') keep.t = 0; if (opts.onBarkeep) opts.onBarkeep(); else if (opts.barkeepSay) keepSay(opts.barkeepSay()); }
+    if (hit === 'barkeep') { keepQueue({ act: 'wave', t: 1.6 }); if (opts.onBarkeep) opts.onBarkeep(); else if (opts.barkeepSay) keepSay(opts.barkeepSay()); }
     if (hit === 'tips' && opts.onTips) { hover = null; renderTip(); opts.onTips(); return; }
     if (hit === 'juke' && opts.onJuke) { hover = null; renderTip(); opts.onJuke(); return; }
     if (gameHit(hit) && opts.onGame) { hover = null; renderTip(); opts.onGame(gameHit(hit)); return; }
+    if (!hit && mySeat != null && agents.has(mySeat) && clickWalk(wx, wy)) { hover = null; renderTip(); if (opts.onSelect) opts.onSelect(null, e.clientX, e.clientY); return; }
     if (hit === 'ad') { hover = null; renderTip(); opts.onAd(AD.on.ad); return; }
     if (opts.onSelect) opts.onSelect(hit && hit.g ? hit.g : null, e.clientX, e.clientY);
     renderTip();
@@ -2092,34 +2070,26 @@
     requestAnimationFrame(frame);
   };
   Bar.setGuests = function (guests, fresh) {
-    const next = new Map();
-    if (fresh) {
-      for (const s of ALL_SPOTS) s.taken = null;
-      keep.orders = []; mugs.length = 0; keep.queue.length = 0; keep.target = null; keep.act = 'idle'; keep.t = 0.5;
-    }
-    const seen = new Set();
-    guests = guests.filter((g) => g && !seen.has(g.seat) && seen.add(g.seat));
-    const arrivals = [];
+    const next = new Map(), seen = new Set(), arrivals = [], first = !agents.size;
+    if (fresh) { for (const s of ALL_SPOTS) s.taken = null; keep.queue.length = 0; keep.target = null; keep.mine = null; }
+    guests = guests.filter((g) => g && !seen.has(g.seat) && seen.add(g.seat)).sort((p, q) => p.seat - q.seat);
     for (const g of guests) {
       const old = fresh ? null : agents.get(g.seat);
-      if (old && old.g.nick === g.nick && old.g.look === g.look) { old.g = g; next.set(g.seat, old); }
-      else { next.set(g.seat, makeAgent(g, !fresh)); if (!fresh) arrivals.push(g.nick); }
+      if (old && old.g.nick === g.nick && old.g.look === g.look) { old.g = g; next.set(g.seat, old); continue; }
+      const a = makeAgent(g); next.set(g.seat, a); if (old && old.held) a.held = old.held;
+      if (!fresh && !first) arrivals.push(a);
     }
-    for (const [seat, a] of agents) if (next.get(seat) !== a) {
-      release(a); a.waiting = false; a.gone = true;
-      if (keep.target === a) { keep.target = null; if (keep.act !== 'walk') { keep.act = 'idle'; keep.t = 0; } }
-      for (let i = mugs.length - 1; i >= 0; i--) if (mugs[i].for === a) mugs.splice(i, 1);
-    }
-    sprQueue.length = 0;
-    for (const a of next.values()) if (!a.spr) sprQueue.push(a);
-    agents = next;
-    if (fresh) { already = true; try { for (const a of agents.values()) if (Math.random() < 0.82) decide(a); } finally { already = false; } }
-    if (arrivals.length) for (const a of agents.values()) if (a.g.nick === arrivals[arrivals.length - 1]) { keep.lookAt = a; keep.lookT = 5; emote(a, 'gm', 3); }
-    if (arrivals.length && opts.welcome) keepQueue({ act: 'wave', t: 2, say: opts.welcome(arrivals[arrivals.length - 1]) });
+    for (const [seat, a] of agents) if (next.get(seat) !== a) { release(a); a.gone = true; if (keep.target === a) keep.target = null; }
+    agents = next; seats = guests.map((g) => g.seat); plans.clear(); T = now();
+    sprQueue.length = 0; for (const a of agents.values()) if (!a.spr) sprQueue.push(a);
+    for (const a of arrivals) { if (a.held) continue; a.r = roundOf(a); const N = planRound(a.r).get(a.g.seat); if (N) setWalk(a, [DOOR.x, DOOR.y], null, N, T, a.speed); }       // somebody new comes in through the door
+    for (const a of agents.values()) { if (a.held && !a.w) { const m = a.held; a.held = null; Bar.walk(m); } update(a); }
+    if (opts.onGuests) opts.onGuests();
+    if (arrivals.length) { const a = arrivals[arrivals.length - 1]; keep.lookAt = a; keep.lookT = 5; emote(a, 'gm', 3); if (opts.welcome) keepQueue({ act: 'wave', t: 2, say: opts.welcome(a.g.nick) }); }
     // bug 5: a tooltip for someone who is no longer here goes away
     if (hover && hover.g && agents.get(hover.g.seat) !== hover) { hover = null; renderTip(); }
   };
-  Bar.showAd = function () { if (!AD.on) AD.at = 0; };      // show the next ad right away (?ad=1)
+  Bar.showAd = function () { if (!AD.on) adForce = now(); };      // show the next ad right away (?ad=1)
   Bar.setMe = function (seat) { mySeat = seat; };
   // small standing preview of a character (registration window, my card)
   Bar.PRESETS = { m: Object.keys(PRESETS).filter((k) => k[0] === 'm'), f: Object.keys(PRESETS).filter((k) => k[0] === 'f') };
@@ -2183,12 +2153,11 @@
   Bar.PER_FLOOR = 100;
   Bar._cam = () => ({ x: cam.x, y: cam.y, z: cam.z, s: SC, density, w: view.width, h: view.height, slowMode, budgetScale });
   Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };
-  Bar._sim = (sec) => { for (let i = 0; i < sec * 20; i++) { time += 0.05; for (const a of agents.values()) update(a, 0.05); updateKeep(0.05); nudge(0.05); updateEmotes(0.05); updateEvents(0.05); } };
-  Bar._event = (k) => { ev.k = null; ev.next = 0; if (k) { ev.k = k; ev.t = 0; if (k === 'bottle') { ev.x = keep.x + 25; keep.act = 'catch'; keep.t = 99; } } };
+  Bar._place = (t) => { T = t; return [...agents.values()].map((a) => { if (!a.held) autoWalk(a, roundOf(a)); update(a); return [a.g.seat, a.state, Math.round(a.x), Math.round(a.y), a.beer]; }); };
+  Bar._spots = ALL_SPOTS;
   Bar._kx = () => keep.x;
-  Bar._act = (a, x) => { keep.act = a; keep.t = 2; keep.sayT = 0; keep.queue.length = 0; keep.target = null; if (x) keep.x = x; };
   Bar._keep = (act, t) => { keep.act = act; keep.t = t || 5; };
   Bar._grid = () => ({ blocked, GW, GH, CELL, isFree, findPath });
-  Bar._debug = () => ({ agents: [...agents.values()].map((a) => ({ s: a.state, x: Math.round(a.x), y: Math.round(a.y), next: a.next, beer: a.beer, path: a.path && a.path.map((p) => p.map(Math.round)), tx: Math.round(a.tx), ty: Math.round(a.ty), from: a.from })), keep: { act: keep.act, orders: keep.orders.length }, mugs: mugs.length });
+  Bar._debug = () => [...agents.values()].map((a) => ({ seat: a.g.seat, s: a.state, x: Math.round(a.x * 10) / 10, y: Math.round(a.y * 10) / 10, held: !!a.held, next: a.next }));
   window.Bar = Bar;
 })();

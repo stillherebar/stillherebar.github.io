@@ -460,7 +460,7 @@ body.modal-open { overflow: hidden; }
 /* games */
 /* ========== 18b. games: chess, PONG, pool (games.js). The board is drawn on a small canvas and scaled by whole pixels ========== */
 .sheet.game-sheet { width: min(680px, 100%); --ln: var(--cyan); }
-#gameModal[data-game="pool"] .game-sheet, #gameModal[data-game="pong"] .game-sheet { width: min(1000px, 100%); }
+#gameModal[data-game="pool"] .game-sheet, #gameModal[data-game="pong"] .game-sheet, #gameModal[data-game="foos"] .game-sheet { width: min(1000px, 100%); }
 .game-sheet .in { gap: 10px; }
 .game-sheet h3 { margin: 0 44px 0 0; color: var(--cyan); }
 .game-status { min-height: 24px; color: var(--cream); font-weight: 700; }
