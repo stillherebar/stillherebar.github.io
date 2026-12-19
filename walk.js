@@ -1,4 +1,4 @@
-/* Still Here: walking by hand, seen by everybody. A click or tap on the floor (or on a seat), the arrows or WASD move your own person.
+/* Still Here: walking by hand, seen by everybody. A click or tap on the floor (or on a seat) moves your own person, like in The Sims. No keys: the owner's choice.
    The bar itself (bar.js) runs on the shared clock and needs no network; only the steps of people who lead themselves travel here,
    over one Supabase Realtime channel per floor: 'w' = an order (repeated now and then), 'free' = back to wandering, 'who' = a newcomer asks, the leaders answer.
    Orders carry only a seat number, two points and a time: no names, no text, no wallets. */
@@ -41,7 +41,7 @@
   window.addEventListener('pagehide', () => { if (last) send('free', { s: last.s, t: Bar.clock() }); });
   document.addEventListener('visibilitychange', () => {
     clearTimeout(hideT);
-    if (document.hidden) { Bar.keysOff(); if (!last) hideT = setTimeout(leave, 60e3); } else if (!ch) join();
+    if (document.hidden) { if (!last) hideT = setTimeout(leave, 60e3); } else if (!ch) join();
   });
 
   // ---------- the shared clock: a right device clock is better than any answer from far away; a wrong one is corrected by the site's own ----------
@@ -51,16 +51,6 @@
       if (!d) return; const off = d + 500 + (t1 - t0) / 2 - t1; if (Math.abs(off) > 2000) Bar.setClock(off);
     } catch (e) { /* offline: the device clock stays */ }
   })();
-
-  // ---------- keys, in the full screen room ----------
-  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
-  const typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
-  window.addEventListener('keydown', (e) => {
-    const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.altKey || typing(e) || !Bar.isFull() || !Bar.hasMe() || document.querySelector('.modal:not([hidden])')) return;
-    e.preventDefault(); Bar.key(k, true); const c = document.getElementById('personCard'); if (c) c.hidden = true;
-  });
-  window.addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) Bar.key(k, false); }, true);
-  window.addEventListener('blur', () => Bar.keysOff());
 
   window.Walk = { mine, guests, _state: () => ({ up, onFloor, last, led: [...heard.keys()] }) };
   guests();

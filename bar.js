@@ -1360,12 +1360,11 @@
   function makeAgent(g) {
     const a = {
       g, spr: SPR_CACHE.get(g.nick + '|' + (g.look || '')) || null, speed: 17 + 8 * h01(g.seat, 1, 1), phase: 10 * h01(g.seat, 2, 2), off: ROUND * h01(g.seat, 3, 3), step: 0,
-      x: DOOR.x, y: DOOR.y, state: 'idle', spot: null, w: null, r: -1, held: null, key: false, beer: 0, sip: 0, face: h01(g.seat, 4, 4) < 0.5 ? -1 : 1, dir: 'down', emo: '', emoT: 0, phoneOut: false, sy: 0
+      x: DOOR.x, y: DOOR.y, state: 'idle', spot: null, w: null, r: -1, held: null, beer: 0, sip: 0, face: h01(g.seat, 4, 4) < 0.5 ? -1 : 1, dir: 'down', emo: '', emoT: 0, phoneOut: false, sy: 0
     };
     return a;
   }
   function update(a) {
-    if (a.key) return;                                       // led by the keys on this very screen: keyWalk moves him
     if (!a.held) { const r = roundOf(a); if (r !== a.r) autoWalk(a, r); }
     const w = a.w; if (!w) return;
     const d = (T - w.t0) * w.speed;
@@ -1393,15 +1392,15 @@
     const a = agents.get(m.s), s = m.p >= 0 ? ALL_SPOTS[m.p] : null; if (!a || m.t > T + 20 || (m.p >= 0 && !s)) return false;
     if (a.held && m.t <= a.held.t) return m.t === a.held.t;                                                                     // known already
     let goal = m.g; if (!s && !isFree(goal[0], goal[1])) { goal = nearestFree(goal[0], goal[1]); if (!goal) return false; }       // rounded into a wall: take the floor next to it
-    update(a); const led = a.held && !a.key, x = a.x, y = a.y, ex = pt(m.e) ? m.e : null, near = Math.hypot(x - m.f[0], y - m.f[1]), to = s ? { spot: s, x: s.x, y: s.y, state: s.pose, beer: false } : { spot: null, x: goal[0], y: goal[1], state: floorPose(goal[0], goal[1]) };
-    a.held = m; a.key = false; setWalk(a, m.f, ex, to, Math.min(m.t, T), m.v);
+    update(a); const led = a.held, x = a.x, y = a.y, ex = pt(m.e) ? m.e : null, near = Math.hypot(x - m.f[0], y - m.f[1]), to = s ? { spot: s, x: s.x, y: s.y, state: s.pose, beer: false } : { spot: null, x: goal[0], y: goal[1], state: floorPose(goal[0], goal[1]) };
+    a.held = m; setWalk(a, m.f, ex, to, Math.min(m.t, T), m.v);
     if (led && near > 0.5 && near < 90 && !(ex && near < 24)) {                                                                   // the news came a little late: no jump, he walks on from where this screen has him and is there in time
       const rest = Math.max(0.15, a.w.done - T); setWalk(a, [x, y], null, to, T, 1); const v = Math.max(24, Math.min(170, a.w.len / rest)); a.w.speed = v; a.w.done = T + a.w.len / v;
     }
     return true;
   };
   const floorPose = (x, y) => (onFloor(x, y, -6) && y > DANCE.y + 20 ? 'dance' : 'idle');
-  Bar.unwalk = function (seat, t) { T = now(); const a = agents.get(seat); if (a && !a.key) freeGuest(a, t); };
+  Bar.unwalk = function (seat, t) { T = now(); const a = agents.get(seat); if (a) freeGuest(a, t); };
   Bar.heldSeats = () => [...agents.values()].filter((a) => a.held).map((a) => a.g.seat);
   Bar.setClock = function (ms) { skew = ms || 0; T = now(); plans.clear(); for (const a of agents.values()) if (!a.held) a.r = -1; };
   Bar.clock = () => now();
@@ -1416,42 +1415,12 @@
     if (Bar.walk(m) && opts.onWalk) opts.onWalk(m);
   }
   function nearestFree(x, y, far) { for (let r = 0; r <= (far || 26); r += 2) for (let i = 0; i < (r ? 16 : 1); i++) { const u = x + Math.cos(i * Math.PI / 8) * r, v = y + Math.sin(i * Math.PI / 8) * r; if (v > WALL + 4 && isFree(u, v)) return [u, v]; } return null; }
-  function clickWalk(wx, wy) { pressed.clear(); // a key that got stuck must not win over a click
-    // a click: the seat or the place under it, or else the floor
+  function clickWalk(wx, wy) { // a click: the seat or the place under it, or else the floor
     let best = -1, bd = 11;
     ALL_SPOTS.forEach((s, i) => { if (s.pose === 'waitBeer' || s.pose === 'chat' || (s.taken && s.taken.g.seat !== mySeat)) return; const cy = s.ax != null ? (s.hip != null ? s.hip + 6 : s.y - 8) : s.y - 6, d = Math.hypot(s.x - wx, (cy - wy) * 0.8); if (d < (s.ax != null ? bd : Math.min(bd, 7))) { bd = d; best = i; } });
     if (best >= 0) { const s = ALL_SPOTS[best]; mark = { x: s.x, y: s.ax != null && s.hip != null ? s.hip + 6 : s.y, t: T }; order(s.x, s.y, best); return true; }
     const f = nearestFree(wx, wy, 120); if (!f) return false;
     mark = { x: f[0], y: f[1], t: T }; order(f[0], f[1], -1); return true;
-  }
-  // ---------- the arrows / WASD, only in the full screen room. On my own screen he moves every frame; the others get a step five times a second ----------
-  const pressed = new Set(); let keyAt = 0, keyDir = '';
-  Bar.key = function (k, down) { if (down) pressed.add(k); else pressed.delete(k); };
-  Bar.keysOff = () => pressed.clear();
-  function tell(a, x, y) { const m = { s: mySeat, f: [r2(a.x), r2(a.y)], g: [r2(x), r2(y)], p: -1, t: stampOf(a), v: MY_V }; a.held = m; if (opts.onWalk) opts.onWalk(m); }
-  function stepTo(a, dx, dy) { // one small step with sliding along walls and around corners
-    if (isFree(a.x + dx, a.y + dy)) { a.x += dx; a.y += dy; return true; }
-    if (dx && dy) { if (isFree(a.x + dx, a.y)) { a.x += dx; return true; } if (isFree(a.x, a.y + dy)) { a.y += dy; return true; } return false; }
-    const d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
-    for (let o = 2; o <= 12; o += 2) for (const q of [o, -o]) { // something right in front: is there a way past it close by?
-      const sx = uy * q, sy = ux * q; if (isFree(a.x + sx + ux * 4, a.y + sy + uy * 4) && clearLine(a.x, a.y, a.x + sx, a.y + sy)) { const k = Math.min(1, d / o); a.x += sx * k; a.y += sy * k; return true; }
-    }
-    return false;
-  }
-  function keyWalk(dt) {
-    const a = mySeat != null ? agents.get(mySeat) : null; if (!a) { pressed.clear(); return; } if (!full) pressed.clear();
-    const dx = (pressed.has('right') ? 1 : 0) - (pressed.has('left') ? 1 : 0), dy = (pressed.has('down') ? 1 : 0) - (pressed.has('up') ? 1 : 0);
-    if (!dx && !dy) {
-      if (!a.key) return; a.key = false; a.w = { pts: [[a.x, a.y]], at: [0], len: 0, t0: T, speed: MY_V, state: floorPose(a.x, a.y), spot: null, beer: false, done: T }; a.state = a.w.state; tell(a, a.x, a.y); return;
-    }
-    if (!a.key) { // take over from whatever he was doing; out of a seat or out of furniture first
-      update(a); const e = exitNow(a); release(a); if (e) { a.x = e[0]; a.y = e[1]; } if (!isFree(a.x, a.y)) { const f = nearestFree(a.x, a.y, 80); if (f) { a.x = f[0]; a.y = f[1]; } }
-      a.key = true; a.w = null; a.phoneOut = false; a.beer = 0; a.sip = 0; a.beerAt = 0; mark = null; keyAt = 0; if (!followMe) Bar.followMe();
-    }
-    const n = Math.hypot(dx, dy), way = MY_V * Math.min(0.25, dt), k = Math.max(1, Math.ceil(way / 1.5)), x0 = a.x, y0 = a.y;
-    for (let i = 0; i < k; i++) if (!stepTo(a, dx / n * way / k, dy / n * way / k)) break;
-    const went = Math.hypot(a.x - x0, a.y - y0); a.step += went; if (dx) a.face = dx; a.dir = dx ? 'side' : dy < 0 ? 'up' : 'down'; a.state = went > 0.01 ? 'walk' : 'idle';
-    const dir = dx + ',' + dy + (went > 0.01); if (T >= keyAt || (dir !== keyDir && T >= keyAt - 0.32)) { keyAt = T + 0.42; keyDir = dir; let gx = a.x, gy = a.y; if (went > 0.01) for (let q = 2; q <= MY_V * 0.5; q += 2) { const x = a.x + dx / n * q, y = a.y + dy / n * q; if (!isFree(x, y)) break; gx = x; gy = y; } tell(a, gx, gy); }
   }
   // ---------- which picture a person shows right now ----------
   const BEAT = 76 / 60;                                    // the music's tempo: everybody dances in time with it and with the floor
@@ -1772,10 +1741,9 @@
     if (last && ts - last < (slowMode === 2 ? 48 : lively ? 7 : 31)) return;
     const t0 = performance.now();
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0);
-    const real = last ? (ts - last) / 1000 : 0; last = ts; upT += dt; T = now(); time = T % 100000;
+    last = ts; upT += dt; T = now(); time = T % 100000;
     const warming = sprQueue.length > 0 || upT < 3;      // loading frames say nothing about the device
     if (sprQueue.length) buildSomeSprites(6);
-    keyWalk(real);
     for (const a of agents.values()) update(a);
     updateEvents(); updateKeep(dt); updateEmotes(dt);
 
@@ -2184,7 +2152,7 @@
   Bar._cam = () => ({ x: cam.x, y: cam.y, z: cam.z, s: SC, density, w: view.width, h: view.height, slowMode, budgetScale });
   Bar._look = (x, y, z) => { setZoom(z || 3, x, y); focusUntil = 0; };
   Bar._place = (t) => { T = t; return [...agents.values()].map((a) => { if (!a.held) autoWalk(a, roundOf(a)); update(a); return [a.g.seat, a.state, Math.round(a.x), Math.round(a.y), a.beer]; }); };
-  Bar._spots = ALL_SPOTS; Bar._step = (dt) => { T += dt; skew += dt * 1000; keyWalk(dt); for (const a of agents.values()) update(a); }; Bar._click = (x, y) => clickWalk(x, y); Bar._me = () => agents.get(mySeat);
+  Bar._spots = ALL_SPOTS; Bar._step = (dt) => { T += dt; skew += dt * 1000; for (const a of agents.values()) update(a); }; Bar._click = (x, y) => clickWalk(x, y); Bar._me = () => agents.get(mySeat);
   Bar._kx = () => keep.x;
   Bar._keep = (act, t) => { keep.act = act; keep.t = t || 5; };
   Bar._grid = () => ({ blocked, GW, GH, CELL, isFree, findPath });
