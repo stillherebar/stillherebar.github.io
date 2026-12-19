@@ -1891,7 +1891,7 @@
   function render(me, foc, v, camX, camY) {
     const toS = (wx, wy) => [(wx - camX) * v.s, (wy - camY) * v.s];
     const size = 8 * Math.max(1, Math.round(2 * v.dpr)); // the font's own 8-pixel grid: 16 CSS px
-    vctx.font = size + 'px "Last Call", monospace';
+    vctx.font = size + 'px Rubik, sans-serif';
     if (labFont !== size) { labFont = size; labW.clear(); }
     const lab = (raw, wx, wy, strong) => {
       const [x, y] = toS(wx, wy);
@@ -1907,7 +1907,7 @@
     };
     if (!agents.size && emptyText) {
       const s2 = Math.max(12, Math.round(v.s * 6));
-      vctx.font = s2 + 'px "Last Call", monospace';
+      vctx.font = s2 + 'px Rubik, sans-serif';
       const tw = vctx.measureText(emptyText).width;
       labFont = 0;
       const [, ey] = toS(0, 300);
@@ -2087,7 +2087,7 @@
     view.addEventListener('pointerleave', () => { if (!drag) { hover = null; renderTip(); } });
     view.addEventListener('dblclick', (e) => { if (preview() || hover) return; const [wx, wy] = toWorld(e); setZoom(cam.z + 1, wx, wy, true); });
     inlineView();
-    if (document.fonts) document.fonts.load('16px "Last Call"').then(() => { labFont = 0; }).catch(() => {});
+    if (document.fonts) document.fonts.load('16px Rubik').then(() => { labFont = 0; }).catch(() => {});
     if ('ResizeObserver' in window) new ResizeObserver(() => { const v = viewSize(); clampCam(v); }).observe(view);
     requestAnimationFrame(frame);
   };

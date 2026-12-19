@@ -4,7 +4,7 @@ const CONFIG = {
   xLink: 'https://x.com/STILL_HERE_BAR',   // official X (empty = button hidden)
   supabaseUrl: 'https://bddnexpjxyrsqxkhmuqi.supabase.co',
   supabaseKey: 'sb_publishable_9h0hnUnt1Q7WGxJpCR4qFw_niAJLgl9', // public key, safe for the site
-  ca: 'BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump',   // the $STILLHERE token address (pump.fun)
+  ca: '',   // the $STILLHERE token address. Empty = "soon" everywhere; put the address here at launch and the tag, the footer, the pump.fun link and the raccoon all switch
   tipAddress: '9ohwgzmQ2zFLRezJEZKJzybe3TWUZWWwDZCL6eYs1ABi',   // the team's Solana wallet for tips (empty = tips are closed)
   rules: { minSol: 0.035, minTxs: 20, minDays: 30 }, // shown in the modal; the server has its own copy in public.config
   pollMs: 45000,
@@ -21,11 +21,11 @@ const T = {
     seat_btn: 'Take a seat', my_seat_btn: 'My seat',
     hero_html: 'Everyone left.<br><span>We\'re still here.</span>',
     sub: 'The party is over, the lights are low, the bar is almost empty. This is the place for the people who stayed.',
-    soon: 'LIVE', names: 'Show all names', find: 'Find', find_ph: 'Find a nick',
+    soon: 'COMING SOON', names: 'Show all names', find: 'Find', find_ph: 'Find a nick',
     floor: 'Floor {n} / {m}', guests: '{n} still here', empty: 'Everyone left. Be the first one still here.',
     my_t: 'Your seat', my_seat: 'seat', my_floor: 'floor', my_refs: 'friends you brought',
     ref_hint: 'Bring a friend to the bar with your link. They need a real wallet too.',
-    copy: 'Copy', copied: 'Copied!', find_me: 'Find me', logout: 'Log out',
+    copy: 'Copy', copied: 'Copied!', copy_sel: 'Press Ctrl+C', find_me: 'Find me', logout: 'Log out',
     how_t: 'Three steps to a stool',
     how1_t: 'Connect a wallet', how1: 'Phantom or Solflare. You sign a free message. No funds move, nothing is approved.',
     how2_t: 'Pass the door check', how2: 'Only real, active wallets get in: some SOL on it, a real transaction history, not created yesterday.',
@@ -78,11 +78,11 @@ const T = {
     seat_btn: 'Занять место', my_seat_btn: 'Моё место',
     hero_html: 'Все ушли.<br><span>А мы всё ещё здесь.</span>',
     sub: 'Вечеринка закончилась, свет приглушён, бар почти пуст. Это место для тех, кто остался.',
-    soon: 'ЗАПУЩЕН', names: 'Показать все ники', find: 'Найти', find_ph: 'Найти ник',
+    soon: 'СКОРО', names: 'Показать все ники', find: 'Найти', find_ph: 'Найти ник',
     floor: 'Этаж {n} / {m}', guests: 'Всё ещё здесь: {n}', empty: 'Все ушли. Стань первым, кто остался.',
     my_t: 'Твоё место', my_seat: 'место', my_floor: 'этаж', my_refs: 'друзей привёл',
     ref_hint: 'Приведи друга в бар по своей ссылке. Ему тоже нужен настоящий кошелёк.',
-    copy: 'Копировать', copied: 'Скопировано!', find_me: 'Найти меня', logout: 'Выйти',
+    copy: 'Копировать', copied: 'Скопировано!', copy_sel: 'Нажми Ctrl+C', find_me: 'Найти меня', logout: 'Выйти',
     how_t: 'Три шага до стула',
     how1_t: 'Подключи кошелёк', how1: 'Phantom или Solflare. Подписываешь бесплатное сообщение. Деньги не двигаются, ничего не одобряется.',
     how2_t: 'Пройди фейсконтроль', how2: 'Пускаем только настоящие живые кошельки: есть SOL, есть история транзакций, создан не вчера.',
@@ -136,9 +136,9 @@ Object.assign(T.en, {
   bk_note_ai: 'The raccoon is an AI bot: he can be wrong, and he never asks for keys or gives financial advice.',
   bk_name: 'Barkeep raccoon', bk_short: 'Raccoon', bk_note: 'The raccoon is a bot with prepared answers. Jokes, riddles, games, and everything about the bar.',
   bk_hello: 'gm! Barkeep here. Everyone left, I stayed. Want a joke, a riddle, a game of rock-paper-scissors? Or ask about the bar. The beer is on me 🍺',
-  bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'It is live on pump.fun. The only real address is the one at the top of this site. No rush, we\'re still here.',
-  bk_ca: 'The token address: BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump (the same as at the top of this site). Any other address is a scam.',
-  bk_buy: 'It is on pump.fun: https://pump.fun/coin/BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump . You need Phantom or Solflare and some SOL. Check the address character by character. Not financial advice.',
+  bk_beer: 'Coming right up! 🍺 One cold one for you.', bk_launch: 'Soon. No date yet. It will be announced here on the site and on our X. No rush, we\'re still here.',
+  bk_ca: 'There is no token address yet. It will appear only on this site at launch. Anyone posting an address before that is a scammer.',
+  bk_buy: 'Not yet. When it launches: Phantom or Solflare, a bit of SOL, then pump.fun with the address from this site.',
   bk_seat: 'Press "Take a seat", connect Phantom or Solflare, sign a free message, pick a nick. The door only lets in real, active wallets.',
   bk_bots: 'The door check is there to stop bots: a real wallet with some SOL, a history and some age. You need at least 0.035 SOL (about $2), 20 transactions and 30 days of history. We never add fake guests.',
   bk_safety: 'Never share your seed phrase. The team never DMs first. Links and wallet addresses are blocked in chats.',
@@ -157,9 +157,9 @@ Object.assign(T.ru, {
   bk_note_ai: 'Енот — бот на ИИ: он может ошибаться, никогда не просит ключи и не даёт финансовых советов.',
   bk_name: 'Бармен-енот', bk_short: 'Енот', bk_note: 'Енот — бот с заготовленными ответами. Анекдоты, загадки, игры и всё про бар.',
   bk_hello: 'gm! Я бармен. Все ушли, а я остался. Хочешь анекдот, загадку или партию в камень-ножницы? Можно и просто спросить про бар. Пиво с меня 🍺',
-  bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Запустились на pump.fun. Настоящий адрес только один: вверху этого сайта. Никуда не торопимся, мы всё ещё здесь.',
-  bk_ca: 'Адрес монеты: BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump (такой же, как вверху сайта). Любой другой адрес — мошенники.',
-  bk_buy: 'Монета на pump.fun: https://pump.fun/coin/BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump . Нужны Phantom или Solflare и немного SOL. Адрес сверяй посимвольно. Это не финансовый совет.',
+  bk_beer: 'Уже наливаю! 🍺 Холодное, как ты любишь.', bk_launch: 'Скоро. Даты пока нет, объявим здесь, на сайте, и в X. Не торопимся, мы всё ещё здесь.',
+  bk_ca: 'Адреса монеты пока нет. Он появится только на этом сайте в момент запуска. Кто кидает адрес раньше — мошенник.',
+  bk_buy: 'Пока нельзя. После запуска: Phantom или Solflare, немного SOL, потом pump.fun и адрес с этого сайта.',
   bk_seat: 'Нажми «Занять место», подключи Phantom или Solflare, подпиши бесплатное сообщение и выбери ник. На входе пускают только настоящие живые кошельки.',
   bk_bots: 'Фейсконтроль нужен против ботов: настоящий кошелёк с SOL, историей и возрастом. Нужно хотя бы 0.035 SOL (около $2), 20 транзакций и 30 дней истории. Фейковых гостей мы не добавляем.',
   bk_safety: 'Никому не давай seed-фразу. Команда никогда не пишет первой. Ссылки и адреса кошельков в чатах запрещены.',
@@ -250,6 +250,11 @@ Object.assign(T.ru, {
   ch_guest_t: 'Чаты открываются вместе с местом. А с барменом можно говорить всем.'
 });
 let lang = localStorage.getItem('sh_lang') || ((navigator.language || '').startsWith('ru') ? 'ru' : 'en');
+if (CONFIG.ca) { // launched: these words replace the "soon" ones
+  const pf = 'https://pump.fun/coin/' + CONFIG.ca;
+  Object.assign(T.en, { soon: 'LIVE', bk_launch: 'It is live on pump.fun: ' + pf + ' . No rush, we are still here.', bk_ca: 'The token address: ' + CONFIG.ca + ' (the same as at the top of this site). Any other address is a scam.', bk_buy: 'It is on pump.fun: ' + pf + ' . You need Phantom or Solflare and some SOL. Check the address character by character. Not financial advice.' });
+  Object.assign(T.ru, { soon: 'ЗАПУЩЕН', bk_launch: 'Запустились на pump.fun: ' + pf + ' . Никуда не торопимся, мы всё ещё здесь.', bk_ca: 'Адрес монеты: ' + CONFIG.ca + ' (такой же, как вверху сайта). Любой другой адрес — мошенники.', bk_buy: 'Монета на pump.fun: ' + pf + ' . Нужны Phantom или Solflare и немного SOL. Адрес сверяй посимвольно. Это не финансовый совет.' });
+}
 const t = (k, vars) => {
   let s = (T[lang] && T[lang][k]) || T.en[k] || k;
   if (vars) for (const [a, b] of Object.entries(vars)) s = s.split('{' + a + '}').join(b);
@@ -265,6 +270,9 @@ function applyLang() {
     const k = n.dataset.i;
     if (k.endsWith('_html')) n.innerHTML = t(k); else n.textContent = t(k);
   });
+  const ca = CONFIG.ca; // the token address: one place for all
+  $('caSoon').hidden = $('pumpSoon').hidden = !!ca; $('caLive').hidden = $('pumpLink').hidden = $('caRow').hidden = !ca; document.querySelector('.soon').classList.toggle('live', !!ca);
+  if (ca) { $('caText').replaceChildren(...[['ca-long', ca], ['ca-short', ca.slice(0, 6) + '…' + ca.slice(-6)]].map(([c, s]) => { const e = document.createElement('span'); e.className = c; e.textContent = s; return e; })); $('caText').title = $('caCode').textContent = ca; $('pumpLink').href = 'https://pump.fun/coin/' + ca; }
   document.querySelectorAll('[data-ph]').forEach((n) => { n.placeholder = t(n.dataset.ph); });
   const rl = CONFIG.rules, rulesOff = !rl.minSol && !rl.minTxs && !rl.minDays;
   $('rulesList').replaceChildren(...(rulesOff ? [t('rules_off')] : [
@@ -617,9 +625,21 @@ async function loadMe() {
   if (!me) openReg();
   else { closeReg(); goFloor(me.floor, me.seat); }
 }
-for (const id of ['caValue', 'caFull']) { const b = $(id); if (b) b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.ca); } catch (e) { const i = document.createElement('input'); i.value = b.dataset.ca; document.body.append(i); i.select(); document.execCommand('copy'); i.remove(); } const n = b.querySelector('.ca-copy') || b; n.textContent = t('copied'); setTimeout(() => { n.textContent = t('copy'); }, 1500); }); }
+// Copy that tells the truth. The old way goes first: it works at once, inside the click; the new one may be forbidden by the browser and answers too late for a second try
+async function copyText(text, near) {
+  const a = document.createElement('textarea'), was = document.activeElement; a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px';
+  ((near && near.closest('dialog, .modal')) || document.body).append(a); a.focus({ preventScroll: true }); a.select(); a.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not allowed here */ }
+  a.remove(); if (was && was.focus) was.focus({ preventScroll: true });
+  if (!ok) try { await Promise.race([navigator.clipboard.writeText(text), new Promise((_, no) => setTimeout(no, 1500))]); ok = true; } catch (e) { ok = false; }
+  return ok;
+}
+for (const [btn, txt] of [['caCopy', 'caText'], ['caFull', 'caCode']]) $(btn).addEventListener('click', async () => {
+  const b = $(btn), ok = await copyText(CONFIG.ca, b); if (!ok) getSelection().selectAllChildren($(txt)); // at least it is selected: Ctrl+C
+  b.textContent = t(ok ? 'copied' : 'copy_sel'); setTimeout(() => { b.textContent = t('copy'); }, ok ? 1500 : 4000);
+});
 $('copyRef').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('refLink').value); } catch (e) { $('refLink').select(); document.execCommand('copy'); }
+  if (!await copyText($('refLink').value, $('refLink'))) $('refLink').select();
   $('copyRef').textContent = t('copied');
   setTimeout(() => { $('copyRef').textContent = t('copy'); }, 1500);
 });

@@ -4,8 +4,9 @@
    Light is the main tool: one warm lamp (--lamp) in a cold violet night. Yellow = action, pink = brand and signs, cyan = links and focus, green = alive.
    Sections, top to bottom, in the order of the page. No "fixes at the bottom": every rule lives in its own section. */
 
-@font-face { font-family: "Last Call"; font-weight: 400; font-display: swap; src: url("lastcall-regular.woff") format("woff"); }
-@font-face { font-family: "Last Call"; font-weight: 700; font-display: swap; src: url("lastcall-bold.woff?v=2") format("woff"); }
+/* Rubik (SIL Open Font License, rubik-LICENSE.txt), one variable file per alphabet */
+@font-face { font-family: Rubik; font-weight: 300 900; font-display: swap; src: url("rubik-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Rubik; font-weight: 300 900; font-display: swap; src: url("rubik-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* ========== 1. tokens ========== */
 :root {
@@ -21,7 +22,7 @@
   /* things of the bar: wood and paper */
   --wood-hi: #eaa25c; --wood: #b8703a; --wood-mid: #7a4526; --wood-lo: #4a2820; --wood-ink: #2c1820;
   --paper: #f3e3c3; --paper-lo: #d8bf93; --paper-ink: #2b1838; --paper-mute: #6f5470; --paper-pink: #a0246c;
-  --font: "Last Call", monospace;
+  --font: Rubik, "Segoe UI", system-ui, sans-serif;
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 11 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0717' d='M0 0h2v1h-2zm0 1h1v10h-1zm2 0h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h1v1h-1zm1 1h1v2h-1zm-2 1h2v1h-2zm3 0h1v1h-1zm-5 1h1v1h-1zm3 0h1v1h-1zm-4 1h1v1h-1zm2 0h1v2h-1zm3 0h1v2h-1zm-6 1h1v1h-1zm4 1h2v1h-2z'/%3E%3Cpath fill='%23f4ecff' d='M1 1h1v9h-1zm1 1h1v7h-1zm1 1h1v5h-1zm1 1h1v5h-1zm1 1h1v2h-1zm1 1h1v1h-1zm-1 2h1v3h-1zm1 1h1v2h-1z'/%3E%3C/svg%3E") 0 0, auto; --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%230b0717' d='M3 0h2v1h-2zm-1 1h1v6h-1zm3 0h1v5h-1zm1 2h2v1h-2zm2 1h3v1h-3zm-8 1h2v1h-2zm8 0h1v1h-1zm3 0h1v4h-1zm-11 1h1v2h-1zm1 2h1v1h-1zm1 1h1v1h-1zm8 0h1v3h-1zm-7 1h1v2h-1zm1 1h6v1h-6z'/%3E%3Cpath fill='%23ffd23f' d='M3 1h2v9h-2zm3 3h2v7h-2zm3 1h2v4h-2zm-8 1h1v2h-1zm4 0h1v5h-1zm3 0h1v5h-1zm-6 1h1v2h-1zm7 2h1v2h-1zm-5 1h1v1h-1z'/%3E%3C/svg%3E") 6 0, pointer;
   --brick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='48' viewBox='0 0 96 24' shape-rendering='crispEdges'%3E%3Cpath fill='%231d1638' d='M0 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-84 6h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6zm-90 6h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-84 6h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6z'/%3E%3Cpath fill='%230e0a1c' d='M11 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm-95 5h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-79 1h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm-89 5h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6zm-79 1h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm-95 5h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-79 1h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm12 0h1v6h-1zm-89 5h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6z'/%3E%3Cpath fill='%23151027' d='M0 1h11v3h-11zm36 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm-84 6h5v3h-5zm18 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm24 0h11v3h-11zm12 0h11v3h-11zm12 0h6v3h-6zm-90 6h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm24 0h11v3h-11zm24 0h11v3h-11zm12 0h11v3h-11zm-84 6h5v3h-5zm6 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm12 0h11v3h-11zm24 0h11v3h-11zm12 0h6v3h-6z'/%3E%3Cpath fill='%231a1333' d='M12 1h11v3h-11zm12 0h11v3h-11zm36 12h11v3h-11z'/%3E%3Cpath fill='%23130d26' d='M0 4h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-84 6h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6zm-90 6h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm-84 6h5v1h-5zm6 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h11v1h-11zm12 0h6v1h-6z'/%3E%3Cpath fill='%23181130' d='M6 7h11v3h-11zm48 0h11v3h-11zm-18 6h11v3h-11zm30 6h11v3h-11z'/%3E%3C/svg%3E");
@@ -33,7 +34,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: var(--line-hi) var(--ink); overflow-x: clip; }
 body { margin: 0; position: relative; background: var(--night) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 48 48' shape-rendering='crispEdges'%3E%3Cpath fill='%23171030' d='M36 7h1v1h-1zm7 1h1v1h-1zm-30 6h1v1h-1zm17 4h2v1h-2zm7 0h1v1h-1zm-26 1h1v1h-1zm0 7h1v1h-1zm6 2h1v1h-1zm9 7h1v1h-1z'/%3E%3C/svg%3E"); color: var(--text); font: 400 16px/24px var(--font);
-  -webkit-font-smoothing: none; font-synthesis: none; font-kerning: none; font-variant-ligatures: none; overflow-wrap: break-word; }
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-synthesis: none; overflow-wrap: break-word; }
 h1, h2, h3, h4, p, ul, ol { margin: 0; }
 h1, h2, h3 { color: var(--cream); text-wrap: balance; }
 b, strong, h1, h2, h3, h4 { font-weight: 700; }
@@ -206,11 +207,6 @@ html[lang="ru"] .hero h1 span { text-wrap: balance; }
 .hero-glow { position: absolute; left: calc(468px * var(--s)); top: 0; width: calc(160px * var(--s)); height: calc(120px * var(--s)); image-rendering: pixelated; pointer-events: none;   /* hero-lamp-glow.png: the bulb (80, 52) sits on the lamp (548, 52) */
   animation: flicker 9.4s steps(1) infinite; }
 @keyframes flicker { 0%, 93%, 95%, 100% { opacity: 1; } 94%, 96% { opacity: .82; } }
-/* neon OPEN: a sign on two chains from the ceiling, right of the lamp. The E is dead and flashes twice every 9 s (two frames of neon-open.png) */
-/* placed on the stage, not the scene: it hangs at art x 600, but never higher than 72 px from the top of the hero (clear of the header keys) */
-.neon { position: absolute; z-index: 2; left: calc(var(--sx) + 600px * var(--s)); top: max(72px, calc(100% - 336px * var(--s))); width: calc(72px * var(--s)); height: calc(48px * var(--s)); pointer-events: none; image-rendering: pixelated; }
-.neon.art { background: url("neon-open.png?v=2") 100% 0 / 200% 100%; font-size: 0; animation: neon-art 9s steps(1) infinite; }
-@keyframes neon-art { 0%, 88%, 90%, 92%, 100% { background-position: 100% 0; } 89%, 91% { background-position: 0 0; } }
 /* the barkeep: the same raccoon, twice as big, behind the counter (hero.js keeps him alive at the size of his art) */
 .hero-keeper { position: absolute; left: calc(410px * var(--s)); bottom: calc(60px * var(--s)); width: calc(264px * var(--s)); height: calc(204px * var(--s)); }
 .hero-keeper > * { display: block; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; }
@@ -226,10 +222,14 @@ html[lang="ru"] .hero h1 span { text-wrap: balance; }
 .soon { position: absolute; right: 28px; top: -14px; padding: 0 8px; font-weight: 700; font-size: 16px; line-height: 24px; letter-spacing: 2px; color: #9c2340; background: var(--paper);
   box-shadow: 0 0 0 2px #9c2340, 0 4px 0 2px rgba(7, 5, 13, .5); }   /* a stamp: the tag itself carries the address */
 .ca-box { display: block; line-height: 24px; text-wrap: balance; }
-@media (min-width: 641px) { .ca-label { display: block; } .ca-value { white-space: nowrap; font-size: 14px; letter-spacing: -.2px; } }   /* label on one line, the whole address on the next (2 lines fit the tag) */
-html[lang="en"] .ca-label { display: block; }                   /* the English address fits one line even on a phone */
-.ca-value { font-weight: 700; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
-.ca-copy { margin-left: 4px; padding: 0 6px; font-size: 13px; color: #fff6e2; background: #9c2340; }
+.ca-label { display: block; }
+.ca-copy { margin: 0; padding: 0 8px; border: 0; font: 600 13px/20px var(--font); color: #fff6e2; background: #9c2340; cursor: pointer; }
+.ca-copy:hover { background: #c02c50; }
+.ca-box:has(#caLive:not([hidden])) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; }
+#caLive { display: contents; }
+.ca-value { font-weight: 600; }
+#caText { flex: 0 0 100%; font: 600 11px/22px var(--font); letter-spacing: -.25px; white-space: nowrap; user-select: all; }
+.ca-short { display: none; }
 .soon.live { color: #1f7a3e; box-shadow: 0 0 0 2px #1f7a3e, 0 4px 0 2px rgba(7, 5, 13, .5); }
 .ca-full { margin: 14px 0 4px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .ca-full code { color: var(--yellow); font-size: 14px; letter-spacing: .3px; }
@@ -237,7 +237,6 @@ html[lang="en"] .ca-label { display: block; }                   /* the English a
 
 /* ========== 10. the night-shift ticker: an LED strip on the counter front ========== */
 .ticker { position: relative; z-index: 2; height: 40px; overflow: hidden; background: #0a0610; box-shadow: 0 -2px 0 var(--wood-ink), 0 2px 0 var(--ink); }
-.ticker::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 2px, rgba(10, 6, 16, .5) 2px 4px), repeating-linear-gradient(transparent 0 2px, rgba(10, 6, 16, .5) 2px 4px); }
 .ticker-in { display: flex; width: max-content; animation: tick 60s linear infinite; }
 .ticker p { display: flex; flex: none; padding: 8px 0; color: var(--lamp); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; }
 .ticker i { font-style: normal; margin: 0 24px; color: var(--pink); }
@@ -667,7 +666,6 @@ body.bar-full .modal { z-index: 90; }
 .paused, .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
 
 /* ========== 23. between desktop and phone (641 to 1279) ========== */
-@media (min-width: 641px) and (max-width: 1199px) { .neon { display: none; } }
 @media (max-width: 1279px) {
   /* steps as rows: the frame at its own width on the left, the words on the right */
   .steps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 40px; }
@@ -739,7 +737,6 @@ body.bar-full .modal { z-index: 90; }
   .hero-stage { --s: 1; --sx: calc(100% - 696px); height: 376px; margin-top: 8px; }   /* the scene's top at art y 32: the lampshade (34-49) is whole */
   .hero-scene { bottom: 48px; }
   .hero-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--wood-lo); box-shadow: inset 0 2px 0 var(--wood-ink); }
-  .neon { top: 0; }                          /* the sign whole at the top edge of the frame; its chains go up out of it */
   .ticket { left: var(--gut); bottom: 40px; width: 300px; height: 68px; padding: 12px 14px 0 12px; background-image: url("ticket-tag-m.png?v=1"); background-size: 300px 68px; }   /* x1: the nail on the counter edge */
   .soon { right: 16px; }
 
@@ -822,7 +819,6 @@ body.bar-full .modal { z-index: 90; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .rain { display: none; }
-  .neon.art { background-position: 0 0; }
   [data-rise].pre { transform: none; }
   /* the ticker stands still: the first three lines, in the middle */
   .ticker-in { width: auto; justify-content: center; transform: none !important; }
@@ -841,4 +837,4 @@ body.bar-full .modal { z-index: 90; }
 .juke-track.on small::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: var(--green); vertical-align: 1px; animation: juke-blink 1s steps(2) infinite; }
 @keyframes juke-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .juke-track.on small::before { animation: none; } }
-@media (max-width: 640px) { .ticket .ca-value { font-size: 13px; letter-spacing: -.4px; } .ticket .ca-copy { font-size: 11px; padding: 0 4px; margin-left: 2px; } }
+@media (max-width: 640px) { #caText { font-size: 13px; } .ca-long { display: none; } .ca-short { display: inline; } #caLive .ca-copy { font-size: 12px; } .ca-box { line-height: 20px; } }

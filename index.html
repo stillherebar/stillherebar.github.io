@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07050d">
 <title>Still Here ($STILLHERE)</title>
-<meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. $STILLHERE is live on pump.fun.">
+<meta name="description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Still Here">
 <meta property="og:title" content="Still Here ($STILLHERE)">
-<meta property="og:description" content="Everyone left. We're still here. A pixel bar for the people who stayed. $STILLHERE is live on pump.fun.">
+<meta property="og:description" content="Everyone left. We're still here. A pixel bar for the people who stayed. Coming soon on Solana.">
 <meta property="og:url" content="https://stillherebar.github.io/">
 <meta property="og:image" content="https://stillherebar.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -19,10 +19,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="twitter:site" content="@STILL_HERE_BAR">
-<link rel="preload" href="lastcall-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="lastcall-bold.woff?v=2" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="hero-scene.png?v=1" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 <script src="icons.js?v=4"></script>
 </head>
 <body class="home">
@@ -57,12 +57,12 @@
         <img class="hero-glow" src="hero-lamp-glow.png?v=1" width="160" height="120" alt="">
         <div class="hero-keeper"><img src="hero-top.png?v=3" data-live="top" width="264" height="204" alt="" decoding="async"></div>
       </div>
-      <div class="neon art" aria-hidden="true"></div>
       <div class="ticket">
-        <div class="soon live" data-i="soon">LIVE</div>
+        <div class="soon" data-i="soon">COMING SOON</div>
         <div class="ca-box">
           <span class="ca-label" data-i="ca_label">Token address:</span>
-          <button class="ca-value" id="caValue" type="button" data-ca="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" title="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump"><span class="ca-short">BDW6kE…1HNpump</span> <span class="ca-copy" data-i="copy">Copy</span></button>
+          <span class="ca-value" id="caSoon" data-i="ca_soon">only here, at launch</span>
+          <span id="caLive" hidden><button class="ca-copy" id="caCopy" type="button" data-i="copy">Copy</button><code class="ca-value" id="caText"></code></span>
         </div>
       </div>
     </div>
@@ -213,9 +213,10 @@
     <div class="links-row">
       <button class="chip" id="tipLink" data-ico="coin" type="button" data-i="tips_h">Tip jar</button>
       <a class="chip" data-ico="x" href="https://x.com/STILL_HERE_BAR" target="_blank" rel="noopener">@STILL_HERE_BAR</a>
-      <a class="chip" data-ico="pill" href="https://pump.fun/coin/BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" target="_blank" rel="noopener">pump.fun</a>
+      <span class="chip link-soon" id="pumpSoon" data-ico="pill" aria-disabled="true">pump.fun <small data-i="soon_short">soon</small></span>
+      <a class="chip" id="pumpLink" data-ico="pill" href="https://pump.fun" target="_blank" rel="noopener" hidden>pump.fun</a>
     </div>
-    <div class="ca-full"><span data-i="ca_label">Token address:</span> <code>BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump</code> <button class="chip ca-btn" id="caFull" type="button" data-ca="BDW6kE8iSmhqkZT4MczmZsYuxXD26udDLwDXS1HNpump" data-i="copy">Copy</button></div>
+    <div class="ca-full" id="caRow" hidden><span data-i="ca_label">Token address:</span> <code id="caCode"></code> <button class="chip ca-btn" id="caFull" type="button" data-i="copy">Copy</button></div>
     <nav class="legal-links" aria-label="Legal">
       <a href="terms.html" data-i="l_terms">Terms of use</a><a href="privacy.html" data-i="l_privacy">Privacy</a><a href="rules.html" data-i="l_rules">Bar rules</a>
     </nav>
@@ -359,12 +360,12 @@
 <script src="wallet-link.js?v=4"></script>
 <script src="raccoons.js?v=5"></script>
 <script src="music.js?v=2"></script>
-<script src="bar.js?v=32"></script>
-<script src="app.js?v=51"></script>
-<script src="tips.js?v=3"></script>
-<script src="games.js?v=4"></script>
-<script src="chat.js?v=24"></script>
-<script src="art.js?v=2"></script>
+<script src="bar.js?v=33"></script>
+<script src="app.js?v=52"></script>
+<script src="tips.js?v=4"></script>
+<script src="games.js?v=5"></script>
+<script src="chat.js?v=25"></script>
+<script src="art.js?v=3"></script>
 <script src="hero.js?v=3"></script>
 </body>
 </html>

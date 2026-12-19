@@ -75,8 +75,8 @@
   $('closeTips').addEventListener('click', close); $('tipLink').addEventListener('click', open);
   $('tipModal').addEventListener('click', (e) => { if (e.target === $('tipModal')) close(); });
   $('tipCopy').addEventListener('click', async () => {
-    let ok = true; try { await navigator.clipboard.writeText(CONFIG.tipAddress); } catch (e) { const s = getSelection(); s.selectAllChildren($('tipAddr')); ok = document.execCommand('copy'); }
-    if (ok) { $('tipCopy').textContent = t('copied'); setTimeout(() => { $('tipCopy').textContent = t('copy'); }, 1500); }
+    const ok = await copyText(CONFIG.tipAddress, $('tipCopy')); if (!ok) getSelection().selectAllChildren($('tipAddr'));
+    $('tipCopy').textContent = t(ok ? 'copied' : 'copy_sel'); setTimeout(() => { $('tipCopy').textContent = t('copy'); }, ok ? 1500 : 4000);
   });
   window.Tips = { open, close, render };
   const asked = new URLSearchParams(location.search).get('tips');       // opened from the phone browser: the sum comes along, the guest still confirms it

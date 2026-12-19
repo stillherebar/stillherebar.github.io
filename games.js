@@ -163,7 +163,7 @@
   // ---------- hi-res drawing helpers (everything below is drawn in game units; the loop scales them to real device pixels) ----------
   const TAU = Math.PI * 2;
   function rrect(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  const FONT = (px, w) => (w || 700) + ' ' + px + 'px "Last Call", monospace';
+  const FONT = (px, w) => (w || 700) + ' ' + px + 'px Rubik, sans-serif';
   function seeded(n) { let s = n >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   function offscreen(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
@@ -861,8 +861,8 @@
   const link = () => location.origin + location.pathname + '?game=' + S.type + '&room=' + (S.room || '');
   async function copyLink() {
     const v = link();
-    try { await navigator.clipboard.writeText(v); } catch (e) { const i = $g('gameLink'); i.focus(); i.select(); try { document.execCommand('copy'); } catch (_) { /* ignore */ } }
-    $g('gameCopy').textContent = tx('copied'); clearTimeout(copiedT); copiedT = setTimeout(() => { $g('gameCopy').textContent = tx('copy'); }, 1600);
+    const ok = await copyText(v, $g('gameLink')); if (!ok) { const i = $g('gameLink'); i.focus(); i.select(); }
+    $g('gameCopy').textContent = ok ? tx('copied') : t('copy_sel'); clearTimeout(copiedT); copiedT = setTimeout(() => { $g('gameCopy').textContent = tx('copy'); }, 1600);
   }
   function setUrl(on) {
     try {
