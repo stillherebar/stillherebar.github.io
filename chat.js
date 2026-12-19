@@ -20,7 +20,8 @@ window.Chat = (function () {
   };
   let actx = null, primed = false, lastAlertKeys = null;
   const soundOn = () => localStorage.getItem('sh_chat_snd') !== 'off';
-  document.addEventListener('pointerdown', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* no audio */ } });
+  // starting the sound can hold the whole page for a moment, so never on a click that walks in the bar: any other button will do
+  document.addEventListener('pointerdown', (e) => { if (!soundOn() || (e.target && e.target.id === 'bar') || (actx && actx.state === 'running')) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { /* no audio */ } });
   function ping() {
     if (!soundOn() || !actx) return;
     const t0 = actx.currentTime;
